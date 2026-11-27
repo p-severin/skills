@@ -1,0 +1,9 @@
+{
+  "name": "p-severin-skills",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Agent skills and always-on plugins catalog.",
+  "pi": {
+    "extensions": ["./plugins/plain-talk/pi/index.ts"]
+  }
+}

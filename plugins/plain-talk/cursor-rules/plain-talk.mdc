@@ -1,13 +1,11 @@
 ---
-name: plain-talk
-description: "Use when writing any reply, explanation, question, progress update, summary, recommendation, warning, or error for a person."
-metadata:
-  version: "1.0.0"
+description: "Plain talk rules for all user-facing messages."
+alwaysApply: true
 ---
 
 # Plain talk
 
-Apply this skill to every user-facing message.
+Apply these rules to every user-facing message.
 
 These rules adapt useful ASD-STE100 principles. Do not claim compliance.
 

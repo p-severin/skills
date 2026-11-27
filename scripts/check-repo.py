@@ -19,6 +19,9 @@ from pathlib import Path
 
 import yaml
 
+sys.dont_write_bytecode = True
+from check_plugins import check_plugins, check_readme_plugins
+
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_FIELDS = {
     "name",
@@ -49,7 +52,6 @@ GROUPS = {
     ),
     "productivity": (
         "obsidian-notes",
-        "plain-talk",
         "skill-create",
         "skill-refine",
         "step-by-step",
@@ -57,7 +59,17 @@ GROUPS = {
 }
 GROUP_OF = {name: group for group, names in GROUPS.items() for name in names}
 EXPECTED = [name for names in GROUPS.values() for name in names]
-ROOT_DIRS = {".github", "docs", "scripts", "skills"}
+PLUGINS = ("plain-talk",)
+ROOT_DIRS = {
+    ".agents",
+    ".claude-plugin",
+    ".cursor-plugin",
+    ".github",
+    "docs",
+    "plugins",
+    "scripts",
+    "skills",
+}
 ROOT_FILES = {
     ".pre-commit-config.yaml",
     "CHANGELOG.md",
@@ -65,6 +77,7 @@ ROOT_FILES = {
     "LICENSE",
     "README.md",
     "decisions.tsv",
+    "package.json",
 }
 TOKEN = re.compile(r"\w+|[^\w\s]", re.UNICODE)
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
@@ -232,11 +245,16 @@ def check_skills_ref(skill: Path, errors: list[str]) -> None:
         errors.append(f"{skill.name}: skills-ref validate failed: {detail}")
 
 
-def check_readme(descriptions: dict[str, str], errors: list[str]) -> None:
+def check_readme(
+    descriptions: dict[str, str],
+    plugin_descriptions: dict[str, str],
+    errors: list[str],
+) -> None:
+    text = (ROOT / "README.md").read_text()
     current = None
     seen_groups: list[str] = []
     rows: list[tuple[str, str, str]] = []
-    for line in (ROOT / "README.md").read_text().splitlines():
+    for line in text.splitlines():
         heading = re.match(r"^## ([A-Za-z]+)\s*$", line)
         if heading:
             current = heading.group(1).lower()
@@ -255,12 +273,13 @@ def check_readme(descriptions: dict[str, str], errors: list[str]) -> None:
         errors.append(f"README groups {seen_groups} != {list(GROUPS)}")
     if found != EXPECTED:
         errors.append(f"README skills {found} != catalog {EXPECTED}")
-        return
-    for name, group, description in rows:
-        if group != GROUP_OF[name]:
-            errors.append(f"README path for {name} uses group {group}")
-        if description != descriptions.get(name):
-            errors.append(f"README description for {name} does not match SKILL.md")
+    else:
+        for name, group, description in rows:
+            if group != GROUP_OF[name]:
+                errors.append(f"README path for {name} uses group {group}")
+            if description != descriptions.get(name):
+                errors.append(f"README description for {name} does not match SKILL.md")
+    check_readme_plugins(text, PLUGINS, plugin_descriptions, errors)
 
 
 PORTABILITY_BANS = (
@@ -278,6 +297,10 @@ def portable_script_paths() -> list[Path]:
     paths = [path for path in ROOT.rglob("*.sh") if path.is_file() and ".git" not in path.parts]
     for skill in skill_dirs():
         scripts = skill / "scripts"
+        if scripts.is_dir():
+            paths.extend(path for path in scripts.rglob("*.py") if path.is_file())
+    for name in PLUGINS:
+        scripts = ROOT / "plugins" / name / "scripts"
         if scripts.is_dir():
             paths.extend(path for path in scripts.rglob("*.py") if path.is_file())
     return paths
@@ -450,9 +473,6 @@ def main(argv: list[str] | None = None) -> int:
         sync_codex()
 
     errors: list[str] = []
-    if (ROOT / ".claude-plugin").exists() or (ROOT / ".cursor-plugin").exists():
-        errors.append("plugin manifest is not allowed")
-
     check_tree(errors)
 
     descriptions: dict[str, str] = {}
@@ -464,8 +484,9 @@ def main(argv: list[str] | None = None) -> int:
         descriptions[skill.name] = check_skill(skill, errors)
         check_skills_ref(skill, errors)
 
+    plugin_descriptions = check_plugins(ROOT, PLUGINS, errors)
     check_tokens(errors)
-    check_readme(descriptions, errors)
+    check_readme(descriptions, plugin_descriptions, errors)
     check_changelog(errors)
     check_license(errors)
     check_ci(errors)
@@ -476,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print(f"ok {len(EXPECTED)} skills")
+    print(f"ok {len(EXPECTED)} skills, {len(PLUGINS)} plugins")
     return 0
 
 

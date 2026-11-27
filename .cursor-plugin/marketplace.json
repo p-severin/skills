@@ -1,0 +1,16 @@
+{
+  "name": "p-severin-skills",
+  "owner": {
+    "name": "Patryk"
+  },
+  "metadata": {
+    "description": "Always-on plugins from p-severin/skills."
+  },
+  "plugins": [
+    {
+      "name": "plain-talk",
+      "source": "./plugins/plain-talk",
+      "description": "Always-on plain-language communication rules for user-facing messages."
+    }
+  ]
+}
