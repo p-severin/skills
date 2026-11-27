@@ -38,7 +38,7 @@ Prefer the simplest reliable path that matches the production decision:
 Use available Scrapling MCP tools for HTTP samples, selector checks,
 pagination discovery, and API inspection before writing a scraper.
 If unavailable, use existing HTTP/browser tools and report the missing integration.
-Keep the production framework selected by `web-scraping-pipeline-design`.
+Keep the chosen production framework (Scrapy by default).
 MCP reconnaissance alone does not require a production dependency on Scrapling.
 
 For ordinary HTTP sampling, set `impersonate=null` and `stealthy_headers=false`

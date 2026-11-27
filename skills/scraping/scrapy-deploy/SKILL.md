@@ -3,7 +3,7 @@ name: scrapy-deploy
 description: "Use when the user wants an existing Scrapy project deployed or scheduled."
 disable-model-invocation: true
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Scrapy Deploy
@@ -14,7 +14,7 @@ Deploy Scrapy projects to Docker with monitoring and scheduling. Keep this Scrap
 
 Verify this is a Scrapy project (look for `scrapy.cfg`). If not, tell the user to create one first with `scrapy-build`.
 
-If framework, lifecycle, storage, audit, or risk decisions are still open, route to `web-scraping-pipeline-design` before deployment work.
+If lifecycle, storage, audit, or risk decisions are still open, resolve them with the user before deployment work.
 
 Read shared references as needed:
 

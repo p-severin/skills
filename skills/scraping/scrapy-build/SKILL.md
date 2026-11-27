@@ -3,7 +3,7 @@ name: scrapy-build
 description: "Use when the user wants a Scrapy project created, a domain or spider added, or page objects written."
 disable-model-invocation: true
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Scrapy Build
@@ -83,6 +83,5 @@ Run the steps in this order. Each step needs the output of the previous one.
 ## Boundaries
 
 - Docker, scheduling, monitoring, alerts: use `scrapy-deploy`.
-- Click, scroll, or stateful UI flows: use `crawlee-build`.
-- Feasibility proof only: use `web-scraping-simple`.
-- Broken existing spider: use `web-scraping-ops`.
+- Unclear target or initial reconnaissance: use `web-scraping-scout`.
+- Broken existing spider or run audit: use `web-scraping-ops`.

@@ -3,7 +3,7 @@ name: web-scraping-scout
 description: "Use when the user wants a site scouted before a scraper is built or redesigned, or the scrape request is still unclear."
 disable-model-invocation: true
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 # Web Scraping Scout
 
@@ -66,9 +66,9 @@ Handoff must include:
 
 Route after the report:
 
-- One-off feasibility or small standalone proof: `web-scraping-simple`
-- Recurring, production, or operational scraper: `web-scraping-pipeline-design`
+- Recurring, production, or operational scraper: `scrapy-build`
 - Existing scraper broken, output empty, or run quality review: `web-scraping-ops`
+- Small one-off extract: write a minimal standalone Python script without scaffolding a Scrapy project
 
 Load shared workflow references only as needed: `../web-scraping-references/references/lifecycle.md`, `../web-scraping-references/references/framework-choice.md`, `../web-scraping-references/references/toolbox.md`.
 
