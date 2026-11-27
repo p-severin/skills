@@ -1,0 +1,13 @@
+{
+  "name": "p-severin-skills",
+  "interface": {
+    "displayName": "p-severin Skills Plugins"
+  },
+  "plugins": [
+    {
+      "name": "plain-talk",
+      "source": "./plugins/plain-talk",
+      "description": "Always-on plain-language communication rules for user-facing messages."
+    }
+  ]
+}

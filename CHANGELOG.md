@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.0
+
+Remove `project-statement`, `mlflow-analyzer`, `crawlee-build`, `web-scraping-pipeline-design`, and `web-scraping-simple`. Trim seven unused references from `web-scraping-references` and update cross-skill pointers. Move `plain-talk` from a skill to an always-on multi-harness plugin under `plugins/plain-talk/` (Antigravity, Claude Code, Codex, Cursor CLI, Grok Build, Pi) with root marketplace manifests and `scripts/link-plugins.sh`. The catalog has 14 skills and 1 plugin.
+
 ## 4.1.0
 
 Add model-invoked step-by-step skill under productivity for walking through open decisions and recommendations one item at a time. The catalog has 20 skills.

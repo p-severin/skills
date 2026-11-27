@@ -7,6 +7,7 @@ npx skills add p-severin/skills --skill <name>
 ```
 
 `scripts/link-skills.sh` links every skill into `~/.claude/skills` and `~/.agents/skills`.
+`scripts/link-plugins.sh` links every plugin under `plugins/` locally; root marketplace manifests (`.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, and `package.json`) also enable remote installation from GitHub.
 
 ## Validation
 
@@ -57,7 +58,12 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | Skill | When to use |
 | --- | --- |
 | [obsidian-notes](skills/productivity/obsidian-notes/SKILL.md) | Use when the user wants notes found, created, edited, summarized, or organized in an Obsidian vault. |
-| [plain-talk](skills/productivity/plain-talk/SKILL.md) | Use when writing any reply, explanation, question, progress update, summary, recommendation, warning, or error for a person. |
 | [skill-create](skills/productivity/skill-create/SKILL.md) | Use when creating a new agent skill from notes, links, a real task, or project artifacts. |
 | [skill-refine](skills/productivity/skill-refine/SKILL.md) | Use when auditing, testing, or improving an existing agent skill from feedback, traces, or a no-skill baseline. |
 | [step-by-step](skills/productivity/step-by-step/SKILL.md) | Use when a task has two or more open decisions, trade-offs, or recommendations to walk through with the user, or when the user asks to go step by step. |
+
+## Plugins
+
+| Plugin | Purpose |
+| --- | --- |
+| [plain-talk](plugins/plain-talk/README.md) | Always-on plain-language communication rules for user-facing messages. |

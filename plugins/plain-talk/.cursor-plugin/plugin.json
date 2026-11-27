@@ -1,0 +1,9 @@
+{
+  "name": "plain-talk",
+  "version": "1.0.0",
+  "description": "Always-on plain-language communication rules for user-facing messages.",
+  "author": {
+    "name": "Patryk"
+  },
+  "rules": "./cursor-rules/"
+}
