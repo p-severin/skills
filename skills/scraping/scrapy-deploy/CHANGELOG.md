@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+Remove reference to retired `web-scraping-pipeline-design` skill.
+
 ## 1.0.2
 
 Keep the skill user-invoked in Codex with `agents/openai.yaml`.

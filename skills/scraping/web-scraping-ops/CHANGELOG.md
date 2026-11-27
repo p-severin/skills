@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+Remove reference to retired `web-scraping-pipeline-design` skill.
+
 ## 1.1.0
 
 Allow agents to select the skill automatically for scraper diagnosis and audits.

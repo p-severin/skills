@@ -33,13 +33,10 @@ CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 GROUPS = {
     "scraping": (
         "web-scraping-scout",
-        "web-scraping-simple",
-        "web-scraping-pipeline-design",
         "web-scraping-ops",
         "web-scraping-references",
         "scrapy-build",
         "scrapy-deploy",
-        "crawlee-build",
     ),
     "engineering": (
         "hook-setup",

@@ -32,13 +32,10 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | Skill | When to use |
 | --- | --- |
 | [web-scraping-scout](skills/scraping/web-scraping-scout/SKILL.md) | Use when the user wants a site scouted before a scraper is built or redesigned, or the scrape request is still unclear. |
-| [web-scraping-simple](skills/scraping/web-scraping-simple/SKILL.md) | Use when the user wants a small standalone Python scraping proof after a scout. |
-| [web-scraping-pipeline-design](skills/scraping/web-scraping-pipeline-design/SKILL.md) | Use when the user wants a production scraping pipeline designed after scouting and before implementation. |
 | [web-scraping-ops](skills/scraping/web-scraping-ops/SKILL.md) | Use when a scraper already exists and the user wants a failing run diagnosed or a run audited before the data is trusted. |
 | [web-scraping-references](skills/scraping/web-scraping-references/SKILL.md) | Use when another scraping skill points at a shared reference, or when a scraping workflow needs one shared reference loaded. |
 | [scrapy-build](skills/scraping/scrapy-build/SKILL.md) | Use when the user wants a Scrapy project created, a domain or spider added, or page objects written. |
 | [scrapy-deploy](skills/scraping/scrapy-deploy/SKILL.md) | Use when the user wants an existing Scrapy project deployed or scheduled. |
-| [crawlee-build](skills/scraping/crawlee-build/SKILL.md) | Use when the user asks for a Crawlee-python crawler, or a production design has approved Crawlee for a browser-heavy target. |
 
 ## Engineering
 

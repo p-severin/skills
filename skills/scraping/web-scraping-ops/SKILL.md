@@ -2,7 +2,7 @@
 name: web-scraping-ops
 description: "Use when a scraper already exists and the user wants a failing run diagnosed or a run audited before the data is trusted."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 # Web Scraping Ops
 
@@ -46,4 +46,4 @@ Use when a scraper already exists: after a run, before trusting data, or when it
 
 Run project lint/type/test commands if present, replay the saved failure, then run the smallest live sample needed. Re-audit the new output before treating data as trusted.
 
-If the extraction method is dead, route back to `web-scraping-scout`. If the project needs a production redesign, route to `web-scraping-pipeline-design`.
+If the extraction method is dead, route back to `web-scraping-scout`.

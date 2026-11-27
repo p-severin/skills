@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+Route production builds directly to `scrapy-build` after retiring `web-scraping-simple` and `web-scraping-pipeline-design`.
+
 ## 1.0.2
 
 Keep the skill user-invoked in Codex with `agents/openai.yaml`.

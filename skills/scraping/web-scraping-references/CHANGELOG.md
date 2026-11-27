@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+Remove seven unreferenced files (`checkpointing.md`, `docker.md`, `downstream-ml-llm.md`, `feasibility-poc.md`, `standalone-template.md`, `testing.md`, `utilities.md`) and stale pointers to retired scraping skills.
+
 ## 1.0.1
 
 Point Scrapy logging at structlog, restore the Scrapling MCP section, and drop `scrapy-integration.md`.
