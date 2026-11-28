@@ -1,0 +1,5 @@
+# Changelog
+
+## 1.0.0
+
+Initial release of `issue-loop`: deterministic Ralph-loop orchestrator (`scripts/issue_loop.py`, `scripts/github_dag.py`, `scripts/ticket_worker.py`, `scripts/agent_runner.py`, `scripts/herdr_ui.py`) for draining a GitHub issue dependency DAG across isolated git worktrees and fresh CLI sessions with two-axis cold review, smart rebase checks, checkpoint resume, optional Herdr live observer tabs/notifications, and lint-rule candidate reporting.

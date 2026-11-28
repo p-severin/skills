@@ -43,6 +43,7 @@ GROUPS = {
     ),
     "engineering": (
         "hook-setup",
+        "issue-loop",
         "show-the-change",
         "to-contract-tickets",
     ),
