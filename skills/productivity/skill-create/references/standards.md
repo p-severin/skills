@@ -6,7 +6,7 @@ Single source of truth for creating and refining agent skills. Every P0 rule is 
 
 - **Value Gate**: Create or keep a skill only when an unassisted agent fails without it. If the model already performs the task well by default, recommend not building—or deleting—the skill.
 - **`## Goal` section**: Place a 1–2 sentence `## Goal` heading near the top of `SKILL.md`. Name the single concrete problem and verifiable outcome.
-- **Self-verification**: Every skill must specify how to verify that its output satisfies `## Goal`. Prefer deterministic verification (a script in `scripts/` or an existing CLI validator) over subjective self-checking whenever mechanical rules exist.
+- **Self-verification**: Every skill must specify how to verify that its output satisfies `## Goal`. Prefer deterministic verification (a script in `scripts/` or an existing CLI validator) over subjective self-checking whenever mechanical rules exist. Form checks never replace a check of the core outcome; cover judgment with a runtime user checkpoint.
 
 ## Scope and Granularity (P0)
 
