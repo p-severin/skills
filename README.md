@@ -7,7 +7,27 @@ npx skills add p-severin/skills --skill <name>
 ```
 
 `scripts/link-skills.sh` links every skill into `~/.claude/skills` and `~/.agents/skills`.
-`scripts/link-plugins.sh` links every plugin under `plugins/` locally; root marketplace manifests (`.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, and `package.json`) also enable remote installation from GitHub.
+
+## Install a Plugin
+
+Install a plugin globally (user scope) on any machine, without a clone:
+
+```bash
+claude plugin marketplace add p-severin/skills --scope user
+claude plugin install plain-talk@p-severin-skills --scope user
+```
+
+Inside a Claude Code session, the same commands are:
+
+```text
+/plugin marketplace add p-severin/skills
+/plugin install plain-talk@p-severin-skills
+```
+
+For Codex, Cursor, Pi, Grok Build, and Antigravity, see
+[plugins/plain-talk/README.md](plugins/plain-talk/README.md#install-from-github-from-any-repo).
+In a cloned repository, `scripts/link-plugins.sh` links every plugin under
+`plugins/` locally.
 
 ## Validation
 
