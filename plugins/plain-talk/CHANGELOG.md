@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+Fix Codex: add `.codex-plugin/plugin.json` with `hooks`, so Codex loads the `SessionStart` and `UserPromptSubmit` hooks. Codex ignored the root `plugin.json`, so the rules never reached Codex sessions.
+
 ## 1.3.0
 
 Add `/plain-talk on|off|toggle|status` slash command (Pi extension command, `UserPromptSubmit` hook interception, and bundled `skills/plain-talk/SKILL.md`), live status-bar indicator in Pi (`ctx.ui.setStatus`), and optional `scripts/statusline.sh` for Claude Code.
