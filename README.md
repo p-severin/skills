@@ -91,9 +91,22 @@ continue**. Codex runs no plugin hook until you trust it.
 <details>
 <summary>Grok Build</summary>
 
-```bash
-grok plugin install "p-severin/skills#plugins/plain-talk" --trust
-```
+1. Install the plugin:
+
+   ```bash
+   grok plugin install "p-severin/skills#plugins/plain-talk" --trust
+   ```
+
+2. Add the rules to `~/.grok/config.toml`. Grok Build ignores hook output,
+   so the hooks cannot load them:
+
+   ```toml
+   [paths]
+   extra_rule_dirs = ["~/.grok/installed-plugins/plain-talk-99a0b665/plugins/plain-talk/rules"]
+   ```
+
+   If that directory is missing, run `grok plugin details plain-talk`. Use
+   its `path` plus `/plugins/plain-talk/rules`.
 
 </details>
 
