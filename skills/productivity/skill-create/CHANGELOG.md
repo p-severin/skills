@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+Require a user-judged output example, runtime checkpoints for content
+judgment calls, verification of the core outcome, and one accepted run on a
+user-chosen target before handoff.
+
 ## 1.0.1
 
 Keep the skill user-invoked in Codex with `agents/openai.yaml`.
