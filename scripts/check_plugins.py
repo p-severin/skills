@@ -130,6 +130,7 @@ def _check_one_plugin(
     required = (
         "plugin.json",
         ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
         ".cursor-plugin/plugin.json",
         "hooks/hooks.json",
         "package.json",
@@ -149,6 +150,7 @@ def _check_one_plugin(
     json_files = (
         "plugin.json",
         ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
         ".cursor-plugin/plugin.json",
         "hooks/hooks.json",
         "package.json",
@@ -176,7 +178,13 @@ def _check_one_plugin(
         errors.append(f"plugin {name}: plugin.json missing string version")
         version = ""
 
-    for rel in ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "package.json"):
+    for rel in (
+        "plugin.json",
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/plugin.json",
+        "package.json",
+    ):
         data = manifests.get(rel)
         if data is None:
             continue
@@ -184,6 +192,10 @@ def _check_one_plugin(
             errors.append(f"plugin {name}: {rel} name is {data.get('name')!r}")
         if data.get("version") != version:
             errors.append(f"plugin {name}: {rel} version {data.get('version')!r} != {version!r}")
+
+    codex_hooks = manifests.get(".codex-plugin/plugin.json", {}).get("hooks")
+    if codex_hooks != "./hooks/hooks.json":
+        errors.append(f"plugin {name}: .codex-plugin/plugin.json hooks {codex_hooks!r} != './hooks/hooks.json'")
 
     found_ver = VERSION.search((plugin / "CHANGELOG.md").read_text(encoding="utf-8"))
     changelog_ver = found_ver.group(1) if found_ver else ""
