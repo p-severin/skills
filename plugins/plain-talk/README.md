@@ -27,22 +27,46 @@ Once pushed to `p-severin/skills`, install globally from any directory:
   ```
   (or `agy plugin import claude` after installing in Claude Code).
 
-## Local Install (Cloned Repo)
+## Local Install and Uninstall (Cloned Repo)
 
-From the repository root, symlink globally for all 6 harnesses (or pass specific harness names):
+From the repository root, link or unlink globally for all 6 harnesses (or pass specific harness names):
 
 ```bash
 ./scripts/link-plugins.sh
-./scripts/link-plugins.sh antigravity claude codex cursor grok pi
+./scripts/link-plugins.sh --unlink
+./scripts/link-plugins.sh --unlink claude codex
 ```
+
+## Toggle On / Off & Status Bar
+
+Toggle inside a session with `/plain-talk`:
+
+```text
+/plain-talk off
+/plain-talk on
+/plain-talk toggle
+/plain-talk status
+```
+
+Or from the shell:
+
+```bash
+python3 plugins/plain-talk/scripts/plain_talk_mode.py off
+python3 plugins/plain-talk/scripts/plain_talk_mode.py on
+python3 plugins/plain-talk/scripts/plain_talk_mode.py status
+```
+
+- **Pi**: `/plain-talk on|off|toggle|status` works natively and updates the footer status slot (`plain-talk: on` / `plain-talk: off`).
+- **Claude Code / Codex / Grok Build**: `/plain-talk on|off` flips `~/.config/plain-talk/mode` directly in the `UserPromptSubmit` hook. For Claude Code's status bar, point `statusLine` in `~/.claude/settings.json` to `plugins/plain-talk/scripts/statusline.sh`.
+- **Antigravity**: toggle live with `agy plugin disable plain-talk` / `agy plugin enable plain-talk`.
 
 ## Per-Harness Mechanics
 
 | Harness | Mechanism | Files used |
 | --- | --- | --- |
 | Antigravity | Native plugin rule merge | `plugin.json`, `rules/AGENTS.md` |
-| Claude Code | `SessionStart` hook (`additionalContext`) | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/session_start.py` |
-| Codex | `SessionStart` hook via OpenAI plugin extension | `plugin.json`, `hooks/hooks.json`, `scripts/session_start.py` |
+| Claude Code | `SessionStart` + 1-line `UserPromptSubmit` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
+| Codex | `SessionStart` + `UserPromptSubmit` via OpenAI plugin extension | `plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Cursor CLI / IDE | `alwaysApply: true` MDC rule | `.cursor-plugin/plugin.json`, `cursor-rules/plain-talk.mdc` |
-| Grok Build | Claude-compatible `SessionStart` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/session_start.py` |
+| Grok Build | Claude-compatible `SessionStart` + `UserPromptSubmit` hooks | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Pi | `before_agent_start` extension hook | `package.json`, `pi/index.ts` |

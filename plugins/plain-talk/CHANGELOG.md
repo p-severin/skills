@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+Add `/plain-talk on|off|toggle|status` slash command (Pi extension command, `UserPromptSubmit` hook interception, and bundled `skills/plain-talk/SKILL.md`), live status-bar indicator in Pi (`ctx.ui.setStatus`), and optional `scripts/statusline.sh` for Claude Code.
+
+## 1.2.0
+
+Add one-line `UserPromptSubmit` reminder hook (`scripts/prompt_reminder.py`), on/off mode toggle (`scripts/plain_talk_mode.py` + `~/.config/plain-talk/mode` respected by hooks and Pi), and `--unlink` teardown support in `scripts/link-plugins.sh`.
+
+## 1.1.0
+
+Tighten default response shape (~5 lines: 1 lead sentence + up to 3 bullets), gate tables/headings to 4+ compared items or explicit detail requests, ban double-telling, require root-cause accuracy over surface symptoms, and prune no-op rules from 89 lines to 44.
+
 ## 1.0.0
 
 Package `plain-talk` as an always-on plugin for Antigravity, Claude Code, Codex, Cursor CLI, Grok Build, and Pi.
