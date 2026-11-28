@@ -3,17 +3,18 @@ name: refine-md
 description: "Use when a README or other human-facing Markdown doc needs less text, verified commands, and visual structure that serves its purpose."
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Refine Markdown Doc
 
 ## Goal
 
-Rewrite one human-facing Markdown doc so that it states its purpose under
-the title and every remaining line carries a fact, a command, or an
-instruction for that purpose. Done means `scripts/check_md.py` exits `0`
-and the fact ledger explains every dropped fact.
+Rewrite one human-facing Markdown doc for the reader and section plan the
+user approved. The doc states its purpose under the title, and every line
+carries a fact, a command, or an instruction for that reader. Done means the
+doc follows the approved plan, `scripts/check_md.py` exits `0`, and the fact
+ledger explains every dropped fact.
 
 ## Workflow
 
@@ -30,16 +31,36 @@ and the fact ledger explains every dropped fact.
 
 **Done when** `before.md` exists and the baseline error count is recorded.
 
-### 2. Purpose
+### 2. Reader and plan (checkpoint)
 
-Write one sentence: `<Reader> uses <doc> to <outcome>.` Derive it from the doc
-and the repo, not from the current intro.
+Draft a plan and show it to the user. Wait for approval before step 3:
+without this checkpoint, agents keep content for every possible reader.
 
-Tag each section `serves` or `off-purpose`. Move off-purpose depth (full API
-reference, long design notes) to a linked file under `docs/`. Ask the user
-once before you create new files.
+```markdown
+Reader: <who> uses <doc> to <outcome>.
+Sections:
+1. <H2> - <what it holds>
+Cut: <section or fact> - <reason>
+Validator conflicts: <rule, proposed change> or none
+```
 
-**Done when** the purpose sentence exists and every section has a tag.
+- Derive reader and outcome from the doc and the repo, not from the intro.
+- Give each doc one reader. Put content for other readers under `Cut`. For a
+  user README, that means contributing guides, validation and release steps,
+  and dev-only scripts. Git history keeps the removed text.
+- When the doc covers 2+ artifact kinds that readers install differently,
+  plan one H2 per kind. Each kind gets its inventory and install commands
+  for every supported target, in the form from the step 5 table. A link to
+  another doc never replaces a target's install commands.
+- Otherwise use this order: purpose, prerequisites, install or quick start,
+  usage, configuration, architecture, troubleshooting, links. Omit sections
+  without facts.
+- When a repo validator (CI, pre-commit) enforces structure that blocks the
+  plan, list the conflict and propose the validator change. Edit the
+  validator only after approval: the validator serves the doc.
+- Ask before you create new files.
+
+**Done when** the user has approved the plan.
 
 ### 3. Fact ledger
 
@@ -52,6 +73,7 @@ shortening drops them first, and readers then fail on the first run.
 | 1 | Node 20+ | 12 | `.nvmrc` | keep |
 | 2 | `npm run dev` | 18 | `package.json` uses pnpm | fix: `pnpm dev` |
 | 3 | Badge row (6) | 3 | - | remove: decoration |
+| 4 | `make bootstrap` | 30 | `Makefile` | remove: plan `Cut` |
 
 Repo files override doc claims. Check lockfiles, manifests, CI workflows,
 `Makefile`, and `scripts/`. Fix stale facts and log the fix in the ledger.
@@ -72,11 +94,7 @@ Give each command exactly one status:
 
 ### 5. Rewrite
 
-Order sections by the reader's path. Default order: purpose, prerequisites,
-install or quick start, usage, configuration, architecture, troubleshooting,
-links. Omit any section without facts.
-
-Pick the form for each fact with this table:
+Follow the approved plan. Pick the form for each fact with this table:
 
 | Content | Form |
 | --- | --- |
@@ -86,7 +104,9 @@ Pick the form for each fact with this table:
 | 3+ items with 2+ shared attributes | table |
 | 3+ components or steps with flow | Mermaid `flowchart`, max 12 nodes |
 | Content for a minority, longer than 15 lines | `<details>` block |
-| Facts owned by another file (`.env.example`) | one-line link |
+| Install commands for 1-2 targets (harness, OS) | one block, a commented group per target |
+| Install commands for 3+ targets | one `<details>` per target, target name in `<summary>` |
+| Reference data owned by another file (`.env.example`) | one-line link |
 | Symptom and fix | `**symptom** -> fix` bullet |
 
 Text rules:
@@ -113,6 +133,8 @@ npx -y @mermaid-js/mermaid-cli -i <scratch>/mermaid/diagram-1.mmd \
   -o <scratch>/mermaid/diagram-1.png -b white
 ```
 
+- Compare the doc with the approved plan. Every planned H2 exists, and
+  nothing under `Cut` remains.
 - Fix every `ERROR` and rerun until the script exits `0`.
 - Fix every `WARN` or give its reason in the report.
 - Log each `dropped` warning in the ledger as `remove: <reason>`.
@@ -125,8 +147,9 @@ npx -y @mermaid-js/mermaid-cli -i <scratch>/mermaid/diagram-1.mmd \
 - Run the repo's own checks (pre-commit, CI lint). Some repos validate
   README text, such as catalog tables.
 
-**Done when** the script exits `0`, no inbound anchor is broken, every
-diagram renders or is listed as open, and repo checks pass.
+**Done when** the doc matches the plan and the script exits `0`. No inbound
+anchor is broken, every diagram renders or is listed as open, and repo checks
+pass.
 
 ### 7. Report
 
@@ -155,6 +178,8 @@ Open: <unverified commands, unrendered diagrams, or "none">
 - Long paths in node labels wrap mid-word. Use the file name only.
 - The first `mermaid-cli` run can fail while it downloads a browser. Rerun
   once before you list the diagram as open.
+- Inside `<details>`, leave a blank line after `</summary>`. Otherwise,
+  GitHub shows the code fence as raw text.
 - A wrapped list item needs continuation lines indented to the item text.
   Otherwise, the list breaks.
 - The `filler` warning matches words like "just" inside valid phrases. Keep
