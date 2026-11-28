@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.0
+
+Add user-invoked `issue-loop` skill under engineering with deterministic Ralph-loop orchestrator scripts (`issue_loop.py`, `github_dag.py`, `ticket_worker.py`) for draining GitHub issue dependency DAGs across isolated git worktrees and fresh CLI sessions. The catalog has 15 skills and 1 plugin.
+
 ## 5.0.0
 
 Remove `project-statement`, `mlflow-analyzer`, `crawlee-build`, `web-scraping-pipeline-design`, and `web-scraping-simple`. Trim seven unused references from `web-scraping-references` and update cross-skill pointers. Move `plain-talk` from a skill to an always-on multi-harness plugin under `plugins/plain-talk/` (Antigravity, Claude Code, Codex, Cursor CLI, Grok Build, Pi) with root marketplace manifests and `scripts/link-plugins.sh`. The catalog has 14 skills and 1 plugin.
