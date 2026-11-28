@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.2.0
+
+Add user-invoked `refine-md` skill under engineering for tightening human-facing Markdown docs, with a deterministic `check_md.py` validator for purpose, line and sentence length, filler, links, anchors, badges, and dropped facts. The catalog has 16 skills and 1 plugin.
+
 ## 5.1.0
 
 Add user-invoked `issue-loop` skill under engineering with deterministic Ralph-loop orchestrator scripts (`issue_loop.py`, `github_dag.py`, `ticket_worker.py`) for draining GitHub issue dependency DAGs across isolated git worktrees and fresh CLI sessions. The catalog has 15 skills and 1 plugin.

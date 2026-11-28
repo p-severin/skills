@@ -25,7 +25,7 @@ Inside a Claude Code session, the same commands are:
 ```
 
 For Codex, Cursor, Pi, Grok Build, and Antigravity, see
-[plugins/plain-talk/README.md](plugins/plain-talk/README.md#install-from-github-from-any-repo).
+[plugins/plain-talk/README.md](plugins/plain-talk/README.md#install).
 In a cloned repository, `scripts/link-plugins.sh` links every plugin under
 `plugins/` locally.
 
@@ -64,6 +64,7 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | --- | --- |
 | [hook-setup](skills/engineering/hook-setup/SKILL.md) | Use when the user wants Python or JS/TS pre-commit hooks set up or repaired. |
 | [issue-loop](skills/engineering/issue-loop/SKILL.md) | Use when draining a dependency graph of GitHub issues into verified, merged PRs across isolated worktrees and fresh CLI agent sessions. |
+| [refine-md](skills/engineering/refine-md/SKILL.md) | Use when a README or other human-facing Markdown doc needs less text, verified commands, and visual structure that serves its purpose. |
 | [show-the-change](skills/engineering/show-the-change/SKILL.md) | Use when proposing a change in code, UI, configuration, architecture, data, or process, or when a result is hard to picture. |
 | [to-contract-tickets](skills/engineering/to-contract-tickets/SKILL.md) | Use when the user wants a plan, spec, or conversation turned into tracker tickets whose interface, rules, and test names are fixed in a code contract before implementation. |
 
