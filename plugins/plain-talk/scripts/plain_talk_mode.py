@@ -40,7 +40,7 @@ def is_enabled() -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if not args or args[0] == "status":
+    if not args or (len(args) == 1 and args[0] == "status"):
         print(current_mode())
         return 0
     if len(args) == 1 and args[0] in ("on", "off"):

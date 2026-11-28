@@ -60,8 +60,8 @@ type PiExtensionAPI = {
 function renderStatus(ctx?: PiContext, mode: "on" | "off" = getMode()): void {
   if (!ctx?.ui?.setStatus) return;
   const label = `plain-talk: ${mode}`;
-  const fg = ctx.ui.theme?.fg;
-  const text = fg ? fg(mode === "on" ? "success" : "muted", label) : label;
+  const text =
+    ctx.ui.theme?.fg?.(mode === "on" ? "success" : "muted", label) ?? label;
   ctx.ui.setStatus(STATUS_KEY, text);
 }
 

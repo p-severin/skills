@@ -65,7 +65,8 @@ def main() -> int:
         else:
             mode = current_mode()
         return emit(
-            f"plain-talk mode is now {mode} (updated by hook). "
+            f"plain-talk mode is now {mode} "
+            "(updated by hook) — do not run plain_talk_mode.py again. "
             f"Confirm `plain-talk: {mode}` in one short line."
         )
     if not is_enabled():

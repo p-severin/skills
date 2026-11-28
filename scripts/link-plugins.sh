@@ -44,7 +44,7 @@ unlink_path() {
 
 mode="link"
 targets=()
-for arg in "$@"; do
+for arg do
   case "$arg" in
     --unlink)
       mode="unlink"
