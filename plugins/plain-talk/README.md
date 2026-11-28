@@ -13,8 +13,10 @@ Install globally from any directory, without a clone:
   claude plugin marketplace add p-severin/skills --scope user
   claude plugin install plain-talk@p-severin-skills --scope user
   ```
-- **Grok Build**:
-  Uses the same Claude-compatible marketplace commands (`.claude-plugin/marketplace.json`), or clone and place under `~/.grok/plugins/plain-talk`.
+- **Grok Build** (installs into `~/.grok`):
+  ```bash
+  grok plugin install "p-severin/skills#plugins/plain-talk" --trust
+  ```
 - **Codex** (installs into `~/.codex`):
   ```bash
   codex plugin marketplace add p-severin/skills
