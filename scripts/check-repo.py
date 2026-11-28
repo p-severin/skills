@@ -44,6 +44,7 @@ GROUPS = {
     "engineering": (
         "hook-setup",
         "issue-loop",
+        "refine-md",
         "show-the-change",
         "to-contract-tickets",
     ),
@@ -72,6 +73,7 @@ ROOT_DIRS = {
     "skills",
 }
 ROOT_FILES = {
+    ".gitignore",
     ".pre-commit-config.yaml",
     "CHANGELOG.md",
     "GLOSSARY.md",
@@ -333,8 +335,12 @@ def check_ci(errors: list[str]) -> None:
 
 
 def check_tree(errors: list[str]) -> None:
+    # Skip git-ignored local files such as .ruff_cache.
+    git = ["git", "ls-files", "-co", "--exclude-standard"]
+    files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
+    visible = {f.split("/")[0] for f in files.stdout.split()}
     for child in ROOT.iterdir():
-        if child.name == ".git":
+        if child.name not in visible:
             continue
         if child.is_dir() and child.name not in ROOT_DIRS:
             errors.append(f"unexpected root directory {child.name}")
