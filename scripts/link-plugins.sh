@@ -5,7 +5,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 home_dir=${HOME:?HOME is required}
 
 usage() {
-  echo "usage: $0 [antigravity|claude|codex|cursor|grok|pi ...]" >&2
+  echo "usage: $0 [--unlink] [antigravity|claude|codex|cursor|grok|pi ...]" >&2
 }
 
 link_path() {
@@ -22,26 +22,50 @@ link_path() {
   exit 1
 }
 
+unlink_path() {
+  local dest_root="$1"
+  local expected_src="$2"
+  local name="$3"
+  local target="$dest_root/$name"
+  if [[ ! -L "$target" ]]; then
+    if [[ -e "$target" ]]; then
+      echo "skipping non-symlink: $target" >&2
+    fi
+    return
+  fi
+  local current
+  current=$(readlink "$target")
+  if [[ "$current" == "$expected_src" ]]; then
+    rm "$target"
+  else
+    echo "skipping symlink pointing elsewhere: $target -> $current" >&2
+  fi
+}
+
+mode="link"
 targets=()
-if [[ "$#" -eq 0 ]]; then
+for arg do
+  case "$arg" in
+    --unlink)
+      mode="unlink"
+      ;;
+    antigravity|claude|codex|cursor|grok|pi)
+      targets+=("$arg")
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "unknown argument: $arg" >&2
+      usage
+      exit 1
+      ;;
+  esac
+done
+
+if [[ "${#targets[@]}" -eq 0 ]]; then
   targets=(antigravity claude codex cursor grok pi)
-else
-  for arg in "$@"; do
-    case "$arg" in
-      antigravity|claude|codex|cursor|grok|pi)
-        targets+=("$arg")
-        ;;
-      -h|--help)
-        usage
-        exit 0
-        ;;
-      *)
-        echo "unknown harness: $arg" >&2
-        usage
-        exit 1
-        ;;
-    esac
-  done
 fi
 
 shopt -s nullglob
@@ -57,26 +81,53 @@ for plugin in "$root"/plugins/*/; do
   for harness in "${targets[@]}"; do
     case "$harness" in
       antigravity)
-        link_path "$home_dir/.gemini/config/plugins" "$plugin_dir" "$name"
+        if [[ "$mode" == "link" ]]; then
+          link_path "$home_dir/.gemini/config/plugins" "$plugin_dir" "$name"
+        else
+          unlink_path "$home_dir/.gemini/config/plugins" "$plugin_dir" "$name"
+        fi
         ;;
       claude)
-        link_path "$home_dir/.claude/plugins/local" "$plugin_dir" "$name"
+        if [[ "$mode" == "link" ]]; then
+          link_path "$home_dir/.claude/plugins/local" "$plugin_dir" "$name"
+        else
+          unlink_path "$home_dir/.claude/plugins/local" "$plugin_dir" "$name"
+        fi
         ;;
       codex)
-        link_path "$home_dir/.codex/plugins" "$plugin_dir" "$name"
+        if [[ "$mode" == "link" ]]; then
+          link_path "$home_dir/.codex/plugins" "$plugin_dir" "$name"
+        else
+          unlink_path "$home_dir/.codex/plugins" "$plugin_dir" "$name"
+        fi
         ;;
       cursor)
-        link_path "$home_dir/.cursor/plugins/local" "$plugin_dir" "$name"
-        if [[ -f "$plugin_dir/cursor-rules/$name.mdc" ]]; then
-          link_path "$home_dir/.cursor/rules" "$plugin_dir/cursor-rules/$name.mdc" "$name.mdc"
+        if [[ "$mode" == "link" ]]; then
+          link_path "$home_dir/.cursor/plugins/local" "$plugin_dir" "$name"
+          if [[ -f "$plugin_dir/cursor-rules/$name.mdc" ]]; then
+            link_path "$home_dir/.cursor/rules" "$plugin_dir/cursor-rules/$name.mdc" "$name.mdc"
+          fi
+        else
+          unlink_path "$home_dir/.cursor/plugins/local" "$plugin_dir" "$name"
+          if [[ -f "$plugin_dir/cursor-rules/$name.mdc" ]]; then
+            unlink_path "$home_dir/.cursor/rules" "$plugin_dir/cursor-rules/$name.mdc" "$name.mdc"
+          fi
         fi
         ;;
       grok)
-        link_path "$home_dir/.grok/plugins" "$plugin_dir" "$name"
+        if [[ "$mode" == "link" ]]; then
+          link_path "$home_dir/.grok/plugins" "$plugin_dir" "$name"
+        else
+          unlink_path "$home_dir/.grok/plugins" "$plugin_dir" "$name"
+        fi
         ;;
       pi)
         if [[ -d "$plugin_dir/pi" ]]; then
-          link_path "$home_dir/.pi/agent/extensions" "$plugin_dir/pi" "$name"
+          if [[ "$mode" == "link" ]]; then
+            link_path "$home_dir/.pi/agent/extensions" "$plugin_dir/pi" "$name"
+          else
+            unlink_path "$home_dir/.pi/agent/extensions" "$plugin_dir/pi" "$name"
+          fi
         fi
         ;;
     esac
@@ -86,6 +137,11 @@ done
 if [[ "$found" -eq 0 ]]; then
   echo "no plugins found under $root/plugins" >&2
   exit 1
+fi
+
+if [[ "$mode" == "unlink" ]]; then
+  echo "unlinked $found plugin(s) for: ${targets[*]}"
+  exit 0
 fi
 
 echo "linked $found plugin(s) for: ${targets[*]}"
