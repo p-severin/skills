@@ -49,7 +49,9 @@ Validator conflicts: <rule, proposed change> or none
   user README, that means contributing guides, validation and release steps,
   and dev-only scripts. Git history keeps the removed text.
 - When the doc covers 2+ artifact kinds that readers install differently,
-  plan one H2 per kind. Each kind gets its install commands and inventory.
+  plan one H2 per kind. Each kind gets its inventory and install commands
+  for every supported target, in the form from the step 5 table. A link to
+  another doc never replaces a target's install commands.
 - Otherwise use this order: purpose, prerequisites, install or quick start,
   usage, configuration, architecture, troubleshooting, links. Omit sections
   without facts.
