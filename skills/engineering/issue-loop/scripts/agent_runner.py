@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
+import signal
 import subprocess
-import time
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -100,39 +102,70 @@ def invoke_agent(
         stderr=subprocess.STDOUT,
         text=True,
         bufsize=1,
+        start_new_session=True,
     )
     if stdin_text is not None and proc.stdin is not None:
+        def _feed_stdin() -> None:
+            assert proc.stdin is not None
+            try:
+                proc.stdin.write(stdin_text)
+            except (BrokenPipeError, OSError, ValueError):
+                pass
+            finally:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+
+        threading.Thread(target=_feed_stdin, daemon=True).start()
+
+    timed_out = threading.Event()
+
+    def _kill_proc() -> None:
+        if hasattr(os, "killpg"):
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+                return
+            except OSError:
+                pass
         try:
-            proc.stdin.write(stdin_text)
-        except BrokenPipeError:
+            proc.kill()
+        except OSError:
             pass
-        finally:
-            proc.stdin.close()
+
+    def _on_timeout() -> None:
+        timed_out.set()
+        _kill_proc()
+
+    watchdog = threading.Timer(cfg.agent_timeout_s, _on_timeout)
+    watchdog.daemon = True
+    watchdog.start()
 
     chunks: list[str] = []
-    timed_out = False
-    deadline = time.monotonic() + cfg.agent_timeout_s
     log_path = log_dir / f"{phase}.log"
-    with log_path.open("w", encoding="utf-8") as log_fh:
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            chunks.append(line)
-            log_fh.write(line)
-            log_fh.flush()
-            if view is not None:
-                view.stream_line(phase, line.rstrip("\n"))
-            if time.monotonic() > deadline:
-                timed_out = True
-                proc.kill()
-                break
     try:
-        rc = proc.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        rc = 124
-        timed_out = True
+        with log_path.open("w", encoding="utf-8") as log_fh:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                chunks.append(line)
+                log_fh.write(line)
+                log_fh.flush()
+                if view is not None:
+                    view.stream_line(phase, line.rstrip("\n"))
+        try:
+            rc = proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            timed_out.set()
+            _kill_proc()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+            rc = 124
+    finally:
+        watchdog.cancel()
 
-    if timed_out:
+    if timed_out.is_set():
         msg = f"\n[issue-loop] {phase} timed out after {cfg.agent_timeout_s}s\n"
         chunks.append(msg)
         with log_path.open("a", encoding="utf-8") as log_fh:
@@ -266,8 +299,9 @@ def build_rework_prompt(
 
 
 def format_handoff_comment(outcome: Any, cfg: Any) -> str:
+    loop_script = shlex.quote(str(Path(__file__).resolve().parent / "issue_loop.py"))
     resume_cmd = (
-        f"python3 skills/engineering/issue-loop/scripts/issue_loop.py "
+        f"python3 {loop_script} "
         f"--repo {shlex.quote(cfg.repo)} --resume --retry {outcome.issue_number}"
     )
     questions = "\n".join(f"- {q}" for q in outcome.human_questions) or f"- {outcome.blocking_reason}"

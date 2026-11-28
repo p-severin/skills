@@ -17,6 +17,10 @@ BLOCKED_SECTION_RE = re.compile(
 )
 ISSUE_REF_RE = re.compile(r"(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#(\d+)|/issues/(\d+)\b")
 TASK_LIST_REF_RE = re.compile(r"(?m)^\s*-\s*\[[ xX]\]\s+.*?#(\d+)")
+NOT_FOUND_RE = re.compile(
+    r"\b(?:HTTP\s+(?:404|410)|404\s+Not\s+Found|410\s+Gone)\b|\"status\"\s*:\s*\"?(?:404|410)\b",
+    re.IGNORECASE,
+)
 DEFAULT_EXCLUDE_LABELS = (
     "wayfinder:map",
     "ready-for-human",
@@ -114,13 +118,16 @@ def parse_blocked_by_text(body: str) -> list[int]:
     return found
 
 
-def gh_api_json(endpoint: str, paginate: bool = False) -> Any:
+def gh_api_json(endpoint: str, paginate: bool = False, allow_not_found: bool = False) -> Any:
     cmd = ["gh", "api", endpoint]
     if paginate:
         cmd.extend(["--paginate", "--slurp"])
     proc = run_cmd(cmd, check=False)
     if proc.returncode != 0:
-        return None
+        detail = (proc.stderr or proc.stdout or "").strip()
+        if allow_not_found and NOT_FOUND_RE.search(detail):
+            return None
+        raise RuntimeError(f"gh api {endpoint} failed (exit {proc.returncode}): {detail}")
     raw = proc.stdout.strip()
     if not raw:
         return [] if paginate else None
@@ -137,10 +144,14 @@ def gh_api_json(endpoint: str, paginate: bool = False) -> Any:
 
 
 def fetch_sub_issue_numbers(repo: str, parent: int) -> list[int]:
-    data = gh_api_json(f"repos/{repo}/issues/{parent}/sub_issues?per_page=100", paginate=True)
+    data = gh_api_json(
+        f"repos/{repo}/issues/{parent}/sub_issues?per_page=100",
+        paginate=True,
+        allow_not_found=True,
+    )
     if isinstance(data, list) and data:
         return [int(item["number"]) for item in data if isinstance(item, dict) and "number" in item]
-    parent_issue = gh_api_json(f"repos/{repo}/issues/{parent}")
+    parent_issue = gh_api_json(f"repos/{repo}/issues/{parent}", allow_not_found=True)
     if not isinstance(parent_issue, dict):
         return []
     body = parent_issue.get("body") or ""
@@ -151,6 +162,7 @@ def fetch_native_blockers(repo: str, number: int) -> list[int]:
     data = gh_api_json(
         f"repos/{repo}/issues/{number}/dependencies/blocked_by?per_page=100",
         paginate=True,
+        allow_not_found=True,
     )
     if not isinstance(data, list):
         return []
@@ -158,7 +170,7 @@ def fetch_native_blockers(repo: str, number: int) -> list[int]:
 
 
 def fetch_issue_dict(repo: str, number: int) -> dict[str, Any] | None:
-    data = gh_api_json(f"repos/{repo}/issues/{number}")
+    data = gh_api_json(f"repos/{repo}/issues/{number}", allow_not_found=True)
     if isinstance(data, dict) and "number" in data and "pull_request" not in data:
         return data
     return None
@@ -266,8 +278,10 @@ def build_wave_plan(
     ready_label: str = "ready-for-agent",
     exclude_labels: tuple[str, ...] = DEFAULT_EXCLUDE_LABELS,
     parked: set[int] | None = None,
+    force_include: set[int] | None = None,
 ) -> WavePlan:
     parked = parked or set()
+    forced = force_include or set()
     excluded: dict[int, str] = {}
     eligible: dict[int, set[int]] = {}
 
@@ -275,16 +289,17 @@ def build_wave_plan(
         node = nodes[num]
         if node.state == "closed" or num in closed_numbers:
             continue
-        if num in parked:
-            excluded[num] = "parked (waiting for human or retry)"
-            continue
-        hit_excl = [lbl for lbl in exclude_labels if lbl in node.labels]
-        if hit_excl:
-            excluded[num] = f"excluded label: {', '.join(hit_excl)}"
-            continue
-        if ready_label and ready_label not in node.labels:
-            excluded[num] = f"missing label: {ready_label}"
-            continue
+        if num not in forced:
+            if num in parked:
+                excluded[num] = "parked (waiting for human or retry)"
+                continue
+            hit_excl = [lbl for lbl in exclude_labels if lbl in node.labels]
+            if hit_excl:
+                excluded[num] = f"excluded label: {', '.join(hit_excl)}"
+                continue
+            if ready_label and ready_label not in node.labels:
+                excluded[num] = f"missing label: {ready_label}"
+                continue
         open_blockers = {b for b in node.blockers if b not in closed_numbers}
         eligible[num] = open_blockers
 
@@ -405,6 +420,29 @@ def create_or_update_pr(
     return pr
 
 
+def _pr_head_sha(repo: str, pr_number: int) -> str:
+    proc = run_cmd(["gh", "pr", "view", str(pr_number), "--repo", repo, "--json", "headRefOid"], check=False)
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise RuntimeError((proc.stderr or proc.stdout or f"gh pr view exit {proc.returncode}").strip())
+    return str(json.loads(proc.stdout).get("headRefOid") or "")
+
+
+def _commit_checks(repo: str, head_sha: str) -> list[tuple[str, str]]:
+    runs_raw = gh_api_json(f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100", paginate=True)
+    pages = runs_raw if isinstance(runs_raw, list) else ([runs_raw] if isinstance(runs_raw, dict) else [])
+    entries: list[tuple[str, str]] = []
+    for page in pages:
+        for cr in (page.get("check_runs") or []) if isinstance(page, dict) else []:
+            st, conc = str(cr.get("status") or "").lower(), str(cr.get("conclusion") or "").lower()
+            bucket = "pending" if st != "completed" else ("pass" if conc in {"success", "neutral", "skipped"} else "fail")
+            entries.append((str(cr.get("name") or "check"), bucket))
+    status_raw = gh_api_json(f"repos/{repo}/commits/{head_sha}/status")
+    for st in (status_raw.get("statuses") or []) if isinstance(status_raw, dict) else []:
+        val = str(st.get("state") or "").lower()
+        entries.append((str(st.get("context") or "status"), "pass" if val == "success" else ("pending" if val == "pending" else "fail")))
+    return entries
+
+
 def wait_for_ci(
     repo: str,
     pr_number: int,
@@ -412,47 +450,49 @@ def wait_for_ci(
     timeout_s: int = 1800,
     poll_s: int = 15,
     require_ci: bool = False,
+    grace_s: int = 25,
 ) -> tuple[str, str]:
-    deadline = time.monotonic() + timeout_s
+    now = time.monotonic()
+    deadline = now + timeout_s
+    grace_deadline = min(deadline, now + grace_s)
     seen_checks = False
-    grace_deadline = time.monotonic() + 25
+
+    def wait_step(limit: float, cap: int = 5) -> None:
+        time.sleep(max(0.0, min(poll_s, cap, limit - time.monotonic())))
+
     while True:
-        proc = run_cmd(
-            [
-                "gh",
-                "pr",
-                "checks",
-                str(pr_number),
-                "--repo",
-                repo,
-                "--json",
-                "name,state,bucket,link",
-            ],
-            check=False,
-        )
-        checks: list[dict[str, Any]] = []
-        if proc.returncode == 0 and proc.stdout.strip():
-            checks = json.loads(proc.stdout)
+        try:
+            live_sha = _pr_head_sha(repo, pr_number)
+            if live_sha != head_sha:
+                if time.monotonic() < grace_deadline:
+                    wait_step(grace_deadline)
+                    continue
+                return ("FAILED", f"PR #{pr_number} headRefOid={live_sha[:8] or 'none'}, expected {head_sha[:8]}")
+            checks = _commit_checks(repo, head_sha)
+        except (RuntimeError, ValueError) as exc:
+            if time.monotonic() >= deadline:
+                return ("FAILED", f"CI check error: {exc}")
+            wait_step(deadline)
+            continue
+
         if not checks:
             if time.monotonic() < grace_deadline:
-                time.sleep(min(poll_s, 5))
+                wait_step(grace_deadline)
                 continue
             if require_ci and not seen_checks:
                 return ("FAILED", f"No CI checks registered for PR #{pr_number} ({head_sha[:8]})")
             return ("GREEN", "no CI checks configured")
 
         seen_checks = True
-        buckets = [str(c.get("bucket") or "").lower() for c in checks]
-        failed = [c for c in checks if str(c.get("bucket") or "").lower() in {"fail", "cancel"}]
+        failed = [name for name, b in checks if b == "fail"]
         if failed:
-            names = ", ".join(f"{c.get('name')} ({c.get('bucket')})" for c in failed)
-            return ("FAILED", f"CI failed: {names}")
-        if all(b in {"pass", "skipping"} for b in buckets):
+            return ("FAILED", f"CI failed: {', '.join(failed)}")
+        pending = [name for name, b in checks if b == "pending"]
+        if not pending:
             return ("GREEN", f"{len(checks)} check(s) passed")
         if time.monotonic() >= deadline:
-            pending = [c.get("name") for c in checks if str(c.get("bucket") or "").lower() == "pending"]
-            return ("TIMEOUT", f"CI timed out waiting for: {', '.join(str(p) for p in pending)}")
-        time.sleep(poll_s)
+            return ("TIMEOUT", f"CI timed out waiting for: {', '.join(pending)}")
+        wait_step(deadline, poll_s)
 
 
 def squash_merge_pr(repo: str, pr_number: int, expected_sha: str, base: str) -> tuple[bool, str]:

@@ -51,7 +51,7 @@ python3 scripts/issue_loop.py --run \
   [--max-parallel 3] [--verify-cmd "<cmd>"] [--no-merge]
 ```
 
-Each ticket advances through one deterministic state machine (details in `references/state-machine.md`):
+Each ticket advances through one deterministic state machine (read `references/state-machine.md` when debugging transitions, rebase rules, or checkpoints):
 
 1. `PREPARE_WORKTREE`: creates an isolated `git worktree` under `<git-common-dir>/issue-loop/worktrees/issue-<N>` on branch `issue-<N>-<slug>` off `origin/<default-branch>`.
 2. `IMPLEMENT`: spawns one fresh CLI session that loads repo rules (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `STRATEGY.md`, project `verify-*` skills), enforces the minimalism and file-organization contract, and commits on the ticket branch.

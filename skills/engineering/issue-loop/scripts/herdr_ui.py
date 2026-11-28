@@ -171,7 +171,7 @@ class HerdrTicketView:
             return
         if status == "MERGED":
             if self.pane_id:
-                _run_herdr(["pane", "release-agent", "--source", "issue-loop", self.pane_id])
+                _run_herdr(["pane", "release-agent", "--source", "issue-loop", "--agent", self._agent_name, self.pane_id])
             if self.tab_id:
                 _run_herdr(["tab", "close", self.tab_id])
             return

@@ -138,6 +138,18 @@ def git_has_uncommitted(worktree: Path) -> bool:
     return bool(proc.stdout.strip())
 
 
+def _ff_from_origin(wt_dir: Path, branch: str) -> None:
+    if git_has_uncommitted(wt_dir):
+        return
+    fetch = run_cmd(
+        ["git", "fetch", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"],
+        cwd=wt_dir,
+        check=False,
+    )
+    if fetch.returncode == 0:
+        run_cmd(["git", "merge", "--ff-only", f"origin/{branch}"], cwd=wt_dir, check=False)
+
+
 def prepare_worktree(cfg: WorkerConfig, issue: IssueNode, checkpoint: dict[str, Any] | None) -> tuple[Path, str, bool]:
     branch = (checkpoint or {}).get("branch") or f"issue-{issue.number}-{slugify(issue.title)}"
     wt_dir = cfg.state_dir / "worktrees" / f"issue-{issue.number}"
@@ -146,6 +158,7 @@ def prepare_worktree(cfg: WorkerConfig, issue: IssueNode, checkpoint: dict[str, 
 
     resumed_existing = False
     if wt_dir.is_dir() and (wt_dir / ".git").exists():
+        _ff_from_origin(wt_dir, branch)
         resumed_existing = git_commits_ahead(wt_dir, cfg.default_branch) > 0
         return wt_dir, branch, resumed_existing
 
@@ -163,6 +176,7 @@ def prepare_worktree(cfg: WorkerConfig, issue: IssueNode, checkpoint: dict[str, 
     )
     if branch_exists:
         run_cmd(["git", "worktree", "add", str(wt_dir), branch], cwd=cfg.repo_root)
+        _ff_from_origin(wt_dir, branch)
         resumed_existing = git_commits_ahead(wt_dir, cfg.default_branch) > 0
     elif remote_exists:
         run_cmd(["git", "fetch", "origin", f"{branch}:{branch}"], cwd=cfg.repo_root)
@@ -284,6 +298,38 @@ def _park(
     return outcome
 
 
+def _run_rework(
+    cfg: WorkerConfig,
+    wt_dir: Path,
+    issue: IssueNode,
+    repo_ctx: dict[str, Any],
+    outcome: TicketOutcome,
+    stage: str,
+    phase: str,
+    label: str,
+    feedback: str,
+    attempt: int,
+    on_checkpoint: Callable[[TicketOutcome], None],
+    view: Any,
+) -> TicketOutcome | None:
+    before_sha = git_head_sha(wt_dir)
+    outcome.state = "REWORK"
+    on_checkpoint(outcome)
+    if view is not None:
+        view.log_phase("REWORK", label)
+    prompt = build_rework_prompt(issue, repo_ctx, stage, feedback, attempt)
+    rc, out = invoke_agent(cfg, wt_dir, phase, issue.number, prompt, view=view)
+    after_sha = git_head_sha(wt_dir)
+    if "NEEDS_HUMAN" in out and after_sha == before_sha:
+        return _park(outcome, "NEEDS_HUMAN", f"Rework ({stage}) requested human decision.", on_checkpoint, view, [out.strip()[-1200:]])
+    if git_has_uncommitted(wt_dir):
+        return _park(outcome, "FAILED", f"Rework ({stage}) left uncommitted changes in worktree.", on_checkpoint, view)
+    if rc != 0 and after_sha == before_sha:
+        return _park(outcome, "FAILED", f"Rework ({stage}) exited {rc} without creating a commit.", on_checkpoint, view)
+    outcome.head_sha = after_sha
+    return None
+
+
 def process_ticket(
     issue: IssueNode,
     cfg: WorkerConfig,
@@ -303,6 +349,12 @@ def process_ticket(
         pr_url=str((checkpoint or {}).get("pr_url") or ""),
     )
 
+    def enter(state: str, detail: str = "") -> None:
+        outcome.state = state
+        on_checkpoint(outcome)
+        if view is not None:
+            view.log_phase(state, detail)
+
     wt_dir, branch, resumed_existing = prepare_worktree(cfg, issue, checkpoint)
     outcome.branch = branch
     outcome.head_sha = git_head_sha(wt_dir)
@@ -316,17 +368,12 @@ def process_ticket(
     human_comments = fetch_issue_comments(cfg.repo, issue.number, since=parked_since)
 
     if resumed_existing and human_comments:
-        outcome.state = "REWORK"
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("REWORK", "resuming with new human comments")
         feedback = "\n\n".join(f"@{c['author']}: {c['body']}" for c in human_comments)
-        invoke_agent(cfg, wt_dir, "resume-rework", issue.number, build_rework_prompt(issue, repo_ctx, "HUMAN_RESUME", feedback, 0), view=view)
+        parked = _run_rework(cfg, wt_dir, issue, repo_ctx, outcome, "HUMAN_RESUME", "resume-rework", "resuming with new human comments", feedback, 0, on_checkpoint, view)
+        if parked is not None:
+            return parked
     elif not resumed_existing:
-        outcome.state = "IMPLEMENT"
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("IMPLEMENT", f"runner={cfg.runner}")
+        enter("IMPLEMENT", f"runner={cfg.runner}")
         rc, out = invoke_agent(cfg, wt_dir, "implement", issue.number, build_implement_prompt(issue, repo_ctx, human_comments), view=view)
         if "NEEDS_HUMAN" in out and git_commits_ahead(wt_dir, cfg.default_branch) == 0:
             return _park(outcome, "NEEDS_HUMAN", "Implementer requested human decision before committing.", on_checkpoint, view, [out.strip()[-1200:]])
@@ -338,10 +385,7 @@ def process_ticket(
 
     while True:
         outcome.head_sha = git_head_sha(wt_dir)
-        outcome.state = "LOCAL_CHECKS"
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("LOCAL_CHECKS", verify_cmd or "none")
+        enter("LOCAL_CHECKS", verify_cmd or "none")
         ok, check_detail = run_local_checks(wt_dir, verify_cmd)
         if view is not None:
             view.stream_line("checks", check_detail[:500])
@@ -349,17 +393,12 @@ def process_ticket(
             if outcome.attempts >= cfg.max_rework:
                 return _park(outcome, "FAILED", check_detail, on_checkpoint, view)
             outcome.attempts += 1
-            outcome.state = "REWORK"
-            on_checkpoint(outcome)
-            if view is not None:
-                view.log_phase("REWORK", f"checks attempt {outcome.attempts}/{cfg.max_rework}")
-            invoke_agent(cfg, wt_dir, f"rework-checks-{outcome.attempts}", issue.number, build_rework_prompt(issue, repo_ctx, "LOCAL_CHECKS", check_detail, outcome.attempts), view=view)
+            parked = _run_rework(cfg, wt_dir, issue, repo_ctx, outcome, "LOCAL_CHECKS", f"rework-checks-{outcome.attempts}", f"checks attempt {outcome.attempts}/{cfg.max_rework}", check_detail, outcome.attempts, on_checkpoint, view)
+            if parked is not None:
+                return parked
             continue
 
-        outcome.state = "COLD_REVIEW"
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("COLD_REVIEW", "Standards + Spec parallel")
+        enter("COLD_REVIEW", "Standards + Spec parallel")
         verdict, findings, questions, lint_cands = run_cold_review(cfg, wt_dir, issue, repo_ctx, outcome.attempts + 1, view=view)
         outcome.lint_candidates.extend(lint_cands)
         if verdict == "NEEDS_HUMAN":
@@ -368,18 +407,13 @@ def process_ticket(
             if outcome.attempts >= cfg.max_rework:
                 return _park(outcome, "FAILED", f"Review findings unresolved after {cfg.max_rework} attempts:\n{json.dumps(findings, indent=2)}", on_checkpoint, view)
             outcome.attempts += 1
-            outcome.state = "REWORK"
-            on_checkpoint(outcome)
-            if view is not None:
-                view.log_phase("REWORK", f"review attempt {outcome.attempts}/{cfg.max_rework}")
-            invoke_agent(cfg, wt_dir, f"rework-review-{outcome.attempts}", issue.number, build_rework_prompt(issue, repo_ctx, "COLD_REVIEW", json.dumps(findings, indent=2), outcome.attempts), view=view)
+            parked = _run_rework(cfg, wt_dir, issue, repo_ctx, outcome, "COLD_REVIEW", f"rework-review-{outcome.attempts}", f"review attempt {outcome.attempts}/{cfg.max_rework}", json.dumps(findings, indent=2), outcome.attempts, on_checkpoint, view)
+            if parked is not None:
+                return parked
             continue
 
-        outcome.state = "PUSH_AND_PR"
         outcome.head_sha = git_head_sha(wt_dir)
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("PUSH_AND_PR", branch)
+        enter("PUSH_AND_PR", branch)
         push = run_cmd(["git", "push", "--force-with-lease", "-u", "origin", branch], cwd=wt_dir, check=False)
         if push.returncode != 0:
             return _park(outcome, "FAILED", f"git push failed: {(push.stderr or push.stdout).strip()}", on_checkpoint, view)
@@ -393,36 +427,25 @@ def process_ticket(
         outcome.pr_number = int(pr["number"])
         outcome.pr_url = str(pr["url"])
 
-        outcome.state = "WAIT_CI"
-        on_checkpoint(outcome)
-        if view is not None:
-            view.log_phase("WAIT_CI", outcome.pr_url)
+        enter("WAIT_CI", outcome.pr_url)
         ci_status, ci_detail = wait_for_ci(cfg.repo, outcome.pr_number, outcome.head_sha, timeout_s=cfg.ci_timeout_s, require_ci=cfg.require_ci)
         if ci_status != "GREEN":
             if ci_status == "FAILED" and outcome.attempts < cfg.max_rework:
                 outcome.attempts += 1
-                outcome.state = "REWORK"
-                on_checkpoint(outcome)
-                if view is not None:
-                    view.log_phase("REWORK", f"ci attempt {outcome.attempts}/{cfg.max_rework}")
-                invoke_agent(cfg, wt_dir, f"rework-ci-{outcome.attempts}", issue.number, build_rework_prompt(issue, repo_ctx, "WAIT_CI", ci_detail, outcome.attempts), view=view)
+                parked = _run_rework(cfg, wt_dir, issue, repo_ctx, outcome, "WAIT_CI", f"rework-ci-{outcome.attempts}", f"ci attempt {outcome.attempts}/{cfg.max_rework}", ci_detail, outcome.attempts, on_checkpoint, view)
+                if parked is not None:
+                    return parked
                 continue
             return _park(outcome, "FAILED", ci_detail, on_checkpoint, view)
 
         with merge_lock:
-            outcome.state = "REBASE_CHECK"
-            on_checkpoint(outcome)
-            if view is not None:
-                view.log_phase("REBASE_CHECK", cfg.default_branch)
+            enter("REBASE_CHECK", cfg.default_branch)
             needs_rebase, reasons = check_trunk_collision(wt_dir, cfg.default_branch)
             if needs_rebase:
                 if outcome.rebases >= cfg.max_rebase:
                     return _park(outcome, "FAILED", f"Rebase limit ({cfg.max_rebase}) exceeded: {'; '.join(reasons)}", on_checkpoint, view)
                 outcome.rebases += 1
-                outcome.state = "REBASE_AND_RETEST"
-                on_checkpoint(outcome)
-                if view is not None:
-                    view.log_phase("REBASE_AND_RETEST", "; ".join(reasons))
+                enter("REBASE_AND_RETEST", "; ".join(reasons))
                 rb = run_cmd(["git", "rebase", f"origin/{cfg.default_branch}"], cwd=wt_dir, check=False)
                 if rb.returncode != 0:
                     run_cmd(["git", "rebase", "--abort"], cwd=wt_dir, check=False)
@@ -438,10 +461,7 @@ def process_ticket(
                     view.finish("READY_PR", outcome.pr_url)
                 return outcome
 
-            outcome.state = "MERGE"
-            on_checkpoint(outcome)
-            if view is not None:
-                view.log_phase("MERGE", outcome.pr_url)
+            enter("MERGE", outcome.pr_url)
             merged, merge_detail = squash_merge_pr(cfg.repo, outcome.pr_number, outcome.head_sha, cfg.default_branch)
             if not merged:
                 return _park(outcome, "FAILED", merge_detail, on_checkpoint, view)

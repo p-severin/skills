@@ -223,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.plan:
         nodes, closed = fetch_graph(repo, parent=args.parent, issue_numbers=scope_issues)
         parked = store.parked_numbers(nodes, args.ready_label, args.human_label, retry_nums)
-        plan = build_wave_plan(nodes, closed, args.ready_label, DEFAULT_EXCLUDE_LABELS, parked)
+        plan = build_wave_plan(nodes, closed, args.ready_label, DEFAULT_EXCLUDE_LABELS, parked, retry_nums)
         print(render_plan(nodes, plan, args.json))
         return 2 if plan.cycles else 0
 
@@ -259,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     while True:
         nodes, closed = fetch_graph(repo, parent=args.parent, issue_numbers=scope_issues)
         parked = store.parked_numbers(nodes, args.ready_label, args.human_label, retry_nums)
-        plan = build_wave_plan(nodes, closed, args.ready_label, DEFAULT_EXCLUDE_LABELS, parked)
+        plan = build_wave_plan(nodes, closed, args.ready_label, DEFAULT_EXCLUDE_LABELS, parked, retry_nums)
         last_plan = plan
         if plan.cycles:
             print(render_plan(nodes, plan, False), file=sys.stderr)
