@@ -1,71 +1,71 @@
 # Plain Talk Plugin
 
-Always-on plain-language communication rules for user-facing messages.
+Always-on plain-language rules for agent messages to people. Install it once,
+and six agent harnesses apply the rules in every session.
 
-`rules/AGENTS.md` is the single source of truth. `cursor-rules/plain-talk.mdc` carries the same text with Cursor frontmatter and is checked for parity by `scripts/check-repo.py`.
+```mermaid
+flowchart TD
+  R["rules/AGENTS.md"]
+  R --> A["Antigravity"]
+  R --> H["Claude Code, Codex, Grok Build"]
+  R --> P["Pi"]
+  R -. "parity check" .-> C["plain-talk.mdc"]
+  C --> U["Cursor"]
+```
 
-## Install From GitHub (From Any Repo)
+`rules/AGENTS.md` is the single source of truth. `scripts/check-repo.py`
+checks that the Cursor copy matches it.
 
-Install globally from any directory, without a clone:
+## Install
 
-- **Claude Code** (user scope):
-  ```bash
-  claude plugin marketplace add p-severin/skills --scope user
-  claude plugin install plain-talk@p-severin-skills --scope user
-  ```
-- **Grok Build** (installs into `~/.grok`):
-  ```bash
-  grok plugin install "p-severin/skills#plugins/plain-talk" --trust
-  ```
-- **Codex** (installs into `~/.codex`):
-  ```bash
-  codex plugin marketplace add p-severin/skills
-  codex plugin add plain-talk@p-severin-skills
-  ```
-- **Cursor CLI / IDE**:
-  Add `p-severin/skills` (`.cursor-plugin/marketplace.json`), or link `cursor-rules/plain-talk.mdc` to `~/.cursor/rules/plain-talk.mdc`.
-- **Pi** (adds the package to `~/.pi/agent/settings.json`; uses root `package.json`):
-  ```bash
-  pi install git:github.com/p-severin/skills
-  ```
-- **Antigravity**:
-  ```bash
-  agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
-  ```
-  (or `agy plugin import claude` after installing in Claude Code).
-
-## Local Install and Uninstall (Cloned Repo)
-
-From the repository root, link or unlink globally for all 6 harnesses (or pass specific harness names):
+Run from any directory. No clone is needed.
 
 ```bash
-./scripts/link-plugins.sh
-./scripts/link-plugins.sh --unlink
-./scripts/link-plugins.sh --unlink claude codex
+# Claude Code (user scope)
+claude plugin marketplace add p-severin/skills --scope user
+claude plugin install plain-talk@p-severin-skills --scope user
+
+# Grok Build (installs into ~/.grok)
+grok plugin install "p-severin/skills#plugins/plain-talk" --trust
+
+# Codex (installs into ~/.codex)
+codex plugin marketplace add p-severin/skills
+codex plugin add plain-talk@p-severin-skills
+
+# Pi (adds the package to ~/.pi/agent/settings.json)
+pi install git:github.com/p-severin/skills
+
+# Antigravity (or: agy plugin import claude, after the Claude Code install)
+agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
 ```
 
-## Toggle On / Off & Status Bar
+Cursor CLI / IDE has no install command. Add the marketplace
+`p-severin/skills`, or link `cursor-rules/plain-talk.mdc` to
+`~/.cursor/rules/plain-talk.mdc`.
 
-Toggle inside a session with `/plain-talk`:
-
-```text
-/plain-talk off
-/plain-talk on
-/plain-talk toggle
-/plain-talk status
-```
-
-Or from the shell:
+From a clone, run the link script in the repository root. Harness names are
+`antigravity`, `claude`, `codex`, `cursor`, `grok`, and `pi`.
 
 ```bash
-python3 plugins/plain-talk/scripts/plain_talk_mode.py off
-python3 plugins/plain-talk/scripts/plain_talk_mode.py on
-python3 plugins/plain-talk/scripts/plain_talk_mode.py status
+./scripts/link-plugins.sh                        # link all harnesses
+./scripts/link-plugins.sh --unlink               # unlink all harnesses
+./scripts/link-plugins.sh --unlink claude codex  # unlink named harnesses
 ```
 
-- **Pi**: `/plain-talk on|off|toggle|status` works natively and updates the footer status slot (`plain-talk: on` / `plain-talk: off`).
-- **Claude Code / Codex / Grok Build**: `/plain-talk on|off` flips `~/.config/plain-talk/mode` directly in the `UserPromptSubmit` hook. For Claude Code's status bar, point `statusLine` in `~/.claude/settings.json` to `plugins/plain-talk/scripts/statusline.sh`.
-- **Antigravity**: toggle live with `agy plugin disable plain-talk` / `agy plugin enable plain-talk`.
+## Toggle and Status
+
+| Harness | Toggle | Status display |
+| --- | --- | --- |
+| Claude Code, Codex, Grok Build | `/plain-talk on\|off\|toggle\|status` | Claude Code: set `statusLine` in `~/.claude/settings.json` to `plugins/plain-talk/scripts/statusline.sh` |
+| Pi | `/plain-talk on\|off\|toggle\|status` | Footer slot: `plain-talk: on` / `plain-talk: off` |
+| Antigravity | `agy plugin disable plain-talk` / `agy plugin enable plain-talk` | - |
+
+All hook-based harnesses share one state file: `~/.config/plain-talk/mode`.
+Change the state from the shell:
+
+```bash
+python3 plugins/plain-talk/scripts/plain_talk_mode.py status  # or: on, off, toggle
+```
 
 ## Per-Harness Mechanics
 
