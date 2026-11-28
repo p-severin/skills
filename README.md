@@ -24,6 +24,9 @@ Inside a Claude Code session, the same commands are:
 /plugin install plain-talk@p-severin-skills
 ```
 
+`npx skills` does not install plugins. Its `plain-talk` entry only adds the
+`/plain-talk` toggle command.
+
 For Codex, Cursor, Pi, Grok Build, and Antigravity, see
 [plugins/plain-talk/README.md](plugins/plain-talk/README.md#install).
 In a cloned repository, `scripts/link-plugins.sh` links every plugin under
