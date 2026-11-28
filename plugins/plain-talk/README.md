@@ -53,8 +53,7 @@ extra_rule_dirs = ["~/.grok/installed-plugins/plain-talk-99a0b665/plugins/plain-
 ```
 
 If that directory does not exist, run `grok plugin details plain-talk` and use
-the `path` it prints, followed by `/plugins/plain-talk/rules`. From a clone,
-point `extra_rule_dirs` at the clone's `plugins/plain-talk/rules` instead.
+the `path` it prints, followed by `/plugins/plain-talk/rules`.
 
 Cursor CLI / IDE installs from an interactive menu. First add the marketplace:
 
@@ -67,15 +66,6 @@ Then run `/plugin` in `cursor-agent`, open **Marketplace**, select
 
 `npx skills` also lists a `plain-talk` skill. That skill only adds the
 `/plain-talk` toggle command. It does not install the rules.
-
-From a clone, run the link script in the repository root. Harness names are
-`antigravity`, `claude`, `codex`, `cursor`, `grok`, and `pi`.
-
-```bash
-./scripts/link-plugins.sh                        # link all harnesses
-./scripts/link-plugins.sh --unlink               # unlink all harnesses
-./scripts/link-plugins.sh --unlink claude codex  # unlink named harnesses
-```
 
 ## Toggle and Status
 
