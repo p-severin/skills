@@ -39,9 +39,17 @@ pi install git:github.com/p-severin/skills
 agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
 ```
 
-Cursor CLI / IDE has no install command. Add the marketplace
-`p-severin/skills`, or link `cursor-rules/plain-talk.mdc` to
-`~/.cursor/rules/plain-talk.mdc`.
+Cursor CLI / IDE installs from an interactive menu. First add the marketplace:
+
+```bash
+cursor-agent plugin marketplace add https://github.com/p-severin/skills
+```
+
+Then run `/plugin` in `cursor-agent`, open **Marketplace**, select
+`plain-talk`, and choose **Install for you (user scope)**.
+
+`npx skills` also lists a `plain-talk` skill. That skill only adds the
+`/plain-talk` toggle command. It does not install the rules.
 
 From a clone, run the link script in the repository root. Harness names are
 `antigravity`, `claude`, `codex`, `cursor`, `grok`, and `pi`.
