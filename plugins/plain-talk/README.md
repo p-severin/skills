@@ -39,6 +39,9 @@ pi install git:github.com/p-severin/skills
 agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
 ```
 
+On the next Codex start, Codex shows **Hooks need review**. Choose **Trust all
+and continue**. Codex runs no plugin hook until you trust it.
+
 Cursor CLI / IDE installs from an interactive menu. First add the marketplace:
 
 ```bash
@@ -81,7 +84,7 @@ python3 plugins/plain-talk/scripts/plain_talk_mode.py status  # or: on, off, tog
 | --- | --- | --- |
 | Antigravity | Native plugin rule merge | `plugin.json`, `rules/AGENTS.md` |
 | Claude Code | `SessionStart` + 1-line `UserPromptSubmit` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
-| Codex | `SessionStart` + `UserPromptSubmit` via OpenAI plugin extension | `plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
+| Codex | `SessionStart` + `UserPromptSubmit` hooks | `.codex-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Cursor CLI / IDE | `alwaysApply: true` MDC rule | `.cursor-plugin/plugin.json`, `cursor-rules/plain-talk.mdc` |
 | Grok Build | Claude-compatible `SessionStart` + `UserPromptSubmit` hooks | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Pi | `before_agent_start` extension hook | `package.json`, `pi/index.ts` |
