@@ -3,7 +3,7 @@ name: skill-create
 description: "Use when creating a new agent skill from notes, links, a real task, or project artifacts."
 disable-model-invocation: true
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Create Skill
@@ -20,7 +20,9 @@ Follow these steps in order. Do not skip a gate.
 
 Refuse generic from-scratch generation. Gather the user's brain dump, notes, links, task conversation, corrections, or project artifacts (runbooks, specs, PR comments, git patches, incident logs). If the user supplies only a topic name with no material or failure examples, ask for real source material or a failed run before drafting.
 
-- **Done when**: every planned rule traces to a user-supplied source, correction, or concrete failure mode.
+Also collect at least one output example the user has judged: a real target with the user's critique, or a good and a bad output. Taste lives in examples, not in brain dumps, so form rules alone miss what the user wants.
+
+- **Done when**: every planned rule traces to a user-supplied source, correction, or concrete failure mode, and at least one user-judged output example is in hand.
 
 ### 2. Run the Value Gate
 
@@ -37,15 +39,16 @@ Read `references/standards.md`. Resolve facts from the source material and works
 
 - **Goal**: lock a 1–2 sentence `## Goal` naming the exact problem and verifiable outcome.
 - **Thresholds and rules**: replace every ambiguous preference in the brain dump with a concrete threshold, default, or decision branch.
+- **Judgment calls**: list every content decision the new skill's agent makes alone, such as who the reader is, what to cut, and what to keep. Give each one a runtime checkpoint: the skill proposes an answer and asks the user before acting. Hardcode a rule only when the user's examples settle the decision.
 - **Invocation**: set `disable-model-invocation: true` by default; omit it only when the agent or another skill must trigger this skill autonomously.
-- **Verification**: define how the skill verifies its own output against `## Goal`. Prefer a deterministic validator script in `scripts/` whenever mechanical checks, schema validation, or repeatable transformations exist; otherwise define a checkable validation loop.
+- **Verification**: define how the skill verifies its own output against `## Goal`. Prefer a deterministic validator script in `scripts/` whenever mechanical checks, schema validation, or repeatable transformations exist; otherwise define a checkable validation loop. Cover the core outcome of `## Goal`, not only its form; when that outcome needs judgment, the runtime checkpoints and the user review in step 5 cover it.
 - **Disclosure**: apply the branching test—keep inline only what every run needs; place branch-specific reference in `references/`, long templates in `assets/`, and deterministic logic in `scripts/`.
 - Read `references/patterns.md` when deciding whether to bundle a script, checklist, plan-validate-execute flow, or router skill.
 - Read `references/repo-conventions.md` when creating the skill inside a catalog repository that has `scripts/check-repo.py`.
 
 Skip questions whose answers are already explicit and unambiguous in the user's input. Never draft `SKILL.md` until the user confirms shared understanding of every open decision.
 
-- **Done when**: the user has confirmed `## Goal`, concrete rules/thresholds, invocation mode, verification method, and file layout with zero open decisions left.
+- **Done when**: the user has confirmed `## Goal`, concrete rules/thresholds, judgment-call checkpoints, invocation mode, verification method, and file layout with zero open decisions left.
 
 ### 4. Draft and deliberately generalize
 
@@ -71,14 +74,16 @@ Run the mandatory pruning pass and deterministic validation loop:
    ```
 3. When inside this repository, update catalog files per `references/repo-conventions.md` and run `python3 scripts/check-repo.py`.
 4. Fix every `ERROR` and resolve or explicitly justify every `WARN`, then re-run until clean.
+5. Ask the user to pick a real target for the skill's main use case, then run the skill on it. Show the result, fix each critique in the skill, and rerun until the user accepts it. A target you pick tends to be the easy case.
 
-- **Done when**: `lint_skill.py` exits `0` with zero unresolved errors, repo checks pass (when applicable), and you hand off the created files plus a concrete prompt for verifying value against a no-skill baseline via `../skill-refine/SKILL.md`.
+- **Done when**: `lint_skill.py` exits `0` with zero unresolved errors, repo checks pass (when applicable), the user has accepted one run on a target they chose, and you hand off the created files plus a concrete prompt for verifying value against a no-skill baseline via `../skill-refine/SKILL.md`.
 
 ## Gotchas
 
 - Drafting from a single prompt produces verbose prose that explains basics the model already knows; the pruning pass should delete aggressively rather than reword for style.
 - Extracting a skill straight from one solved task overfits to that repository's exact files and schemas; always run an explicit generalization pass.
 - A skill without a checkable way to verify `## Goal` cannot prove it beats the unassisted agent; if you cannot define how to verify it, stop at the Value Gate.
+- A clean form validator can hide a skill that misses its Goal. A doc-refactoring skill once passed its own linter with zero errors on a README the user rejected, because the skill never asked who reads the doc.
 - Generic references like `see references/` fail to trigger reliably; every pointer must name the exact file and the exact condition for loading it.
 
 ## References
