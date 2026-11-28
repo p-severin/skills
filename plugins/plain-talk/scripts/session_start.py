@@ -7,8 +7,14 @@ import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+from plain_talk_mode import is_enabled
+
 
 def main() -> int:
+    if not is_enabled():
+        sys.stdout.write("{}\n")
+        return 0
     rules_path = Path(__file__).resolve().parent.parent / "rules" / "AGENTS.md"
     rules = rules_path.read_text(encoding="utf-8").strip()
     payload = {
