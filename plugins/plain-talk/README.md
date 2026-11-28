@@ -6,21 +6,28 @@ Always-on plain-language communication rules for user-facing messages.
 
 ## Install From GitHub (From Any Repo)
 
-Once pushed to `p-severin/skills`, install globally from any directory:
+Install globally from any directory, without a clone:
 
-- **Claude Code**:
-  ```text
-  /plugin marketplace add p-severin/skills
-  /plugin install plain-talk@p-severin-skills
+- **Claude Code** (user scope):
+  ```bash
+  claude plugin marketplace add p-severin/skills --scope user
+  claude plugin install plain-talk@p-severin-skills --scope user
   ```
-- **Grok Build**:
-  Uses the same Claude-compatible marketplace commands (`.claude-plugin/marketplace.json`), or clone and place under `~/.grok/plugins/plain-talk`.
-- **Codex**:
-  Add `p-severin/skills` (`.agents/plugins/marketplace.json`) or install via `/plugins`.
+- **Grok Build** (installs into `~/.grok`):
+  ```bash
+  grok plugin install "p-severin/skills#plugins/plain-talk" --trust
+  ```
+- **Codex** (installs into `~/.codex`):
+  ```bash
+  codex plugin marketplace add p-severin/skills
+  codex plugin add plain-talk@p-severin-skills
+  ```
 - **Cursor CLI / IDE**:
   Add `p-severin/skills` (`.cursor-plugin/marketplace.json`), or link `cursor-rules/plain-talk.mdc` to `~/.cursor/rules/plain-talk.mdc`.
-- **Pi**:
-  Add `"git:github.com/p-severin/skills"` to `packages` in `~/.pi/agent/settings.json` (uses root `package.json`).
+- **Pi** (adds the package to `~/.pi/agent/settings.json`; uses root `package.json`):
+  ```bash
+  pi install git:github.com/p-severin/skills
+  ```
 - **Antigravity**:
   ```bash
   agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
