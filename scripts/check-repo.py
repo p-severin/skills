@@ -258,7 +258,7 @@ def check_readme(
     seen_groups: list[str] = []
     rows: list[tuple[str, str, str]] = []
     for line in text.splitlines():
-        heading = re.match(r"^## ([A-Za-z]+)\s*$", line)
+        heading = re.match(r"^#{2,3} ([A-Za-z]+)\s*$", line)
         if heading:
             current = heading.group(1).lower()
             if current in GROUPS:
