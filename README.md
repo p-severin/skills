@@ -1,57 +1,17 @@
 # Skills
 
-This repository is the catalog of agent skills. Each skill lives at `skills/<group>/<skill>/`. Install one skill with the skills CLI.
+A catalog of agent skills and always-on plugins for people who use coding
+agents. Install skills with `npx skills` and plugins with each harness CLI.
+
+## Skills
 
 ```bash
-npx skills add p-severin/skills --skill <name>
+npx skills add p-severin/skills --list             # list the skills
+npx skills add p-severin/skills --skill <name>     # install into this project
+npx skills add p-severin/skills --skill <name> -g  # install for your user
 ```
 
-`scripts/link-skills.sh` links every skill into `~/.claude/skills` and `~/.agents/skills`.
-
-## Install a Plugin
-
-Install a plugin globally (user scope) on any machine, without a clone:
-
-```bash
-claude plugin marketplace add p-severin/skills --scope user
-claude plugin install plain-talk@p-severin-skills --scope user
-```
-
-Inside a Claude Code session, the same commands are:
-
-```text
-/plugin marketplace add p-severin/skills
-/plugin install plain-talk@p-severin-skills
-```
-
-`npx skills` does not install plugins. Its `plain-talk` entry only adds the
-`/plain-talk` toggle command.
-
-For Codex, Cursor, Pi, Grok Build, and Antigravity, see
-[plugins/plain-talk/README.md](plugins/plain-talk/README.md#install).
-In a cloned repository, `scripts/link-plugins.sh` links every plugin under
-`plugins/` locally.
-
-## Validation
-
-Install the local hook:
-
-```bash
-uvx pre-commit install --install-hooks
-```
-
-Run every check manually:
-
-```bash
-uvx pre-commit run --all-files
-```
-
-The hook runs `scripts/check-repo.py` (with `skills-ref` in an isolated
-environment) and `ruff` pyflakes checks on Python scripts, matching CI.
-After changing `disable-model-invocation` in a `SKILL.md`, run
-`python3 scripts/check-repo.py --sync-codex` to regenerate `agents/openai.yaml`.
-
-## Scraping
+### Scraping
 
 | Skill | When to use |
 | --- | --- |
@@ -61,7 +21,7 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | [scrapy-build](skills/scraping/scrapy-build/SKILL.md) | Use when the user wants a Scrapy project created, a domain or spider added, or page objects written. |
 | [scrapy-deploy](skills/scraping/scrapy-deploy/SKILL.md) | Use when the user wants an existing Scrapy project deployed or scheduled. |
 
-## Engineering
+### Engineering
 
 | Skill | When to use |
 | --- | --- |
@@ -71,14 +31,14 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | [show-the-change](skills/engineering/show-the-change/SKILL.md) | Use when proposing a change in code, UI, configuration, architecture, data, or process, or when a result is hard to picture. |
 | [to-contract-tickets](skills/engineering/to-contract-tickets/SKILL.md) | Use when the user wants a plan, spec, or conversation turned into tracker tickets whose interface, rules, and test names are fixed in a code contract before implementation. |
 
-## Learning
+### Learning
 
 | Skill | When to use |
 | --- | --- |
 | [anki-flashcards](skills/learning/anki-flashcards/SKILL.md) | Use when the user wants flashcards from text, a file, or a URL, or wants those cards as an Anki .apkg deck. |
 | [kolbs-reflection](skills/learning/kolbs-reflection/SKILL.md) | Use when the user asks for a Kolb cycle reflection or a socratic pass through Experience, Reflection, Abstraction, and Experiment. |
 
-## Productivity
+### Productivity
 
 | Skill | When to use |
 | --- | --- |
@@ -88,6 +48,76 @@ After changing `disable-model-invocation` in a `SKILL.md`, run
 | [step-by-step](skills/productivity/step-by-step/SKILL.md) | Use when a task has two or more open decisions, trade-offs, or recommendations to walk through with the user, or when the user asks to go step by step. |
 
 ## Plugins
+
+Run the commands for your harness from any directory. No clone is needed.
+
+<details>
+<summary>Claude Code</summary>
+
+```bash
+claude plugin marketplace add p-severin/skills --scope user
+claude plugin install plain-talk@p-severin-skills --scope user
+```
+
+</details>
+
+<details>
+<summary>Codex</summary>
+
+```bash
+codex plugin marketplace add p-severin/skills
+codex plugin add plain-talk@p-severin-skills
+```
+
+On the next start, Codex shows **Hooks need review**. Choose **Trust all and
+continue**. Codex runs no plugin hook until you trust it.
+
+</details>
+
+<details>
+<summary>Cursor</summary>
+
+1. Add the marketplace:
+
+   ```bash
+   cursor-agent plugin marketplace add https://github.com/p-severin/skills
+   ```
+
+2. Run `/plugin` in `cursor-agent` and open **Marketplace**.
+3. Select `plain-talk` and choose **Install for you (user scope)**.
+
+</details>
+
+<details>
+<summary>Grok Build</summary>
+
+```bash
+grok plugin install "p-severin/skills#plugins/plain-talk" --trust
+```
+
+</details>
+
+<details>
+<summary>Pi</summary>
+
+```bash
+pi install git:github.com/p-severin/skills
+```
+
+</details>
+
+<details>
+<summary>Antigravity</summary>
+
+```bash
+agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-talk
+# or, after the Claude Code install: agy plugin import claude
+```
+
+</details>
+
+`npx skills` does not install plugins. Its `plain-talk` entry only adds the
+`/plain-talk` toggle command.
 
 | Plugin | Purpose |
 | --- | --- |
