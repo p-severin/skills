@@ -6,7 +6,7 @@ plugin turns each fixture into tests, one test per field.
 ## Save
 
 The commands below are new-project defaults. For existing projects, use the
-fixture, test, and runner commands from the approved migration plan.
+approved fixture, test, and Scrapy commands through `uv run`.
 
 ```bash
 uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \

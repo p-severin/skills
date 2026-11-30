@@ -2,8 +2,8 @@
 
 These are common starting methods, not a fixed or exhaustive ladder:
 
-Package installation commands below are new-project defaults. For an existing
-project, use the approved dependency plan and repository package manager.
+Use uv for package installation. For an existing project, plan any package
+manager conversion before approval and apply it only after approval.
 
 | Method | Use when | Page base class |
 |---|---|---|
@@ -12,9 +12,10 @@ project, use the approved dependency plan and repository package manager.
 | scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
 | Zyte API | New: user approves; existing: preserve | `WebPage` / `BrowserPage` |
 
-For new projects, choose from evidence in raw fixtures. Prefer the cheapest
-reliable method for each request, but use as many methods as needed. Existing
-projects preserve proven fetch methods and paid services.
+For new projects, choose from failed fixture attempts, saved responses, or
+integrated transport tests. Prefer the cheapest reliable method for each
+request, but use as many methods as needed. Existing projects preserve proven
+fetch methods and paid services.
 
 - For 403, 429, or a bot-check page, test TLS impersonation or another
   anti-blocking method.
@@ -217,8 +218,8 @@ class CamoufoxBrowserProvider:
 ## Custom methods
 
 A project may use any additional HTTP client, browser, API, download handler,
-or request helper that its targets require. Add one only after a repeatable test
-shows why the current methods fail.
+or request helper that its targets require. Add one only after a failed fixture
+attempt or integrated transport test shows why the current methods fail.
 
 The implementation must:
 
