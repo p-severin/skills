@@ -54,6 +54,7 @@ GROUPS = {
     ),
     "productivity": (
         "obsidian-notes",
+        "show-value",
         "skill-create",
         "skill-refine",
         "step-by-step",
