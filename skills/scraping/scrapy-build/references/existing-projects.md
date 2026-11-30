@@ -14,8 +14,9 @@ separately.
 Inventory:
 
 - item types and required output fields
-- every page object, URL pattern, spider, and caller
+- every page object, URL pattern, spider, lifecycle hook, and caller
 - fixture generators, saved responses, and expected outputs
+- dependency manifests, lockfiles, and installed package versions
 - request helpers, downloader handlers, middlewares, proxies, and APIs
 - settings, pipelines, storage, logging, monitoring, and deployment
 - representative page variants and the latest real output
@@ -29,11 +30,14 @@ Write a plan that names the exact files and covers:
 
 - converting every page object to `@field`, `Returns[Item]`, and `@handle_urls`
 - updating every caller and spider injection point
+- compatible Python, Scrapy, scrapy-poet, and web-poet versions
+- dependency manifest and lockfile changes
 - configuring scrapy-poet discovery and fixture paths
 - replacing every page-object fixture with `scrapy savefixture`
 - making each fetch method work identically in `savefixture` and normal crawls
 - preserving exact item values, raw evidence, and failure behavior
 - preserving item classes, settings, and deployment configuration
+- named-spider guards for lifecycle hooks and item post-processing
 - retaining old code until old and new outputs match
 - removing replaced code and fixtures after parity
 - validation commands, sample crawl, rollback, and operational risk
@@ -71,6 +75,11 @@ Do not fetch fixture HTML with an ad hoc script or browser command.
 When a fetch method uses spider `custom_settings`, pass that spider's name as
 the third `savefixture` argument. Otherwise, omit the spider argument and use
 the project settings.
+
+`savefixture` overrides the named spider's `start()`. Audit `spider_idle`,
+extensions, pipelines, and item post-processing. Guard unrelated behavior with
+the `_SCRAPY_POET_SAVEFIXTURE` setting. Confirm the fixture run makes only the
+target request and does not alter the page object's item.
 
 Document each method's trigger, cost, concurrency, retry policy, proxy use,
 secret handling, and response shape. Re-save fixtures after a response shape

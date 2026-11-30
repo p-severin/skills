@@ -2,6 +2,9 @@
 
 These are common starting methods, not a fixed or exhaustive ladder:
 
+Package installation commands below are new-project defaults. For an existing
+project, use the approved dependency plan and repository package manager.
+
 | Method | Use when | Page base class |
 |---|---|---|
 | Scrapy downloader | Default | `WebPage` |
@@ -29,6 +32,11 @@ the fetch method. Otherwise, configure a download handler, middleware, addon,
 or equivalent integration for fixture requests and normal crawls. Use
 `setdefault` when one request may opt out. Omit the `spider` argument in
 `process_request`; Scrapy deprecates it.
+
+`savefixture` overrides a named spider's `start()`. Audit `spider_idle`,
+extensions, pipelines, and item post-processing before using that spider.
+Guard unrelated behavior with `_SCRAPY_POET_SAVEFIXTURE`. The fixture run must
+make only the target request and must not alter the page object's item.
 
 Choose the method per domain or request. Domain middlewares act only on hosts
 listed in a setting. Other requests fall through to the plain Scrapy

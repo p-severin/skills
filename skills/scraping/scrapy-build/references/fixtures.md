@@ -27,6 +27,8 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   crawls receive the same response.
 - When fetch settings live in spider `custom_settings`, pass the spider name
   as the third `savefixture` argument.
+- Before using a named spider, audit its lifecycle as described in
+  `fetching.md`. Guard unrelated behavior with `_SCRAPY_POET_SAVEFIXTURE`.
 
 ## Clean
 
