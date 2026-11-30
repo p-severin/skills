@@ -12,10 +12,10 @@ manager conversion before approval and apply it only after approval.
 | scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
 | Zyte API | New: user approves; existing: preserve | `WebPage` / `BrowserPage` |
 
-For new projects, choose from failed fixture attempts, saved responses, or
-integrated transport tests. Prefer the cheapest reliable method for each
-request, but use as many methods as needed. Existing projects preserve proven
-fetch methods and paid services.
+For new projects, change methods only after a fixture response or integrated
+transport test diagnoses the transport limitation. A failed attempt alone is
+not evidence. First exclude bad URLs, DNS failures, expired credentials, and
+configuration defects. Existing projects preserve proven methods and services.
 
 - For 403, 429, or a bot-check page, test TLS impersonation or another
   anti-blocking method.
@@ -39,8 +39,15 @@ or equivalent integration for fixture requests and normal crawls. Use
 
 `savefixture` overrides a named spider's `start()`. Audit `spider_idle`,
 extensions, pipelines, and item post-processing before using that spider.
-Guard unrelated behavior with `_SCRAPY_POET_SAVEFIXTURE`. The fixture run must
-make only the target request and must not alter the page object's item.
+Guard unrelated spider behavior through crawler settings:
+
+```python
+if self.crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"):
+    return
+```
+
+The fixture run must make only the target request. The fixture run must not
+alter the page object's item.
 
 Choose the method per domain or request. Domain middlewares act only on hosts
 listed in a setting. Other requests fall through to the plain Scrapy
@@ -218,8 +225,8 @@ class CamoufoxBrowserProvider:
 ## Custom methods
 
 A project may use any additional HTTP client, browser, API, download handler,
-or request helper that its targets require. Add one only after a failed fixture
-attempt or integrated transport test shows why the current methods fail.
+or request helper that its targets require. Add one only after diagnosed
+fixture evidence or an integrated transport test identifies the limitation.
 
 The implementation must:
 

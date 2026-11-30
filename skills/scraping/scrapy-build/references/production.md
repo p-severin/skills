@@ -2,7 +2,9 @@
 
 For a new project, add these parts only when the user asks for production
 output. During an existing-project migration, preserve its production layer.
-Treat production changes as a separate feature request.
+The approved uv conversion may update Dockerfiles, CI, and deployment commands
+only where required. Preserve production behavior. Treat every other production
+change as a separate feature request.
 
 ## Data stages
 
@@ -26,8 +28,8 @@ its root formatter from `LOG_ROOT_FORMATTER`. Point that setting at a structlog
 formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and closing stats keep working. Do
 not set `LOG_ENABLED = False` in this setup.
 
-During an existing-project migration, preserve a tested custom logging system.
-Treat logging changes as a separate feature request.
+During an existing-project migration, preserve tested logging behavior. Change
+production files only for required uv command wiring.
 
 ```python
 # base/logs.py
@@ -81,8 +83,8 @@ log.info("item_dropped", url=item.url, reason="no_price")
 ## SQLite output (opt-in)
 
 For a new project, add SQLite only when the user asks. Otherwise feeds write
-JSONL. In an existing project, preserve its tested storage pipeline. Treat
-storage changes as a separate feature request.
+JSONL. In an existing project, preserve storage behavior. Change production
+files only for required uv command wiring.
 
 - Store record items only. Pass list items through unchanged.
 - Read the path from `SQLITE_DB_PATH`, default `output.db`. Build the

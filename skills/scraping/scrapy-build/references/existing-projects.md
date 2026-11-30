@@ -18,12 +18,15 @@ Inventory:
 - fixture generators, saved responses, and expected outputs
 - package manager, dependency manifests, lockfiles, and package versions
 - request helpers, downloader handlers, middlewares, proxies, and APIs
-- settings, pipelines, storage, logging, monitoring, and deployment
+- settings, pipelines, storage, logging, and monitoring
+- Dockerfiles, CI workflows, and deployment commands
 - paid services and their secret handling
 - representative page variants and the latest real output
 
 Do not infer a page object's behavior from its name. Read its body, callers,
 fixtures, and tests.
+Derive fields from item types, consumers, and real output. Ask only when those
+sources conflict or leave semantics unclear.
 
 ## Plan
 
@@ -34,6 +37,7 @@ Write a plan that names the exact files and covers:
 - compatible Python, Scrapy, scrapy-poet, and web-poet versions
 - uv dependency manifest and lockfile changes
 - conversion to uv when the project uses another package manager
+- uv command wiring in Dockerfiles, CI, and deployment
 - configuring scrapy-poet discovery and fixture paths
 - replacing every page-object fixture with `scrapy savefixture`
 - making each fetch method work identically in `savefixture` and normal crawls
@@ -59,6 +63,8 @@ separate feature request.
 Use uv for dependency management and lockfiles. If the project uses another
 package manager, apply the approved uv conversion before other migration edits.
 Run validation tools and Scrapy commands through `uv run`.
+Update Dockerfiles, CI, and deployment commands only where uv requires it.
+Preserve production inputs, outputs, side effects, and runtime behavior.
 
 ## Migrate
 
