@@ -105,15 +105,21 @@ from base.items import Book
 
 
 class SQLitePipeline:
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, savefixture: bool) -> None:
         self.path = path
+        self.savefixture = savefixture
         self.names = [f.name for f in attrs.fields(Book)]
 
     @classmethod
     def from_crawler(cls, crawler):
-        return cls(crawler.settings.get("SQLITE_DB_PATH", "output.db"))
+        return cls(
+            crawler.settings.get("SQLITE_DB_PATH", "output.db"),
+            crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"),
+        )
 
     def open_spider(self) -> None:
+        if self.savefixture:
+            return
         self.db = sqlite3.connect(self.path)
         cols = ", ".join(
             "url TEXT UNIQUE" if n == "url" else f"{n} TEXT" for n in self.names
@@ -124,10 +130,14 @@ class SQLitePipeline:
         )
 
     def close_spider(self) -> None:
+        if self.savefixture:
+            return
         self.db.commit()
         self.db.close()
 
     def process_item(self, item):
+        if self.savefixture:
+            return item
         if not isinstance(item, Book):
             return item
         values = [

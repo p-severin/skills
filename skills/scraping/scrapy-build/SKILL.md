@@ -1,6 +1,6 @@
 ---
 name: scrapy-build
-description: "Use when the user wants a Scrapy project created, a domain or spider added, or an existing project migrated to web-poet page objects and savefixture fixtures."
+description: "Use when the user wants a Scrapy project created, a domain or spider added, page objects written, or an existing project migrated to web-poet and savefixture."
 disable-model-invocation: true
 metadata:
   version: "1.1.0"

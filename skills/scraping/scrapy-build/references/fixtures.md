@@ -27,8 +27,7 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   path until exact output parity passes.
 - Custom transports must run through Scrapy so `savefixture` and normal
   crawls receive the same response.
-- For spider `custom_settings`, follow the
-  [named-spider rules](fetching.md#named-spiders).
+- Follow the [fixture lifecycle rules](fetching.md#savefixture-lifecycle).
 
 ## Clean
 

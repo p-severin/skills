@@ -28,7 +28,30 @@ After a method or response shape changes, save replacement fixtures separately.
 Compare old and new outputs on the same variants. Remove old fixtures only
 after exact parity passes.
 
-## Named spiders
+## savefixture lifecycle
+
+Every `savefixture` run loads global project settings. Audit enabled extensions
+and pipelines for file, database, network, publish, and notification effects.
+Read the Scrapy setting in `from_crawler`:
+
+```python
+savefixture = crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE")
+```
+
+Pass `savefixture` into the constructor. In lifecycle methods such as
+`open_spider` and `close_spider`, return before every side effect:
+
+```python
+if self.savefixture:
+    return
+```
+
+Item pipelines must preserve the item:
+
+```python
+if self.savefixture:
+    return item
+```
 
 By default, `savefixture` builds its own request with a simple spider. Pass a
 project spider as the third command argument when its `custom_settings` select
@@ -37,27 +60,12 @@ or equivalent integration for fixture requests and normal crawls. Use
 `setdefault` when one request may opt out. Omit the `spider` argument in
 `process_request`; Scrapy deprecates it.
 
-`savefixture` overrides a named spider's `start()`. Audit `spider_idle`,
-extensions, pipelines, and item post-processing before using that spider.
-Spider lifecycle hooks and extensions can stop their unrelated work directly:
+`savefixture` overrides a named spider's `start()`. Audit `spider_idle` and
+other spider hooks before using that spider. Guard unrelated work directly:
 
 ```python
 if self.crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"):
     return
-```
-
-Pipelines must read the same Scrapy setting in `from_crawler`:
-
-```python
-savefixture = crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE")
-```
-
-Pass `savefixture` into the pipeline constructor. Preserve the item at the
-start of `process_item`:
-
-```python
-if self.savefixture:
-    return item
 ```
 
 The fixture run must make only the target request. The fixture run must not

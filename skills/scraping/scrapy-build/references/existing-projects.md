@@ -14,7 +14,7 @@ existing reports without rerunning them.
 Inventory:
 
 - item types and required output fields
-- every page object, URL pattern, spider, lifecycle hook, and caller
+- every page object, `handle_urls` argument, spider, lifecycle hook, and caller
 - fixture generators, saved responses, and expected outputs
 - package manager, dependency manifests, lockfiles, and package versions
 - request helpers, downloader handlers, middlewares, proxies, and APIs
@@ -43,13 +43,15 @@ Write a plan that names the exact files and covers:
 - making each fetch method work identically in `savefixture` and normal crawls
 - preserving exact item values, raw evidence, and failure behavior
 - preserving item classes, fields, normalization, and output behavior
+- preserving `include`, `exclude`, `priority`, `instead_of`, and `to_return`
 - preserving spiders, request helpers, transports, and settings
 - preserving pipelines, storage, logging, monitoring, and deployment
 - preserving existing paid services and their secret handling
-- named-spider guards for lifecycle hooks and item post-processing
+- fixture guards for global lifecycle effects and item post-processing
+- named-spider guards for lifecycle hooks
 - retaining old code until old and new outputs match
 - removing replaced code and fixtures after parity
-- original-toolchain commands for the post-approval baseline
+- non-mutating original-toolchain commands for the post-approval baseline
 - `uv run` commands for fixtures, validation, and the sample crawl
 - rollback and operational risk
 
@@ -61,10 +63,12 @@ separate feature request.
 
 ## Tooling
 
-After approval, run the established checks once with the original toolchain.
-Record that baseline before changing files. Then apply the approved uv
-conversion before other migration edits. Rerun the same checks through
-`uv run` and compare them with the baseline.
+After approval, run the established non-mutating checks once with the original
+toolchain. Exclude formatters, fix modes, generators, and snapshot updates.
+If no non-mutating equivalent exists, stop and ask before running the mutating
+command. Record the baseline before changing files. Then apply the approved uv
+conversion before other migration edits. Rerun the same checks through `uv run`
+and compare them with the baseline.
 
 Use uv for dependency management and lockfiles. Run later validation tools and
 Scrapy commands through `uv run`.
@@ -81,7 +85,7 @@ For each page object:
 1. Preserve the existing item schema and normalization behavior.
 2. Move extracted values to `@field` methods on a `WebPage` or `BrowserPage`.
 3. Declare the output with `Returns[Item]`.
-4. Add one non-empty `@handle_urls` pattern.
+4. Preserve every `@handle_urls` argument and all included URL patterns.
 5. Update spiders and callers to use scrapy-poet injection.
 6. Save every known page variant with `scrapy savefixture`.
 7. Compare old and new outputs exactly on the same responses.
@@ -98,8 +102,8 @@ A custom transport is allowed. It must reach `scrapy savefixture` through a
 Scrapy download handler, middleware, addon, or equivalent project integration.
 Do not fetch fixture HTML with an ad hoc script or browser command.
 
-Follow the [named-spider rules](fetching.md#named-spiders) when fetch settings
-come from spider `custom_settings`.
+Follow the [fixture lifecycle rules](fetching.md#savefixture-lifecycle) for every
+fixture run. Use its named-spider path when `custom_settings` select fetching.
 
 Document each method's trigger, cost, concurrency, retry policy, proxy use,
 secret handling, and response shape. Re-save fixtures after a response shape

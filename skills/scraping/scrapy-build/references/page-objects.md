@@ -80,15 +80,28 @@ class BooksToscrapeBookPage(WebPage, Returns[Book]):
 
 ## handle_urls
 
-Pass one non-empty string that partially matches the URLs.
+Pass `include` as a non-empty string or iterable of strings. `handle_urls` also
+accepts `exclude`, `priority`, `instead_of`, and `to_return`.
+
+```python
+@handle_urls(
+    include=("site.com/products/", "site.com/p/"),
+    exclude="site.com/products/preview/",
+    priority=510,
+    instead_of=BaseProductPage,
+)
+class SiteProductPage(WebPage, Returns[Product]): ...
+```
 
 1. List and detail URLs differ by path: use a path prefix for each, for
    example `"site.com/shop/"` and `"site.com/products/"`.
 2. No path difference: use `"site.com/*"` for both. scrapy-poet picks the
    page object by the `Returns[...]` type the callback asks for.
+3. Use `exclude` to preserve exceptions within an included pattern.
+4. Preserve existing `priority`, `instead_of`, and `to_return` arguments.
 
-Never pass `""` or a list. Why: `""` causes registry conflicts, and a list
-does not register at all.
+Never pass an empty string or empty iterable. Empty rules cause registry
+conflicts or match no intended URL.
 
 ## Stubs
 
