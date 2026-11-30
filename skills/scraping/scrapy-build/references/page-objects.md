@@ -45,7 +45,7 @@ from web_poet import Returns, WebPage, field, handle_urls
 ## Files and names
 
 These layout and naming rules apply to new projects. Preserve existing module
-paths and class names unless the approved migration plan changes them.
+paths and class names during migration.
 
 - Put all page objects of one domain in `base/pages/<domain>.py`, for
   example `books_toscrape_com.py`. Why: a site redesign touches one file.
@@ -75,8 +75,8 @@ class BooksToscrapeBookPage(WebPage, Returns[Book]):
   already has a `url` property, and the `@field` override is intended.
 - Wrap `self.response.urljoin(...)` in `str()` too. It returns a
   `RequestUrl` object.
-- Base class is `WebPage` unless Zyte API is on and the raw fixture lacks
-  the data. Then use `BrowserPage`. See `fetching.md`.
+- For new projects, use `WebPage` unless Zyte API is on and the raw fixture
+  needs `BrowserPage`. In existing projects, preserve proven response behavior.
 
 ## handle_urls
 

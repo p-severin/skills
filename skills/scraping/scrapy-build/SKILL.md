@@ -17,7 +17,9 @@ the migration plan.
 Collect these before you write code:
 
 - Start URLs for every domain.
-- Record fields per domain. Ask the user; never guess the schema.
+- For new projects, ask the user for record fields per domain.
+- For existing projects, derive fields from items, consumers, and real output.
+  Ask only when those sources conflict or leave semantics unclear.
 - Project mode: new project or existing-project migration.
 - Fetch constraints: cost, browser, proxy, API, and deployment limits.
 - For new projects, Zyte API is off unless the user asks.
@@ -58,9 +60,10 @@ approve the plan. If the user declines, stop without changing the project.
 
 After approval, migrate every page object to `@field`, `Returns[Item]`, and
 `@handle_urls`. Migrate every page-object fixture to `scrapy savefixture`.
-Preserve working spiders, request helpers, transports, settings, pipelines,
-storage, logging, monitoring, and deployment unless the approved plan changes
-them.
+Preserve item classes, fields, behavior, spiders, request helpers, transports,
+settings, pipelines, storage, logging, monitoring, deployment, and paid
+services. Limit edits to migration-required changes. Treat unrelated changes
+as separate feature requests.
 
 ## Hard rules
 
@@ -76,9 +79,10 @@ them.
   Why: scrapy-poet builds items only from `@field` methods.
 - Type spider callbacks with items, never page objects. Why: the spider
   stays domain-agnostic, so a new domain needs no spider change.
-- Choose fetch methods from evidence in raw fixtures. Use as many methods as
-  the project needs, including custom transports. Prefer the cheapest reliable
-  method for each request because every method adds cost or failure modes.
+- In new projects, choose fetch methods from evidence in raw fixtures. Use as
+  many methods as needed, including custom transports. Prefer the cheapest
+  reliable method for each request.
+- In existing projects, preserve proven fetch methods and paid services.
 - If a fixture contradicts what the user described, tell the user before
   you choose a workaround. Example: the listing has no links to details.
 - Copy expected values into `output.json` exactly as selectors return them.

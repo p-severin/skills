@@ -2,7 +2,8 @@
 
 For a new project, use one spider per record type. All domains for that record
 share the spider. During an approved existing-project migration, preserve
-working spider boundaries and request helpers unless the plan changes them.
+working spider boundaries and request helpers. Change only injection points
+required for web-poet, while preserving behavior.
 
 ```python
 from typing import ClassVar
@@ -49,7 +50,7 @@ class BooksSpider(scrapy.Spider):
 
 ## Adding a domain
 
-1. Write the domain's page objects and fixtures (creation flow steps 5-7).
+1. Write the domain's page objects and fixtures (New project flow steps 5-7).
    Start with the cheapest reliable fetch method.
 2. Append start URLs to `urls`.
 3. Add the hostname to `allowed_domains`.

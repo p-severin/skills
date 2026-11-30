@@ -44,6 +44,9 @@ Write a plan that names the exact files and covers:
 
 The scope is every page object and its fixtures, not only files touched by the
 requested feature. Show the plan to the user and ask for explicit approval.
+Approval covers only changes required for the page-object and fixture migration.
+Treat every unrelated behavior or infrastructure change as a separate feature
+request.
 
 ## Migrate
 
@@ -61,10 +64,10 @@ For each page object:
 7. Compare old and new outputs exactly on the same responses.
 8. Remove the replaced path only after parity passes.
 
-Preserve working request helpers, transports, settings, pipelines, storage,
-logging, monitoring, and deployment unless the approved plan changes them.
-Operational capture may remain when it serves a purpose other than page-object
-fixtures.
+Preserve item classes, fields, behavior, request helpers, transports, settings,
+pipelines, storage, logging, monitoring, deployment, and paid services.
+Operational capture remains when it serves a purpose other than page-object
+fixtures. Migration-required wiring must preserve existing behavior.
 
 ## Fetch integration
 
@@ -72,14 +75,8 @@ A custom transport is allowed. It must reach `scrapy savefixture` through a
 Scrapy download handler, middleware, addon, or equivalent project integration.
 Do not fetch fixture HTML with an ad hoc script or browser command.
 
-When a fetch method uses spider `custom_settings`, pass that spider's name as
-the third `savefixture` argument. Otherwise, omit the spider argument and use
-the project settings.
-
-`savefixture` overrides the named spider's `start()`. Audit `spider_idle`,
-extensions, pipelines, and item post-processing. Guard unrelated behavior with
-the `_SCRAPY_POET_SAVEFIXTURE` setting. Confirm the fixture run makes only the
-target request and does not alter the page object's item.
+Follow the [named-spider rules](fetching.md#named-spiders) when fetch settings
+come from spider `custom_settings`.
 
 Document each method's trigger, cost, concurrency, retry policy, proxy use,
 secret handling, and response shape. Re-save fixtures after a response shape

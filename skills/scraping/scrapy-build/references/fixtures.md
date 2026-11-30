@@ -15,7 +15,9 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
 
 - `savefixture` boots the full crawler stack: settings, addons, and fetch
   method. It needs the project, settings, and the stub class first.
-- It writes `tests/fixtures/<page-object-fqn>/test-N/`.
+- It writes under the configured `SCRAPY_POET_TESTS_DIR`. Without that setting,
+  scrapy-poet uses `fixtures/`. The new-project path is
+  `tests/fixtures/<page-object-fqn>/test-N/`.
 - Use the page object class of the URL's own domain.
 - Take detail URLs from the saved list fixture, not from memory. Use its
   links, or build URLs from inline script JSON when the list has no links.
@@ -25,10 +27,8 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   path until exact output parity passes.
 - Custom transports must run through Scrapy so `savefixture` and normal
   crawls receive the same response.
-- When fetch settings live in spider `custom_settings`, pass the spider name
-  as the third `savefixture` argument.
-- Before using a named spider, audit its lifecycle as described in
-  `fetching.md`. Guard unrelated behavior with `_SCRAPY_POET_SAVEFIXTURE`.
+- For spider `custom_settings`, follow the
+  [named-spider rules](fetching.md#named-spiders).
 
 ## Clean
 

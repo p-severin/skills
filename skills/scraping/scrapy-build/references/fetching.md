@@ -10,21 +10,24 @@ project, use the approved dependency plan and repository package manager.
 | Scrapy downloader | Default | `WebPage` |
 | scrapy-impersonate | Blocked by TLS fingerprint | `WebPage` |
 | scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
-| Zyte API | User approves the paid service | `WebPage` / `BrowserPage` |
+| Zyte API | New: user approves; existing: preserve | `WebPage` / `BrowserPage` |
 
-Choose from evidence in raw fixtures. Prefer the cheapest reliable method for
-each request, but use as many methods as the project needs.
+For new projects, choose from evidence in raw fixtures. Prefer the cheapest
+reliable method for each request, but use as many methods as needed. Existing
+projects preserve proven fetch methods and paid services.
 
 - For 403, 429, or a bot-check page, test TLS impersonation or another
   anti-blocking method.
 - When browser-visible content is missing, first inspect inline `<script>` JSON.
   If the raw response still lacks the data, test a browser or an API.
-- When an existing project has a proven custom transport, preserve it during
-  migration unless the approved plan replaces it.
+- When an existing project has a proven custom transport, preserve it and
+  integrate it with `savefixture`.
 
 After a method or response shape changes, save replacement fixtures separately.
 Compare old and new outputs on the same variants. Remove old fixtures only
 after exact parity passes.
+
+## Named spiders
 
 By default, `savefixture` builds its own request with a simple spider. Pass a
 project spider as the third command argument when its `custom_settings` select
@@ -231,7 +234,8 @@ then run `scrapy savefixture`.
 
 ## Zyte API
 
-Use only when the user asks because it is a paid service. Configure methods per
+For new projects, use Zyte API only when the user asks because it is a paid
+service. Existing projects preserve proven Zyte API use. Configure methods per
 domain or request. Do not stack multiple transports on one request unless the
 integration supports it and fixture tests prove the behavior.
 
@@ -259,6 +263,7 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 32.0
   file. If the key is missing, ask the user. Do not remove the addon or
   silently fall back to another method.
 - Higher concurrency is safe here because Zyte spreads the load.
-- Start with `WebPage`. Switch one page object to `BrowserPage` only after
-  its raw fixture lacks the data. Never enable `browserHtml` in settings,
+- For new projects, start with `WebPage`. Switch one page object to
+  `BrowserPage` only when its raw fixture lacks data. Existing projects preserve
+  proven response behavior. Never enable `browserHtml` in settings,
   `ZYTE_API_DEFAULT_PARAMS`, or request meta. The base class controls it.
