@@ -1,6 +1,8 @@
 # Spider
 
-One spider per record type. All domains for that record share the spider.
+For a new project, use one spider per record type. All domains for that record
+share the spider. During an approved existing-project migration, preserve
+working spider boundaries and request helpers unless the plan changes them.
 
 ```python
 from typing import ClassVar
@@ -33,11 +35,13 @@ class BooksSpider(scrapy.Spider):
 
 - Import items only, never page objects. Why: scrapy-poet finds the page
   object through `handle_urls`, so the spider never names a domain.
-- Make every callback `async def`.
+- `start()` must be an asynchronous generator. Other callbacks may stay
+  synchronous when they do not await anything.
 - Use `async def start()` with a `urls` list, not `start_urls`. Why: a new
   start URL is one list entry with no logic change.
-- Use `scrapy.Request` only in `start()`. Use `response.follow()` in
-  callbacks. Why: `follow` resolves relative URLs.
+- In new projects, use `scrapy.Request` only in `start()` and
+  `response.follow()` in callbacks. Existing projects may preserve a tested
+  request helper. `follow` resolves relative URLs.
 - Name an unused response parameter `_`. Do not use `DummyResponse`.
 - Write `allowed_domains` as a tuple and annotate `urls` with `ClassVar`.
   Why: ruff rejects mutable class defaults, and pyright rejects
@@ -46,7 +50,7 @@ class BooksSpider(scrapy.Spider):
 ## Adding a domain
 
 1. Write the domain's page objects and fixtures (creation flow steps 5-7).
-   Start the domain at fetch tier 1.
+   Start with the cheapest reliable fetch method.
 2. Append start URLs to `urls`.
 3. Add the hostname to `allowed_domains`.
 4. Update `CONCURRENT_REQUESTS` in `settings.py` for the new domain count.

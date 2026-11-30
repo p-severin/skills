@@ -1,36 +1,35 @@
-# Fetch ladder
+# Fetch methods
 
-| Tier | Use when | Page base class |
+These are common starting methods, not a fixed or exhaustive ladder:
+
+| Method | Use when | Page base class |
 |---|---|---|
-| 1. Scrapy downloader | Default | `WebPage` |
-| 2. scrapy-impersonate | Blocked by TLS fingerprint (403, bot page) | `WebPage` |
-| 3. scrapy-playwright | Raw fixture lacks JavaScript-rendered data | `WebPage` |
-| 4. Zyte API | User asks for it | `WebPage` / `BrowserPage` |
+| Scrapy downloader | Default | `WebPage` |
+| scrapy-impersonate | Blocked by TLS fingerprint | `WebPage` |
+| scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
+| Zyte API | User approves the paid service | `WebPage` / `BrowserPage` |
 
-Every domain starts at tier 1. Raise a domain's tier only with evidence
-from its raw fixture, and pick the lowest tier that fixes that problem:
+Choose from evidence in raw fixtures. Prefer the cheapest reliable method for
+each request, but use as many methods as the project needs.
 
-- Blocked response (403, 429, bot-check page): tier 2.
-- Content missing from the raw HTML, but visible in a browser: tier 3.
-  Partial loss is enough, for example missing pagination links. First
-  check inline `<script>` JSON in the raw HTML; it often holds the data.
+- For 403, 429, or a bot-check page, test TLS impersonation or another
+  anti-blocking method.
+- When browser-visible content is missing, first inspect inline `<script>` JSON.
+  If the raw response still lacks the data, test a browser or an API.
+- When an existing project has a proven custom transport, preserve it during
+  migration unless the approved plan replaces it.
 
-Do not add a fifth strategy, a custom client, or a script. If no tier
-yields data, the selectors are wrong. A higher tier changes settings and
-middlewares only; page objects stay the same.
+After a method or response shape changes, delete the affected fixtures and save
+them again. Tests must use the response the spider now receives.
 
-After you change a domain's tier, delete that domain's fixtures and save
-them again. Why: tests must use the response the spider now receives.
+`savefixture` builds its own request and skips the spider. Configure a download
+handler, middleware, addon, or equivalent integration so fixture requests and
+normal crawls use the same method. Use `setdefault` when one request may opt
+out. Omit the `spider` argument in `process_request`; Scrapy deprecates it.
 
-Tiers 2 and 3 need a downloader middleware that sets request meta. Why:
-`savefixture` builds its own request and skips the spider, so only a
-downloader middleware reaches every request. Use `setdefault` so one
-request can opt out. Omit the `spider` argument in `process_request`;
-Scrapy deprecates it.
-
-Choose the tier per domain. The middleware acts only on hosts listed in a
-setting. Other requests fall through to the plain Scrapy downloader. Why:
-one JavaScript site must not force a browser on every other domain.
+Choose the method per domain or request. Domain middlewares act only on hosts
+listed in a setting. Other requests fall through to the plain Scrapy
+downloader. One JavaScript site must not force a browser on every domain.
 
 ```python
 # base/middlewares.py
@@ -42,7 +41,7 @@ def host_matches(url: str, domains: set[str]) -> bool:
     return any(host == d or host.endswith(f".{d}") for d in domains)
 ```
 
-## Tier 2: scrapy-impersonate (curl_cffi)
+## scrapy-impersonate (curl_cffi)
 
 `uv add scrapy-impersonate`
 
@@ -75,7 +74,7 @@ The handler acts only on requests with `meta["impersonate"]`. Never rotate
 user agents here. Why: a UA that does not match the TLS fingerprint
 exposes the bot.
 
-## Tier 3: scrapy-playwright
+## scrapy-playwright
 
 `uv add scrapy-playwright` plus the chosen backend.
 
@@ -201,9 +200,29 @@ class CamoufoxBrowserProvider:
         await self.stack.aclose()
 ```
 
-## Tier 4: Zyte API
+## Custom methods
 
-Use only when the user asks. Do not combine with tier 2 or 3.
+A project may use any additional HTTP client, browser, API, download handler,
+or request helper that its targets require. Add one only after a repeatable test
+shows why the current methods fail.
+
+The implementation must:
+
+- run through Scrapy for both `savefixture` and normal crawls
+- define domain or request selection explicitly
+- preserve status, URL, headers, body, and encoding where available
+- bound concurrency, retries, timeouts, and browser resources
+- keep credentials in environment variables or the project's secret store
+- include fixture tests for success, blocking, retry, and failure behavior
+
+Do not use an ad hoc script to create fixture HTML. Integrate the method first,
+then run `scrapy savefixture`.
+
+## Zyte API
+
+Use only when the user asks because it is a paid service. Configure methods per
+domain or request. Do not stack multiple transports on one request unless the
+integration supports it and fixture tests prove the behavior.
 
 ```toml
 dependencies = ["scrapy-zyte-api[provider]"]
@@ -227,7 +246,7 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 32.0
 - The `provider` extra is required by `scrapy_zyte_api.Addon`.
 - Read the key from `ZYTE_API_KEY` in the environment. Never write it to a
   file. If the key is missing, ask the user. Do not remove the addon or
-  fall back to another tier.
+  silently fall back to another method.
 - Higher concurrency is safe here because Zyte spreads the load.
 - Start with `WebPage`. Switch one page object to `BrowserPage` only after
   its raw fixture lacks the data. Never enable `browserHtml` in settings,

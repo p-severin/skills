@@ -11,13 +11,17 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
 ```
 
 - `savefixture` boots the full crawler stack: settings, addons, and fetch
-  tier. It needs the project, settings, and the stub class first.
+  method. It needs the project, settings, and the stub class first.
 - It writes `tests/fixtures/<page-object-fqn>/test-N/`.
 - Use the page object class of the URL's own domain.
 - Take detail URLs from the saved list fixture, not from memory. Use its
   links, or build URLs from inline script JSON when the list has no links.
 - Save one fixture per page object first. Add more fixtures for page
   variants, for example a product without a discount.
+- In an existing project, migrate every page-object fixture. Keep the old
+  path until exact output parity passes.
+- Custom transports must run through Scrapy so `savefixture` and normal
+  crawls receive the same response.
 
 ## Clean
 

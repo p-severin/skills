@@ -1,5 +1,8 @@
 # Items and page objects
 
+For an existing project, preserve item schemas and exact normalized values while
+migrating every page object. Read `existing-projects.md` before editing.
+
 ## Items
 
 Define items in `base/items.py` with `@attrs.define`. Do not inherit from

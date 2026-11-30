@@ -20,10 +20,14 @@ code in the spider. Write an operator runbook from
 
 `uv add structlog`
 
-Scrapy logs through the standard `logging` module and builds its root
-log formatter from the `LOG_ROOT_FORMATTER` setting. Point that setting at
-a structlog formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and the closing
-stats dump keep working. Do not set `LOG_ENABLED = False`.
+For a new project, Scrapy logs through the standard `logging` module and builds
+its root formatter from `LOG_ROOT_FORMATTER`. Point that setting at a structlog
+formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and closing stats keep working. Do
+not set `LOG_ENABLED = False` in this setup.
+
+During an existing-project migration, preserve a tested custom logging system.
+Change it only when the approved plan proves that records, warnings, errors, or
+closing stats are lost.
 
 ```python
 # base/logs.py
@@ -76,7 +80,9 @@ log.info("item_dropped", url=item.url, reason="no_price")
 
 ## SQLite output (opt-in)
 
-Add only when the user asks for SQLite. Otherwise feeds write JSONL.
+For a new project, add SQLite only when the user asks. Otherwise feeds write
+JSONL. In an existing project, preserve its tested storage pipeline unless the
+approved migration plan changes it.
 
 - Store record items only. Pass list items through unchanged.
 - Read the path from `SQLITE_DB_PATH`, default `output.db`. Build the

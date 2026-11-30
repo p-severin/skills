@@ -18,7 +18,7 @@ npx skills add p-severin/skills --skill <name> -g  # install for your user
 | [web-scraping-scout](skills/scraping/web-scraping-scout/SKILL.md) | Use when the user wants a site scouted before a scraper is built or redesigned, or the scrape request is still unclear. |
 | [web-scraping-ops](skills/scraping/web-scraping-ops/SKILL.md) | Use when a scraper already exists and the user wants a failing run diagnosed or a run audited before the data is trusted. |
 | [web-scraping-references](skills/scraping/web-scraping-references/SKILL.md) | Use when another scraping skill points at a shared reference, or when a scraping workflow needs one shared reference loaded. |
-| [scrapy-build](skills/scraping/scrapy-build/SKILL.md) | Use when the user wants a Scrapy project created, a domain or spider added, or page objects written. |
+| [scrapy-build](skills/scraping/scrapy-build/SKILL.md) | Use when the user wants a Scrapy project created, a domain or spider added, or an existing project migrated to web-poet page objects and savefixture fixtures. |
 | [scrapy-deploy](skills/scraping/scrapy-deploy/SKILL.md) | Use when the user wants an existing Scrapy project deployed or scheduled. |
 
 ### Engineering
