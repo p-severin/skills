@@ -39,11 +39,25 @@ or equivalent integration for fixture requests and normal crawls. Use
 
 `savefixture` overrides a named spider's `start()`. Audit `spider_idle`,
 extensions, pipelines, and item post-processing before using that spider.
-Guard unrelated spider behavior through crawler settings:
+Spider lifecycle hooks and extensions can stop their unrelated work directly:
 
 ```python
 if self.crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"):
     return
+```
+
+Pipelines must read the same Scrapy setting in `from_crawler`:
+
+```python
+savefixture = crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE")
+```
+
+Pass `savefixture` into the pipeline constructor. Preserve the item at the
+start of `process_item`:
+
+```python
+if self.savefixture:
+    return item
 ```
 
 The fixture run must make only the target request. The fixture run must not

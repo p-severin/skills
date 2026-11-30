@@ -49,6 +49,7 @@ Write a plan that names the exact files and covers:
 - named-spider guards for lifecycle hooks and item post-processing
 - retaining old code until old and new outputs match
 - removing replaced code and fixtures after parity
+- original-toolchain commands for the post-approval baseline
 - `uv run` commands for fixtures, validation, and the sample crawl
 - rollback and operational risk
 
@@ -60,9 +61,13 @@ separate feature request.
 
 ## Tooling
 
-Use uv for dependency management and lockfiles. If the project uses another
-package manager, apply the approved uv conversion before other migration edits.
-Run validation tools and Scrapy commands through `uv run`.
+After approval, run the established checks once with the original toolchain.
+Record that baseline before changing files. Then apply the approved uv
+conversion before other migration edits. Rerun the same checks through
+`uv run` and compare them with the baseline.
+
+Use uv for dependency management and lockfiles. Run later validation tools and
+Scrapy commands through `uv run`.
 Update Dockerfiles, CI, and deployment commands only where uv requires it.
 Preserve production inputs, outputs, side effects, and runtime behavior.
 
