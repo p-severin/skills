@@ -20,8 +20,9 @@ Collect these before you write code:
 - Record fields per domain. Ask the user; never guess the schema.
 - Project mode: new project or existing-project migration.
 - Fetch constraints: cost, browser, proxy, API, and deployment limits.
-- Zyte API: off unless the user asks. Read `references/fetching.md`.
-- Production layer: off unless the user asks. Read `references/production.md`.
+- For new projects, Zyte API is off unless the user asks.
+- For new projects, the production layer is off unless the user asks.
+  Read `references/fetching.md` and `references/production.md`.
 
 ## New project flow
 
@@ -57,8 +58,9 @@ approve the plan. If the user declines, stop without changing the project.
 
 After approval, migrate every page object to `@field`, `Returns[Item]`, and
 `@handle_urls`. Migrate every page-object fixture to `scrapy savefixture`.
-Preserve working spiders, request helpers, transports, pipelines, storage,
-logging, and monitoring unless the approved plan explicitly changes them.
+Preserve working spiders, request helpers, transports, settings, pipelines,
+storage, logging, monitoring, and deployment unless the approved plan changes
+them.
 
 ## Hard rules
 

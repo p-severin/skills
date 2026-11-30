@@ -1,9 +1,9 @@
 # Items and page objects
 
-For an existing project, preserve item schemas and exact normalized values while
-migrating every page object. Read `existing-projects.md` before editing.
+For an existing project, preserve item classes, schemas, module paths, and exact
+normalized values. Apply the migration rules in `existing-projects.md`.
 
-## Items
+## Items for new projects
 
 Define items in `base/items.py` with `@attrs.define`. Do not inherit from
 `zyte_common_items`. Why: its fixed schema couples the project to Zyte.
@@ -43,6 +43,9 @@ from web_poet import Returns, WebPage, field, handle_urls
 `scrapy_poet` does not export these names.
 
 ## Files and names
+
+These layout and naming rules apply to new projects. Preserve existing module
+paths and class names unless the approved migration plan changes them.
 
 - Put all page objects of one domain in `base/pages/<domain>.py`, for
   example `books_toscrape_com.py`. Why: a site redesign touches one file.

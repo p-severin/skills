@@ -35,10 +35,10 @@ class BooksSpider(scrapy.Spider):
 
 - Import items only, never page objects. Why: scrapy-poet finds the page
   object through `handle_urls`, so the spider never names a domain.
-- `start()` must be an asynchronous generator. Other callbacks may stay
-  synchronous when they do not await anything.
-- Use `async def start()` with a `urls` list, not `start_urls`. Why: a new
-  start URL is one list entry with no logic change.
+- In new projects, make every callback `async def`.
+- In new projects, use `async def start()` with a `urls` list, not
+  `start_urls`. A new start URL then needs one list entry.
+- Existing projects may preserve tested synchronous callbacks and start logic.
 - In new projects, use `scrapy.Request` only in `start()` and
   `response.follow()` in callbacks. Existing projects may preserve a tested
   request helper. `follow` resolves relative URLs.

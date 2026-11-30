@@ -5,6 +5,9 @@ plugin turns each fixture into tests, one test per field.
 
 ## Save
 
+The commands below are new-project defaults. For existing projects, use the
+fixture, test, and runner commands from the approved migration plan.
+
 ```bash
 uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   "https://books.toscrape.com/catalogue/some-book_1/index.html"
@@ -22,6 +25,8 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   path until exact output parity passes.
 - Custom transports must run through Scrapy so `savefixture` and normal
   crawls receive the same response.
+- When fetch settings live in spider `custom_settings`, pass the spider name
+  as the third `savefixture` argument.
 
 ## Clean
 

@@ -19,13 +19,16 @@ each request, but use as many methods as the project needs.
 - When an existing project has a proven custom transport, preserve it during
   migration unless the approved plan replaces it.
 
-After a method or response shape changes, delete the affected fixtures and save
-them again. Tests must use the response the spider now receives.
+After a method or response shape changes, save replacement fixtures separately.
+Compare old and new outputs on the same variants. Remove old fixtures only
+after exact parity passes.
 
-`savefixture` builds its own request and skips the spider. Configure a download
-handler, middleware, addon, or equivalent integration so fixture requests and
-normal crawls use the same method. Use `setdefault` when one request may opt
-out. Omit the `spider` argument in `process_request`; Scrapy deprecates it.
+By default, `savefixture` builds its own request with a simple spider. Pass a
+project spider as the third command argument when its `custom_settings` select
+the fetch method. Otherwise, configure a download handler, middleware, addon,
+or equivalent integration for fixture requests and normal crawls. Use
+`setdefault` when one request may opt out. Omit the `spider` argument in
+`process_request`; Scrapy deprecates it.
 
 Choose the method per domain or request. Domain middlewares act only on hosts
 listed in a setting. Other requests fall through to the plain Scrapy
@@ -213,7 +216,7 @@ The implementation must:
 - preserve status, URL, headers, body, and encoding where available
 - bound concurrency, retries, timeouts, and browser resources
 - keep credentials in environment variables or the project's secret store
-- include fixture tests for success, blocking, retry, and failure behavior
+- prove normal crawls and `savefixture` receive equivalent responses
 
 Do not use an ad hoc script to create fixture HTML. Integrate the method first,
 then run `scrapy savefixture`.

@@ -1,7 +1,8 @@
 # Production layer
 
-Add these parts only when the user asks for production output. The default
-project already has sample and full modes and one JSONL file per run.
+For a new project, add these parts only when the user asks for production
+output. During an existing-project migration, preserve its production layer
+unless the approved plan changes it.
 
 ## Data stages
 

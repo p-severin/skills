@@ -5,8 +5,11 @@ plan. If the user declines, stop without changes.
 
 ## Inspect
 
-Read the repository instructions and run its normal lint, type, and test
-commands. Record pre-existing failures separately.
+Read the repository instructions and identify its normal lint, type, and test
+commands. Before approval, run only commands known not to modify tracked files
+or user data. Use check modes and temporary test outputs. Record commands that
+may write for post-approval verification. Record pre-existing failures
+separately.
 
 Inventory:
 
@@ -30,6 +33,7 @@ Write a plan that names the exact files and covers:
 - replacing every page-object fixture with `scrapy savefixture`
 - making each fetch method work identically in `savefixture` and normal crawls
 - preserving exact item values, raw evidence, and failure behavior
+- preserving item classes, settings, and deployment configuration
 - retaining old code until old and new outputs match
 - removing replaced code and fixtures after parity
 - validation commands, sample crawl, rollback, and operational risk
@@ -53,9 +57,10 @@ For each page object:
 7. Compare old and new outputs exactly on the same responses.
 8. Remove the replaced path only after parity passes.
 
-Preserve working request helpers, transports, pipelines, storage, logging, and
-monitoring unless the approved plan explicitly changes them. Operational
-capture may remain when it serves a purpose other than page-object fixtures.
+Preserve working request helpers, transports, settings, pipelines, storage,
+logging, monitoring, and deployment unless the approved plan changes them.
+Operational capture may remain when it serves a purpose other than page-object
+fixtures.
 
 ## Fetch integration
 
@@ -63,21 +68,19 @@ A custom transport is allowed. It must reach `scrapy savefixture` through a
 Scrapy download handler, middleware, addon, or equivalent project integration.
 Do not fetch fixture HTML with an ad hoc script or browser command.
 
+When a fetch method uses spider `custom_settings`, pass that spider's name as
+the third `savefixture` argument. Otherwise, omit the spider argument and use
+the project settings.
+
 Document each method's trigger, cost, concurrency, retry policy, proxy use,
 secret handling, and response shape. Re-save fixtures after a response shape
 changes.
 
 ## Verify
 
-Run the repository's checks plus:
-
-```bash
-uv run ruff check --fix && uv run ruff format
-uv run pyright
-uv run pytest
-uv run scrapy crawl <spider> -s CLOSESPIDER_ITEMCOUNT=20 \
-  -o "output/%(name)s/%(time)s.jsonl"
-```
+Run the exact lint, format, type, test, and Scrapy commands recorded in the
+approved plan. Use the repository's established package manager and Scrapy
+runner. Do not add `uv`, Ruff, or Pyright solely for the migration.
 
 Inspect the newest output. Confirm required fields, unique URLs, exact fixture
 parity, and unchanged production behavior.
