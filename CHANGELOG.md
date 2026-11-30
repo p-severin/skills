@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.0
+
+Add model-invoked `show-value` skill under productivity for translating features into concrete gains, material drawbacks, and conditional recommendations. The catalog has 17 skills and 1 plugin.
+
 ## 5.2.0
 
 Add user-invoked `refine-md` skill under engineering for tightening human-facing Markdown docs, with a deterministic `check_md.py` validator for purpose, line and sentence length, filler, links, anchors, badges, and dropped facts. The catalog has 16 skills and 1 plugin.
