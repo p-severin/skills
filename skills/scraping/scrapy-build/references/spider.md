@@ -24,7 +24,9 @@ class BooksSpider(scrapy.Spider):
         for url in self.urls:
             yield scrapy.Request(url, callback=self.parse)
 
-    async def parse(self, response, listing: BookList):
+    async def parse(  # ty: ignore[incompatible-mutable-override]
+        self, response, listing: BookList
+    ):
         for url in listing.item_urls or []:
             yield response.follow(url, callback=self.parse_item)
         if listing.next_page_url:
@@ -40,6 +42,8 @@ class BooksSpider(scrapy.Spider):
 - In new projects, use `async def start()` with a `urls` list, not
   `start_urls`. A new start URL then needs one list entry.
 - Existing projects may preserve tested synchronous callbacks and start logic.
+- Suppress `parse`'s mutable-override diagnostic. Why: scrapy-poet injects the
+  required item parameter, which intentionally narrows Scrapy's base signature.
 - In new projects, use `scrapy.Request` only in `start()` and
   `response.follow()` in callbacks. Existing projects may preserve a tested
   request helper. `follow` resolves relative URLs.
