@@ -1,7 +1,10 @@
 # Production layer
 
-Add these parts only when the user asks for production output. The default
-project already has sample and full modes and one JSONL file per run.
+For a new project, add these parts only when the user asks for production
+output. During an existing-project migration, preserve its production layer.
+The approved uv conversion may update Dockerfiles, CI, and deployment commands
+only where required. Preserve production behavior. Treat every other production
+change as a separate feature request.
 
 ## Data stages
 
@@ -20,10 +23,13 @@ code in the spider. Write an operator runbook from
 
 `uv add structlog`
 
-Scrapy logs through the standard `logging` module and builds its root
-log formatter from the `LOG_ROOT_FORMATTER` setting. Point that setting at
-a structlog formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and the closing
-stats dump keep working. Do not set `LOG_ENABLED = False`.
+For a new project, Scrapy logs through the standard `logging` module and builds
+its root formatter from `LOG_ROOT_FORMATTER`. Point that setting at a structlog
+formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and closing stats keep working. Do
+not set `LOG_ENABLED = False` in this setup.
+
+During an existing-project migration, preserve tested logging behavior. Change
+production files only for required uv command wiring.
 
 ```python
 # base/logs.py
@@ -76,7 +82,9 @@ log.info("item_dropped", url=item.url, reason="no_price")
 
 ## SQLite output (opt-in)
 
-Add only when the user asks for SQLite. Otherwise feeds write JSONL.
+For a new project, add SQLite only when the user asks. Otherwise feeds write
+JSONL. In an existing project, preserve storage behavior. Change production
+files only for required uv command wiring.
 
 - Store record items only. Pass list items through unchanged.
 - Read the path from `SQLITE_DB_PATH`, default `output.db`. Build the
@@ -97,15 +105,21 @@ from base.items import Book
 
 
 class SQLitePipeline:
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, savefixture: bool) -> None:
         self.path = path
+        self.savefixture = savefixture
         self.names = [f.name for f in attrs.fields(Book)]
 
     @classmethod
     def from_crawler(cls, crawler):
-        return cls(crawler.settings.get("SQLITE_DB_PATH", "output.db"))
+        return cls(
+            crawler.settings.get("SQLITE_DB_PATH", "output.db"),
+            crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"),
+        )
 
     def open_spider(self) -> None:
+        if self.savefixture:
+            return
         self.db = sqlite3.connect(self.path)
         cols = ", ".join(
             "url TEXT UNIQUE" if n == "url" else f"{n} TEXT" for n in self.names
@@ -116,10 +130,14 @@ class SQLitePipeline:
         )
 
     def close_spider(self) -> None:
+        if self.savefixture:
+            return
         self.db.commit()
         self.db.close()
 
     def process_item(self, item):
+        if self.savefixture:
+            return item
         if not isinstance(item, Book):
             return item
         values = [
