@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+Use Astral ty instead of Pyright for new-project type checking.
+
 ## 1.1.0
 
 Add an approval-gated existing-project migration mode. Require all page objects

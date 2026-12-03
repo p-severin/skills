@@ -113,7 +113,7 @@ changes.
 
 Run the exact lint, format, type, test, and Scrapy commands recorded in the
 approved plan through `uv run`. Use uv for dependency and lockfile changes.
-Do not add Ruff or Pyright solely for the migration.
+Do not add Ruff or ty solely for the migration.
 
 Inspect the newest output. Confirm required fields, unique URLs, exact fixture
 parity, and unchanged production behavior.

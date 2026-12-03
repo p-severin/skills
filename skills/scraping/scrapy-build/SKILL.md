@@ -3,7 +3,7 @@ name: scrapy-build
 description: "Use when the user wants a Scrapy project created, a domain or spider added, page objects written, or an existing project migrated to web-poet and savefixture."
 disable-model-invocation: true
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Scrapy Build
@@ -48,7 +48,7 @@ Run the steps in this order. Each step needs the output of the previous one.
    `output.json`, writes selectors, and makes its fixture tests pass.
    Then run `uv run ruff check --fix base/pages` and `uv run pytest`.
 8. Write the spider body. Read `references/spider.md`.
-9. Verify with `uv run`: Ruff, Pyright, pytest, and a sample crawl.
+9. Verify with `uv run`: Ruff, ty, pytest, and a sample crawl.
 
 ## Existing project flow
 

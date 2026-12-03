@@ -32,7 +32,7 @@ belong to page objects and spiders, so the scaffold stays reusable.
 ```bash
 uv init --bare
 uv add scrapy scrapy-poet web-poet attrs clear-html
-uv add --dev pytest ruff pyright
+uv add --dev pytest ruff ty
 uv run scrapy startproject base .
 mkdir -p scripts && cp <skill-dir>/scripts/clean_fixture.py scripts/
 printf '.venv/\n__pycache__/\n.pytest_cache/\n.ruff_cache/\noutput/\n' > .gitignore
@@ -122,7 +122,7 @@ The verify commands run ruff's default rules. Write code that passes:
 
 ```bash
 uv run ruff check --fix && uv run ruff format
-uv run pyright
+uv run ty check
 uv run pytest
 uv run scrapy crawl <spider> -s CLOSESPIDER_ITEMCOUNT=20 -o "output/%(name)s/%(time)s.jsonl"
 ```

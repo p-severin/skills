@@ -60,7 +60,7 @@ paths and class names during migration.
 @handle_urls("books.toscrape.com/catalogue/")
 class BooksToscrapeBookPage(WebPage, Returns[Book]):
     @field
-    def url(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
+    def url(self) -> str:
         return str(self.response.url)
 
     @field
@@ -71,8 +71,8 @@ class BooksToscrapeBookPage(WebPage, Returns[Book]):
 - Every data field uses `@field`. Never `@property`.
 - Declare the item with `Returns[Item]`. Never define `to_item()`.
 - `url` returns `str(self.response.url)`. Why: `response.url` is a
-  `ResponseUrl` object, not a string. Keep the pyright comment: `WebPage`
-  already has a `url` property, and the `@field` override is intended.
+  `ResponseUrl` object, not a string. ty accepts the intended `@field`
+  override without a suppression comment.
 - Wrap `self.response.urljoin(...)` in `str()` too. It returns a
   `RequestUrl` object.
 - For new projects, use `WebPage` unless Zyte API is on and the raw fixture

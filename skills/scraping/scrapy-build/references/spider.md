@@ -45,7 +45,7 @@ class BooksSpider(scrapy.Spider):
   request helper. `follow` resolves relative URLs.
 - Name an unused response parameter `_`. Do not use `DummyResponse`.
 - Write `allowed_domains` as a tuple and annotate `urls` with `ClassVar`.
-  Why: ruff rejects mutable class defaults, and pyright rejects
+  Why: Ruff rejects mutable class defaults, and ty rejects
   `ClassVar` on `allowed_domains`, which `Spider` declares itself.
 
 ## Adding a domain

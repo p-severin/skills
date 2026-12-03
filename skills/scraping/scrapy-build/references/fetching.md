@@ -183,9 +183,9 @@ PLAYWRIGHT_BROWSER_PROVIDER = "base.providers.CamoufoxBrowserProvider"
 
 ### base/providers.py
 
-Write only the provider class of the selected backend. Why: pyright fails
-on imports of an uninstalled backend. Import the backend inside the
-methods, as below.
+Write only the provider class of the selected backend. Why: ty fails on
+imports of an uninstalled backend. Import the backend inside the methods,
+as below.
 
 ```python
 from contextlib import AsyncExitStack
