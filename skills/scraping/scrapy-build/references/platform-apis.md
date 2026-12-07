@@ -98,4 +98,4 @@ that hold it.
 
 ## No platform found
 
-Use HTML selectors on `WebPage`. Climb the fetch ladder only with evidence.
+Use HTML selectors on `WebPage`. Change the fetch method only with evidence.

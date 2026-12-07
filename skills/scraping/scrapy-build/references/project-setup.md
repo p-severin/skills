@@ -1,4 +1,8 @@
-# Project setup
+# New-project setup
+
+Use this layout only for a new project. For an existing repository, read
+`existing-projects.md` and preserve its working structure until migration is
+approved.
 
 ## Layout
 
@@ -11,7 +15,7 @@
 ├── base/                           # all source lives in the project package
 │   ├── settings.py
 │   ├── items.py
-│   ├── middlewares.py              # only when a fetch tier needs one
+│   ├── middlewares.py              # only when a fetch method needs one
 │   ├── pipelines.py
 │   ├── pages/__init__.py
 │   ├── pages/<domain>.py           # one file per domain
@@ -28,7 +32,7 @@ belong to page objects and spiders, so the scaffold stays reusable.
 ```bash
 uv init --bare
 uv add scrapy scrapy-poet web-poet attrs clear-html
-uv add --dev pytest ruff pyright
+uv add --dev pytest ruff ty
 uv run scrapy startproject base .
 mkdir -p scripts && cp <skill-dir>/scripts/clean_fixture.py scripts/
 printf '.venv/\n__pycache__/\n.pytest_cache/\n.ruff_cache/\noutput/\n' > .gitignore
@@ -43,7 +47,7 @@ pythonpath = ["."]
 
 Why: pytest must import `base` while it collects fixture tests.
 
-Add fetch-tier packages only when that tier is chosen (`fetching.md`).
+Add fetch-method packages only when that method is chosen (`fetching.md`).
 `clear-html` is a direct dependency because `clean_fixture.py` imports it.
 
 ## Replace templates (step 2)
@@ -53,7 +57,7 @@ Add fetch-tier packages only when that tier is chosen (`fetching.md`).
 - `items.py`: delete the template item. Step 3 writes the real items.
 - `middlewares.py`: delete the file. The template classes use the
   deprecated `spider` argument. Create the file again only for a fetch
-  tier.
+  method.
 - `pipelines.py`: delete the template pipeline and its unused import.
 - `settings.py`: replace the template `ADDONS = {}`,
   `CONCURRENT_REQUESTS_PER_DOMAIN`, and `DOWNLOAD_DELAY` with the values
@@ -90,7 +94,7 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 2.0
 - Do not set `FEEDS` in `settings.py`. Why: `savefixture` and
   `scrapy fetch` run internal spiders, and a global feed writes stray
   output files for them. Pass the feed with `-o` instead (below).
-- Other fetch tiers change concurrency. See `fetching.md`.
+- Other fetch methods may change concurrency. See `fetching.md`.
 
 ## Run modes
 
@@ -118,7 +122,7 @@ The verify commands run ruff's default rules. Write code that passes:
 
 ```bash
 uv run ruff check --fix && uv run ruff format
-uv run pyright
+uv run ty check
 uv run pytest
 uv run scrapy crawl <spider> -s CLOSESPIDER_ITEMCOUNT=20 -o "output/%(name)s/%(time)s.jsonl"
 ```
