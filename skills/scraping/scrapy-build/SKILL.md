@@ -1,28 +1,30 @@
 ---
 name: scrapy-build
-description: "Use when the user wants a Scrapy project created, a domain or spider added, or page objects written."
+description: "Use when the user wants a Scrapy project created, a domain or spider added, page objects written, or an existing project migrated to web-poet and savefixture."
 disable-model-invocation: true
 metadata:
-  version: "1.0.3"
+  version: "1.1.1"
 ---
 
 # Scrapy Build
 
-Scrapy is the default production implementation path. This skill follows the
-JWR method from `zytelabs/scrapy-openspec`. Each rule below fixed a real
-mistake, so follow it even when another way looks shorter.
+Scrapy is the default production implementation path. Use one explicit mode:
+create a new project, or migrate an existing project after the user approves
+the migration plan.
 
 ## Inputs
 
 Collect these before you write code:
 
 - Start URLs for every domain.
-- Record fields per domain. Ask the user; never guess the schema.
-- Browser backend: `patchright` (default) or `camoufox` when the user asks.
-- Zyte API: off unless the user asks. Read `references/fetching.md`.
-- Production layer: off unless the user asks. Read `references/production.md`.
+- For new projects, ask the user for record fields per domain.
+- Project mode: new project or existing-project migration.
+- Fetch constraints: cost, browser, proxy, API, and deployment limits.
+- For new projects, Zyte API is off unless the user asks.
+- For new projects, the production layer is off unless the user asks.
+  Read `references/fetching.md` and `references/production.md`.
 
-## Creation flow
+## New project flow
 
 Run the steps in this order. Each step needs the output of the previous one.
 
@@ -30,7 +32,7 @@ Run the steps in this order. Each step needs the output of the previous one.
    `scripts/clean_fixture.py` from this skill into the project's `scripts/`.
    Read `references/project-setup.md`.
 2. Replace the `startproject` templates. Configure `settings.py` for
-   tier 1 of the fetch ladder only.
+   the plain Scrapy downloader only.
 3. Write `items.py`: one record item and one list item per record type.
    Read `references/page-objects.md`.
 4. Generate the spider scaffold with `scrapy genspider`.
@@ -39,30 +41,37 @@ Run the steps in this order. Each step needs the output of the previous one.
 6. For sites that sell products, probe platform APIs first
    (`references/platform-apis.md`). Save and clean one fixture per page
    object. Take detail URLs from the saved list fixture: links or inline
-   script JSON. Raise a domain's fetch tier only in this step. Read
-   `references/fixtures.md` and `references/fetching.md`.
+   script JSON. Change a domain's fetch method only after evidence diagnoses
+   a transport limitation.
+   Read `references/fixtures.md` and `references/fetching.md`.
 7. Spawn one subagent per page object, in parallel. Each subagent writes
    `output.json`, writes selectors, and makes its fixture tests pass.
-   Then run `ruff check --fix base/pages` and `pytest`.
+   Then run `uv run ruff check --fix base/pages` and `uv run pytest`.
 8. Write the spider body. Read `references/spider.md`.
-9. Verify: `ruff check`, `ruff format`, `pyright`, `pytest`, sample crawl.
+9. Verify with `uv run`: Ruff, ty, pytest, and a sample crawl.
+
+## Existing project flow
+
+Follow [existing-projects.md](references/existing-projects.md). It is the
+authoritative policy for inspection, approval, uv conversion, preservation,
+migration, and verification.
 
 ## Hard rules
 
-- Get page HTML only from `scrapy savefixture` during the build. Do not use
-  curl, httpx, fetch tools, or a browser. Why: fixtures are the test input,
-  so selectors match what the spider receives.
-- If `savefixture` fails, fix the cause: missing stub, settings, URL, or key.
-  Do not write a download script. Why: a workaround hides a broken project.
+- Create fixture bodies only with `scrapy savefixture`. An integrated Scrapy
+  transport may use an HTTP client, browser, API, or custom handler. Never
+  populate fixtures with an ad hoc fetch command or download script.
+- Diagnose each failed `savefixture` attempt before changing transport. Exclude
+  bad URLs, DNS failures, expired credentials, and configuration defects.
 - Write selectors against the raw `<Response>-body.html`, never the
   `-clean.html`. Why: clear-html drops `class`/`id` and renames tags.
 - Use `@field` and `Returns[Item]`. Never `@property` or `to_item()`.
   Why: scrapy-poet builds items only from `@field` methods.
 - Type spider callbacks with items, never page objects. Why: the spider
   stays domain-agnostic, so a new domain needs no spider change.
-- Raise a domain's fetch tier only after its raw fixture shows the
-  problem. Pick the lowest tier that fixes that problem. Why: each tier
-  costs speed, money, or stability.
+- In new projects, change fetch methods only when fixture responses or
+  integrated transport tests diagnose the limitation. Use as many methods as
+  needed. Prefer the cheapest reliable method for each request.
 - If a fixture contradicts what the user described, tell the user before
   you choose a workaround. Example: the listing has no links to details.
 - Copy expected values into `output.json` exactly as selectors return them.
@@ -72,11 +81,12 @@ Run the steps in this order. Each step needs the output of the previous one.
 
 ## References
 
-- `references/project-setup.md`: layout, dependencies, settings, pytest.
+- `references/project-setup.md`: new-project layout and settings.
+- `references/existing-projects.md`: audit, approval, migration, parity.
 - `references/page-objects.md`: items, naming, `handle_urls`, stubs.
 - `references/spider.md`: async spider, `urls`, new domains.
 - `references/fixtures.md`: savefixture, cleaning, subagent brief.
-- `references/fetching.md`: fetch ladder, Playwright, curl_cffi, Zyte API.
+- `references/fetching.md`: fetch methods, custom transports, browser, Zyte API.
 - `references/platform-apis.md`: Shopify and Ecwid JSON APIs.
 - `references/production.md`: sample/full mode, outputs, structlog, SQLite.
 
@@ -84,4 +94,4 @@ Run the steps in this order. Each step needs the output of the previous one.
 
 - Docker, scheduling, monitoring, alerts: use `scrapy-deploy`.
 - Unclear target or initial reconnaissance: use `web-scraping-scout`.
-- Broken existing spider or run audit: use `web-scraping-ops`.
+- Broken spider diagnosis or run audit: use `web-scraping-ops`.

@@ -1,6 +1,9 @@
 # Items and page objects
 
-## Items
+For an existing project, preserve item classes, schemas, module paths, and exact
+normalized values. Apply the migration rules in `existing-projects.md`.
+
+## Items for new projects
 
 Define items in `base/items.py` with `@attrs.define`. Do not inherit from
 `zyte_common_items`. Why: its fixed schema couples the project to Zyte.
@@ -41,6 +44,9 @@ from web_poet import Returns, WebPage, field, handle_urls
 
 ## Files and names
 
+These layout and naming rules apply to new projects. Preserve existing module
+paths and class names during migration.
+
 - Put all page objects of one domain in `base/pages/<domain>.py`, for
   example `books_toscrape_com.py`. Why: a site redesign touches one file.
 - Prefix class names with the domain: `BooksToscrapeBookPage`,
@@ -54,7 +60,7 @@ from web_poet import Returns, WebPage, field, handle_urls
 @handle_urls("books.toscrape.com/catalogue/")
 class BooksToscrapeBookPage(WebPage, Returns[Book]):
     @field
-    def url(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
+    def url(self) -> str:
         return str(self.response.url)
 
     @field
@@ -65,24 +71,37 @@ class BooksToscrapeBookPage(WebPage, Returns[Book]):
 - Every data field uses `@field`. Never `@property`.
 - Declare the item with `Returns[Item]`. Never define `to_item()`.
 - `url` returns `str(self.response.url)`. Why: `response.url` is a
-  `ResponseUrl` object, not a string. Keep the pyright comment: `WebPage`
-  already has a `url` property, and the `@field` override is intended.
+  `ResponseUrl` object, not a string. ty accepts the intended `@field`
+  override without a suppression comment.
 - Wrap `self.response.urljoin(...)` in `str()` too. It returns a
   `RequestUrl` object.
-- Base class is `WebPage` unless Zyte API is on and the raw fixture lacks
-  the data. Then use `BrowserPage`. See `fetching.md`.
+- For new projects, use `WebPage` unless Zyte API is on and the raw fixture
+  needs `BrowserPage`. In existing projects, preserve proven response behavior.
 
 ## handle_urls
 
-Pass one non-empty string that partially matches the URLs.
+Pass `include` as a non-empty string or iterable of strings. `handle_urls` also
+accepts `exclude`, `priority`, `instead_of`, and `to_return`.
+
+```python
+@handle_urls(
+    include=("site.com/products/", "site.com/p/"),
+    exclude="site.com/products/preview/",
+    priority=510,
+    instead_of=BaseProductPage,
+)
+class SiteProductPage(WebPage, Returns[Product]): ...
+```
 
 1. List and detail URLs differ by path: use a path prefix for each, for
    example `"site.com/shop/"` and `"site.com/products/"`.
 2. No path difference: use `"site.com/*"` for both. scrapy-poet picks the
    page object by the `Returns[...]` type the callback asks for.
+3. Use `exclude` to preserve exceptions within an included pattern.
+4. Preserve existing `priority`, `instead_of`, and `to_return` arguments.
 
-Never pass `""` or a list. Why: `""` causes registry conflicts, and a list
-does not register at all.
+Never pass an empty string or empty iterable. Empty rules cause registry
+conflicts or match no intended URL.
 
 ## Stubs
 

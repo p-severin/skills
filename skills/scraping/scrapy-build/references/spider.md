@@ -1,6 +1,9 @@
 # Spider
 
-One spider per record type. All domains for that record share the spider.
+For a new project, use one spider per record type. All domains for that record
+share the spider. During an approved existing-project migration, preserve
+working spider boundaries and request helpers. Change only injection points
+required for web-poet, while preserving behavior.
 
 ```python
 from typing import ClassVar
@@ -21,7 +24,9 @@ class BooksSpider(scrapy.Spider):
         for url in self.urls:
             yield scrapy.Request(url, callback=self.parse)
 
-    async def parse(self, response, listing: BookList):
+    async def parse(  # ty: ignore[incompatible-mutable-override]
+        self, response, listing: BookList
+    ):
         for url in listing.item_urls or []:
             yield response.follow(url, callback=self.parse_item)
         if listing.next_page_url:
@@ -33,20 +38,24 @@ class BooksSpider(scrapy.Spider):
 
 - Import items only, never page objects. Why: scrapy-poet finds the page
   object through `handle_urls`, so the spider never names a domain.
-- Make every callback `async def`.
-- Use `async def start()` with a `urls` list, not `start_urls`. Why: a new
-  start URL is one list entry with no logic change.
-- Use `scrapy.Request` only in `start()`. Use `response.follow()` in
-  callbacks. Why: `follow` resolves relative URLs.
+- In new projects, make every callback `async def`.
+- In new projects, use `async def start()` with a `urls` list, not
+  `start_urls`. A new start URL then needs one list entry.
+- Existing projects may preserve tested synchronous callbacks and start logic.
+- Suppress `parse`'s mutable-override diagnostic. Why: scrapy-poet injects the
+  required item parameter, which intentionally narrows Scrapy's base signature.
+- In new projects, use `scrapy.Request` only in `start()` and
+  `response.follow()` in callbacks. Existing projects may preserve a tested
+  request helper. `follow` resolves relative URLs.
 - Name an unused response parameter `_`. Do not use `DummyResponse`.
 - Write `allowed_domains` as a tuple and annotate `urls` with `ClassVar`.
-  Why: ruff rejects mutable class defaults, and pyright rejects
+  Why: Ruff rejects mutable class defaults, and ty rejects
   `ClassVar` on `allowed_domains`, which `Spider` declares itself.
 
 ## Adding a domain
 
-1. Write the domain's page objects and fixtures (creation flow steps 5-7).
-   Start the domain at fetch tier 1.
+1. Write the domain's page objects and fixtures (New project flow steps 5-7).
+   Start with the cheapest reliable fetch method.
 2. Append start URLs to `urls`.
 3. Add the hostname to `allowed_domains`.
 4. Update `CONCURRENT_REQUESTS` in `settings.py` for the new domain count.

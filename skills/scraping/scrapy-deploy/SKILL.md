@@ -150,9 +150,8 @@ When deploying, update or create the operator README/runbook with:
 - smoke/sample and full run commands
 - Docker/compose/server/cron/systemd commands
 - required env vars and secret names
-- output paths for manifest, parsed, curated, audit, raw samples, and failures
-  (a project without the `scrapy-build` production layer has only
-  `output/<spider>/<time>.jsonl`; document that path instead)
+- output paths for established storage, including feeds, manifest, parsed,
+  curated, audit, raw samples, and failures when present
 - how to inspect stats JSON, audit reports, and logs
 - common deployment failures and first debug step
 - when output should not be trusted
