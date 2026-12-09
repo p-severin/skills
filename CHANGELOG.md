@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.0.0
+
+Remove `emil-engineering-vocabulary`. Upstream `freekmurze/dotfiles` has no license, and this repository is public under MIT. The catalog has 17 skills and 1 plugin.
+
 ## 5.4.0
 
 Add user-invoked `emil-engineering-vocabulary` under engineering. It names a frontend concept from a vague description. Upstream `freekmurze/dotfiles` publishes this skill with no license. The catalog has 18 skills and 1 plugin.
