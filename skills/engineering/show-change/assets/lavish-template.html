@@ -41,9 +41,8 @@
             <article class="sc-card before">
               <div class="sc-card-head">PRZED</div>
               <div class="sc-svg-box">
-                <!-- Hand-authored dark inline SVG (max 6 nodes, 15px labels, #1A202C fill, #F27B73 highlight) -->
+                <!-- Hand-authored dark inline SVG (max 6 nodes, 15px labels <=14 chars/line, max 2 <tspan> lines, label inside its <rect>, #1A202C fill, #F27B73 highlight) -->
               </div>
-              <!-- Optional <=5 line <pre class="sc-code"> ONLY when syntax itself is the change -->
               <p class="sc-note"><!-- 1 short concrete outcome --></p>
             </article>
 
@@ -54,6 +53,11 @@
               </div>
               <p class="sc-note"><!-- 1 short concrete outcome --></p>
             </article>
+
+            <!-- Optional full-width diff ONLY when syntax itself is the change (<=3 lines, <=80 chars each):
+            <pre class="sc-code sc-code-row"><span class="sc-del">- old line</span>
+<span class="sc-add">+ new line</span></pre>
+            -->
           </section>
 
           <!-- BLOCK 3: STACKED RECOMMENDATION ABOVE RISK -->
@@ -64,6 +68,7 @@
                 <li><!-- Concrete action + reason --></li>
               </ul>
             </div>
+            <!-- Omit the Risk section when there is no real risk. -->
             <div class="sc-foot-section risk">
               <h2>Ryzyko</h2>
               <ul>
