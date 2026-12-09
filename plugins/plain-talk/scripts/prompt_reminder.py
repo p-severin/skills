@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Handle /plain-talk commands and emit a 1-line reminder on UserPromptSubmit."""
+"""Handle per-session /plain-talk commands and emit a 1-line reminder on UserPromptSubmit."""
 
 from __future__ import annotations
 
@@ -23,23 +23,31 @@ CMD_RE = re.compile(
 )
 
 
-def read_prompt() -> str:
+def read_hook_input() -> tuple[str, str]:
     if sys.stdin.isatty():
-        return ""
+        return "", ""
     raw = sys.stdin.read().strip()
     if not raw:
-        return ""
+        return "", ""
     try:
         data = json.loads(raw)
     except json.JSONDecodeError:
-        return ""
+        return "", ""
     if not isinstance(data, dict):
-        return ""
+        return "", ""
+    prompt = ""
     for key in ("prompt", "lastUserInput"):
         val = data.get(key)
         if isinstance(val, str):
-            return val
-    return ""
+            prompt = val
+            break
+    session_id = ""
+    for key in ("session_id", "sessionId"):
+        val = data.get(key)
+        if isinstance(val, str) and val.strip():
+            session_id = val.strip()
+            break
+    return prompt, session_id
 
 
 def emit(context: str) -> int:
@@ -55,22 +63,32 @@ def emit(context: str) -> int:
 
 
 def main() -> int:
-    prompt = read_prompt()
+    prompt, session_id = read_hook_input()
     match = CMD_RE.match(prompt)
     if match:
         action = (match.group(1) or "status").lower()
+        if not session_id:
+            if action == "status":
+                return emit(
+                    "plain-talk mode is on (updated by hook) - do not run plain_talk_mode.py again. "
+                    "Confirm `plain-talk: on` in one short line."
+                )
+            return emit(
+                "Per-session plain-talk toggle unavailable: hook input had no session_id (updated by hook). "
+                "Tell the user in one short line that this harness did not provide a session_id."
+            )
         if action in ("on", "off"):
-            mode = set_mode(action)
+            mode = set_mode(session_id, action)
         elif action == "toggle":
-            mode = toggle_mode()
+            mode = toggle_mode(session_id)
         else:
-            mode = current_mode()
+            mode = current_mode(session_id)
         return emit(
-            f"plain-talk mode is now {mode} "
-            "(updated by hook) — do not run plain_talk_mode.py again. "
+            f"plain-talk mode is now {mode} for this session "
+            "(updated by hook) - do not run plain_talk_mode.py again. "
             f"Confirm `plain-talk: {mode}` in one short line."
         )
-    if not is_enabled():
+    if session_id and not is_enabled(session_id):
         sys.stdout.write("{}\n")
         return 0
     return emit(REMINDER)
