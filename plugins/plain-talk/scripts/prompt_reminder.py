@@ -13,7 +13,8 @@ from plain_talk_mode import current_mode, is_enabled, set_mode, toggle_mode
 REMINDER = (
     "Plain talk active: lead with the answer, keep simple replies to ~5 lines "
     "(1 sentence + up to 3 tight bullets), state root cause over symptoms, "
-    "and omit headings/tables unless comparing 4+ items or asked for detail."
+    "omit headings/tables unless comparing 4+ items or asked for detail, "
+    "and wrap every line at under 80 characters."
 )
 
 CMD_RE = re.compile(
