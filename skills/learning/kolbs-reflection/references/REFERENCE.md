@@ -26,7 +26,7 @@ Multiple events have multiple confounders. The patterns won't be clean.
 
 **Reframe prompt**: "Across all of those, which single event was the most striking or surprising? Let's reflect on that one specifically — others can be separate cycles."
 
-### Recent (last ~2 weeks)
+### Recent (<=14 days)
 
 Older experiences = lost detail = inflated narrative.
 
@@ -56,7 +56,7 @@ Don't validate this answer hard — it primes direction for the rest of the cycl
 
 ## Step 2: Reflection — depth signals
 
-For each question, watch for **shallow markers** and grill until they're gone (max 2-3 follow-ups per question).
+For each question, watch for **shallow markers** and grill until they're gone (max 2 follow-ups per question).
 
 ### Shallow markers
 
@@ -101,11 +101,11 @@ For each question, watch for **shallow markers** and grill until they're gone (m
    - Use mundane domains: cooking, exercise, social situations, sleep.
 3. If still stuck after 2 reframes: explicitly note this as a self-awareness gap. Per Sung: "Your marginal gains will involve improving your self-awareness for next time, while practising these reflective questions to the best of your ability now." Move on without forcing a fake answer.
 
-### Time-budget check-in
+### Mid-cycle check-in
 
-After Reflection, ask: "Jesteśmy w połowie. Czujesz, że refleksja jest wystarczająco głęboka, by zbudować na niej Abstraction? Możemy też zapisać draft i wrócić."
+After Reflection, ask: `"Jesteśmy w połowie. Czy czujesz, że mamy w Refleksji dość konkretów, żeby wyciągnąć z nich wzorce w Abstrakcji, czy chcesz jeszcze pogłębić któryś punkt?"`
 
-If the user says draft → save partial note with `status: draft` in frontmatter, and an explicit `TODO` marker showing where to resume.
+Do not offer to save a partial draft; close the cycle in one session so unfinished drafts do not accumulate.
 
 ---
 
@@ -156,9 +156,9 @@ For each experiment, ask:
 
 Experiments that didn't make the top 3 go to `parking_lot:` in frontmatter. They're not lost — they're queued. Next cycle, the index will surface them if relevant.
 
-### Optional deadline
+### Deadline (default 7 days)
 
-Suggest a soft deadline (1-2 weeks) per experiment. This becomes the natural cadence for the next Kolb's cycle. Don't be rigid — sometimes the right answer is "test this for a month".
+Always propose a concrete deadline per experiment (default 7 days; the user may adjust to 14 or 30 days). Without a date, the Step 0 loop never triggers.
 
 ---
 
