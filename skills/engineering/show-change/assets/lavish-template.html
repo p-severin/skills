@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><!-- Change title --></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="lavish-theme.css">
+</head>
+<!-- Add class="has-navbar" on <body> ONLY when rendering 2+ tabs (Master + subtopics). -->
+<body>
+
+  <!-- OPTIONAL NAVBAR: include ONLY when a change splits into 2+ subtopics. Remove for single-topic changes.
+  <nav class="sc-navbar" role="tablist" aria-label="Widoki zmiany">
+    <button class="sc-nav-tab" role="tab" aria-selected="true" data-tab="master">
+      <span>Całość</span>
+      <span class="sc-nav-badge">GŁÓWNY</span>
+    </button>
+    <span class="sc-nav-sep" aria-hidden="true"></span>
+    <button class="sc-nav-tab" role="tab" aria-selected="false" data-tab="sub-1">1. Podtemat A</button>
+    <button class="sc-nav-tab" role="tab" aria-selected="false" data-tab="sub-2">2. Podtemat B</button>
+  </nav>
+  -->
+
+  <!-- Repeat <section class="sc-view"> per tab (add hidden to non-active views). Add .no-sidebar on .sc-shell only when 0 terms need explanation. -->
+  <section class="sc-view" data-panel="master">
+    <div class="sc-shell">
+      <div class="sc-canvas">
+        <main class="sc-main">
+          <!-- BLOCK 1: HEADER -->
+          <header class="sc-head">
+            <div class="sc-pill"><span class="sc-dot"></span><span><!-- Plain-language category --></span></div>
+            <h1><!-- Plain-language what changes and where --></h1>
+            <p><!-- 1 simple sentence: what problem disappears --></p>
+          </header>
+
+          <!-- BLOCK 2: SIDE-BY-SIDE BEFORE | AFTER -->
+          <section class="sc-grid" aria-label="Porównanie przed i po">
+            <article class="sc-card before">
+              <div class="sc-card-head">PRZED</div>
+              <div class="sc-svg-box">
+                <!-- Hand-authored dark inline SVG (max 6 nodes, 15px labels, #1A202C fill, #F27B73 highlight) -->
+              </div>
+              <!-- Optional <=5 line <pre class="sc-code"> ONLY when syntax itself is the change -->
+              <p class="sc-note"><!-- 1 short concrete outcome --></p>
+            </article>
+
+            <article class="sc-card after">
+              <div class="sc-card-head">PO</div>
+              <div class="sc-svg-box">
+                <!-- Matching dark inline SVG (#4CD18E highlight) -->
+              </div>
+              <p class="sc-note"><!-- 1 short concrete outcome --></p>
+            </article>
+          </section>
+
+          <!-- BLOCK 3: STACKED RECOMMENDATION ABOVE RISK -->
+          <footer class="sc-foot">
+            <div class="sc-foot-section rec">
+              <h2>Rekomendacja</h2>
+              <ul>
+                <li><!-- Concrete action + reason --></li>
+              </ul>
+            </div>
+            <div class="sc-foot-section risk">
+              <h2>Ryzyko</h2>
+              <ul>
+                <li><!-- Concrete tradeoff or failure mode --></li>
+              </ul>
+            </div>
+          </footer>
+        </main>
+      </div>
+
+      <!-- BLOCK 4: FULL-HEIGHT DOCKED RIGHT GLOSSARY (omit + add .no-sidebar if 0 terms) -->
+      <aside class="sc-sidebar" aria-label="Słowniczek pojęć">
+        <h2 class="sc-sidebar-head">Słowniczek</h2>
+        <ul class="sc-glossary">
+          <li><strong><!-- Term --></strong><!-- 1 plain sentence for a first-time reader --></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Include this tiny script ONLY when .sc-navbar is present.
+  <script>
+    const tabs = [...document.querySelectorAll('.sc-nav-tab')];
+    const panels = [...document.querySelectorAll('.sc-view')];
+    function selectTab(id) {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+      panels.forEach(p => p.hidden = p.dataset.panel !== id);
+    }
+    tabs.forEach(t => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+  </script>
+  -->
+</body>
+</html>

@@ -1,9 +1,12 @@
 # Changelog
 
+## 7.0.0
+
+Rename `show-the-change` to `show-change` under engineering and overhaul it as a visual-first skill (`lavish-axi` Soft Slate 4-block template with dark inline SVG, right glossary sidebar, stacked Recommendation/Risk footer, and optional NavBar for multi-part changes; Markdown/ASCII/diff fallback; `## Goal`, `show-value` boundary). The catalog has 17 skills and 1 plugin.
+
 ## 6.0.0
 
 Remove `emil-engineering-vocabulary`. Upstream `freekmurze/dotfiles` has no license, and this repository is public under MIT. The catalog has 17 skills and 1 plugin.
-
 ## 5.4.0
 
 Add user-invoked `emil-engineering-vocabulary` under engineering. It names a frontend concept from a vague description. Upstream `freekmurze/dotfiles` publishes this skill with no license. The catalog has 18 skills and 1 plugin.
