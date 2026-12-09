@@ -77,11 +77,18 @@ Then run `/plugin` in `cursor-agent`, open **Marketplace**, select
 | Grok Build | Remove or restore the `extra_rule_dirs` entry | - |
 | Cursor CLI / IDE | Uninstall or reinstall the plugin | - |
 
-All hook-based harnesses share one state file: `~/.config/plain-talk/mode`.
-Change the state from the shell:
+Every session starts with `plain-talk` enabled (`on`). Toggling applies only to
+the current conversation:
+
+- **Pi**: kept in memory for the current session (zero state files).
+- **Claude Code / Codex**: ephemeral marker in
+  `${TMPDIR:-/tmp}/plain-talk-<uid>/<session_id>` (removed on `on` and pruned
+  automatically after 7 days or on reboot).
+
+Inspect or toggle a specific session from the shell:
 
 ```bash
-python3 plugins/plain-talk/scripts/plain_talk_mode.py status  # or: on, off, toggle
+python3 plugins/plain-talk/scripts/plain_talk_mode.py --session <id> status  # or: on, off, toggle
 ```
 
 ## Per-Harness Mechanics

@@ -1,55 +1,108 @@
 #!/usr/bin/env python3
-"""Toggle or inspect the plain-talk active mode (on/off)."""
+"""Toggle or inspect per-session plain-talk mode (on/off) using ephemeral tmp markers."""
 
 from __future__ import annotations
 
 import os
+import re
 import sys
+import time
 from pathlib import Path
 
+STALE_SECONDS = 7 * 24 * 60 * 60
+SAFE_ID_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
-def state_path() -> Path:
-    override = os.environ.get("PLAIN_TALK_STATE_FILE")
+
+def state_dir() -> Path:
+    override = os.environ.get("PLAIN_TALK_STATE_DIR")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".config" / "plain-talk" / "mode"
+    tmp_root = os.environ.get("TMPDIR") or "/tmp"
+    return Path(tmp_root) / f"plain-talk-{os.getuid()}"
 
 
-def current_mode() -> str:
-    path = state_path()
-    if not path.is_file():
+def sanitize_session_id(session_id: str) -> str:
+    cleaned = SAFE_ID_RE.sub("_", session_id.strip()).strip(".")
+    return cleaned
+
+
+def marker_path(session_id: str) -> Path | None:
+    safe = sanitize_session_id(session_id)
+    if not safe:
+        return None
+    return state_dir() / safe
+
+
+def _prune_stale(directory: Path) -> None:
+    cutoff = time.time() - STALE_SECONDS
+    try:
+        entries = list(directory.iterdir())
+    except OSError:
+        return
+    for entry in entries:
+        try:
+            if entry.is_file() and entry.stat().st_mtime < cutoff:
+                entry.unlink(missing_ok=True)
+        except OSError:
+            continue
+
+
+def current_mode(session_id: str) -> str:
+    path = marker_path(session_id)
+    if path is None or not path.is_file():
         return "on"
-    value = path.read_text(encoding="utf-8").strip().lower()
+    try:
+        value = path.read_text(encoding="utf-8").strip().lower()
+    except OSError:
+        return "on"
     return "off" if value == "off" else "on"
 
 
-def set_mode(mode: str) -> str:
-    path = state_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"{mode}\n", encoding="utf-8")
-    return mode
+def set_mode(session_id: str, mode: str) -> str:
+    path = marker_path(session_id)
+    if path is None:
+        raise ValueError("missing session_id")
+    if mode == "on":
+        path.unlink(missing_ok=True)
+        return "on"
+    directory = path.parent
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    _prune_stale(directory)
+    path.write_text("off\n", encoding="utf-8")
+    return "off"
 
 
-def toggle_mode() -> str:
-    return set_mode("off" if current_mode() == "on" else "on")
+def toggle_mode(session_id: str) -> str:
+    return set_mode(session_id, "off" if current_mode(session_id) == "on" else "on")
 
 
-def is_enabled() -> bool:
-    return current_mode() == "on"
+def is_enabled(session_id: str) -> bool:
+    return current_mode(session_id) == "on"
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if not args or (len(args) == 1 and args[0] == "status"):
-        print(current_mode())
+    if len(args) not in (2, 3) or args[0] != "--session" or not args[1].strip():
+        print(
+            "usage: plain_talk_mode.py --session <id> [on|off|toggle|status]",
+            file=sys.stderr,
+        )
+        return 2
+    session_id = args[1]
+    action = args[2].lower() if len(args) == 3 else "status"
+    if action == "status":
+        print(current_mode(session_id))
         return 0
-    if len(args) == 1 and args[0] in ("on", "off"):
-        print(set_mode(args[0]))
+    if action in ("on", "off"):
+        print(set_mode(session_id, action))
         return 0
-    if len(args) == 1 and args[0] == "toggle":
-        print(toggle_mode())
+    if action == "toggle":
+        print(toggle_mode(session_id))
         return 0
-    print("usage: plain_talk_mode.py [on|off|toggle|status]", file=sys.stderr)
+    print(
+        "usage: plain_talk_mode.py --session <id> [on|off|toggle|status]",
+        file=sys.stderr,
+    )
     return 2
 
 
