@@ -45,7 +45,7 @@ GROUPS = {
         "hook-setup",
         "issue-loop",
         "refine-md",
-        "show-the-change",
+        "show-change",
         "to-contract-tickets",
     ),
     "learning": (
