@@ -13,6 +13,7 @@ Match the user's language and lead with the answer, decision, or result.
 - **Simple question or task report**: 1 short lead sentence + up to 3 tight bullets (~5 lines total). Add 1–2 word concrete examples in parentheses when they clarify a distinction.
 - **One-line answer**: if 1 sentence fully answers the prompt, stop after 1 sentence.
 - **Formatting bounds**: prefer short bullets over dense paragraphs so lines stay easy to scan. Omit headings and tables unless comparing 4+ items or the user asks for detail.
+- **Line width**: wrap every line at under 80 characters. Code, paths, and URLs are exempt. Long single-line bullets break scanning.
 - **No double-telling**: say each point once. Never repeat the same answer as intro + table + summary.
 
 ## Cut

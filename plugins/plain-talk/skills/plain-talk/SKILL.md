@@ -6,10 +6,11 @@ disable-model-invocation: true
 
 # Plain Talk Mode
 
-Toggle or check whether `plain-talk` is active (`on` or `off`).
+## Goal
+
+Set or report the `plain-talk` mode (`on` or `off`) and confirm it in one line.
 
 ## Steps
 
-1. Check whether hook context already updated the mode (`(updated by hook)`). If so, skip running `plain_talk_mode.py` and go to step 2. Otherwise, run `python3 ../../scripts/plain_talk_mode.py <arg>` from this skill directory (`on`, `off`, `toggle`, or `status` if no argument was given).
-2. Reply with one short line showing `plain-talk: <mode>`.
-3. If running in Antigravity or Cursor where rules are static files rather than hooks, note that `agy plugin disable plain-talk` / `agy plugin enable plain-talk` (or disabling the Cursor rule) controls the always-on rule directly.
+1. If hook context says `(updated by hook)`, skip the script. Otherwise run `python3 ../../scripts/plain_talk_mode.py <arg>` from this skill directory (`on`, `off`, `toggle`; `status` when no argument).
+2. Reply with one line: `plain-talk: <mode>`. In Cursor or Antigravity the rules are static files and ignore this mode, so tell the user to disable the rule (`agy plugin disable plain-talk`).
