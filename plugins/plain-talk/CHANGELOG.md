@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+Add a 80-character line-width rule to the rules and the per-prompt reminder. Shorten `skills/plain-talk/SKILL.md` (add `## Goal`, merge steps) to cut tokens spent on each mode toggle.
+
 ## 1.3.1
 
 Fix Codex: add `.codex-plugin/plugin.json` with `hooks`, so Codex loads the `SessionStart` and `UserPromptSubmit` hooks. Codex ignored the root `plugin.json`, so the rules never reached Codex sessions.
