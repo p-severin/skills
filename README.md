@@ -25,7 +25,6 @@ npx skills add p-severin/skills --skill <name> -g  # install for your user
 
 | Skill | When to use |
 | --- | --- |
-| [emil-engineering-vocabulary](skills/engineering/emil-engineering-vocabulary/SKILL.md) | Use when the user asks "what's it called when…", or describes a behavior, pattern, or browser quirk without knowing its name and wants the right word to prompt an AI or engineer with. For naming a concept, not implementing one. |
 | [hook-setup](skills/engineering/hook-setup/SKILL.md) | Use when the user wants Python or JS/TS pre-commit hooks set up or repaired. |
 | [issue-loop](skills/engineering/issue-loop/SKILL.md) | Use when draining a dependency graph of GitHub issues into verified, merged PRs across isolated worktrees and fresh CLI agent sessions. |
 | [refine-md](skills/engineering/refine-md/SKILL.md) | Use when a README or other human-facing Markdown doc needs less text, verified commands, and visual structure that serves its purpose. |
