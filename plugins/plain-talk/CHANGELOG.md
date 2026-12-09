@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+Switch `/plain-talk` from a global `~/.config/plain-talk/mode` file to per-session state: every session starts `on`, Pi keeps mode in memory with zero files, and Claude Code/Codex hooks + `statusline.sh` store ephemeral markers under `${TMPDIR:-/tmp}/plain-talk-<uid>/<session_id>`. Rewrite `skills/plain-talk/SKILL.md` as a decision tree covering all 6 harnesses, `(updated by hook)` rationale, and error branches.
+
 ## 1.3.2
 
 Add a 80-character line-width rule to the rules and the per-prompt reminder. Shorten `skills/plain-talk/SKILL.md` (add `## Goal`, merge steps) to cut tokens spent on each mode toggle.
