@@ -42,6 +42,7 @@ GROUPS = {
         "scrapy-deploy",
     ),
     "engineering": (
+        "emil-engineering-vocabulary",
         "hook-setup",
         "issue-loop",
         "refine-md",

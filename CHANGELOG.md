@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.4.0
+
+Add user-invoked `emil-engineering-vocabulary` under engineering. It names a frontend concept from a vague description. Upstream `freekmurze/dotfiles` publishes this skill with no license. The catalog has 18 skills and 1 plugin.
+
 ## 5.3.0
 
 Add model-invoked `show-value` skill under productivity for translating features into concrete gains, material drawbacks, and conditional recommendations. The catalog has 17 skills and 1 plugin.
