@@ -341,8 +341,13 @@ code {
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--code-ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* Full-width diff row below both cards (never inside one card) */
+.sc-code-row {
+  grid-column: 1 / -1;
 }
 
 .sc-add { color: var(--after); }
@@ -431,6 +436,10 @@ code {
   margin-bottom: 0;
 }
 
+.sc-note:empty {
+  display: none;
+}
+
 .sc-note {
   font-size: 15px;
   line-height: 1.48;
@@ -455,6 +464,10 @@ code {
   font-size: 15px;
   line-height: 1.5;
   color: var(--ink);
+}
+
+.sc-foot-section:not(:has(li)) {
+  display: none;
 }
 
 .sc-foot-section + .sc-foot-section {
