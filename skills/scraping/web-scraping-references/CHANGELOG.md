@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+List wreq, impit, and primp among the HTTP/TLS clients.
+
 ## 2.0.0
 
 Remove seven unreferenced files (`checkpointing.md`, `docker.md`, `downstream-ml-llm.md`, `feasibility-poc.md`, `standalone-template.md`, `testing.md`, `utilities.md`) and stale pointers to retired scraping skills.

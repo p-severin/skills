@@ -3,7 +3,7 @@ name: scrapy-build
 description: "Use when the user wants a Scrapy project created, a domain or spider added, page objects written, or an existing project migrated to web-poet and savefixture."
 disable-model-invocation: true
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Scrapy Build
@@ -42,10 +42,12 @@ Run the steps in this order. Each step needs the output of the previous one.
    (`references/platform-apis.md`). Save and clean one fixture per page
    object. Take detail URLs from the saved list fixture: links or inline
    script JSON. Change a domain's fetch method only after evidence diagnoses
-   a transport limitation.
+   a transport limitation. For a TLS block, pick the HTTP client with
+   `scripts/probe_clients.py`.
    Read `references/fixtures.md` and `references/fetching.md`.
-7. Spawn one subagent per page object, in parallel. Each subagent writes
-   `output.json`, writes selectors, and makes its fixture tests pass.
+7. Spawn one subagent per page object, in parallel. Each subagent picks
+   each field's source and normalizer from `references/extraction.md`,
+   writes `output.json`, writes selectors, and makes its fixture tests pass.
    Then run `uv run ruff check --fix base/pages` and `uv run pytest`.
 8. Write the spider body. Read `references/spider.md`.
 9. Verify with `uv run`: Ruff, ty, pytest, and a sample crawl.
@@ -86,8 +88,9 @@ migration, and verification.
 - `references/page-objects.md`: items, naming, `handle_urls`, stubs.
 - `references/spider.md`: async spider, `urls`, new domains.
 - `references/fixtures.md`: savefixture, cleaning, subagent brief.
-- `references/fetching.md`: fetch methods, custom transports, browser, Zyte API.
-- `references/platform-apis.md`: Shopify and Ecwid JSON APIs.
+- `references/fetching.md`: fetch methods, HTTP clients, browser, Zyte API.
+- `references/platform-apis.md`: Shopify, Ecwid, and WooCommerce JSON APIs.
+- `references/extraction.md`: data source per field, parsers, normalizers.
 - `references/production.md`: sample/full mode, outputs, structlog, SQLite.
 
 ## Boundaries

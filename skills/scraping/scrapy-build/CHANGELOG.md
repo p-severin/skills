@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+Add a toolbox that the skill selects from per fixture evidence:
+
+- `assets/client_handler.py`: one Scrapy download handler for curl_cffi,
+  wreq, impit, and primp, selected per domain with `meta["http_client"]`.
+- `scripts/probe_clients.py`: picks the first client that passes on a URL.
+- `references/extraction.md`: a data-source decision tree (jmespath,
+  chompjs, extruct, trafilatura), price-parser, dateparser, attrs
+  validators, and a measured selectolax path.
+- WooCommerce Store API in `references/platform-apis.md`.
+
 ## 1.1.1
 
 Use Astral ty instead of Pyright for new-project type checking.

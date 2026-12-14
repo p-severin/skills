@@ -16,7 +16,7 @@ Use Context7 for current library docs when unsure.
 
 ## Candidate Areas
 
-- HTTP/TLS/fingerprints: `curl_cffi`, `rnet`, `hrequests`, `scraply`, stdlib `http.client`.
+- HTTP/TLS/fingerprints: `curl_cffi`, `wreq` (formerly `rnet`), `impit`, `primp`, `hrequests`, `scraply`, stdlib `http.client`.
 - Browser/stealth: `camoufox`, `nodriver`, `zendriver`, Playwright, Selenium.
 - Parsing/extraction: `selectolax`, `extruct`, `web-poet`, `scrapy-poet`, `trafilatura`.
 - Scrapy ecosystem: `scrapy-impersonate`, `scrapy-playwright`.

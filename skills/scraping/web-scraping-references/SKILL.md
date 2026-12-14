@@ -2,7 +2,7 @@
 name: web-scraping-references
 description: "Use when another scraping skill points at a shared reference, or when a scraping workflow needs one shared reference loaded."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 # Web Scraping References
 

@@ -8,7 +8,7 @@ manager conversion before approval and apply it only after approval.
 | Method | Use when | Page base class |
 |---|---|---|
 | Scrapy downloader | Default | `WebPage` |
-| scrapy-impersonate | Blocked by TLS fingerprint | `WebPage` |
+| Client handler (curl_cffi, wreq, impit, primp) | Blocked by TLS fingerprint | `WebPage` |
 | scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
 | Zyte API | New: user approves; existing: preserve | `WebPage` / `BrowserPage` |
 
@@ -85,38 +85,58 @@ def host_matches(url: str, domains: set[str]) -> bool:
     return any(host == d or host.endswith(f".{d}") for d in domains)
 ```
 
-## scrapy-impersonate (curl_cffi)
+## HTTP clients (TLS impersonation)
 
-`uv add scrapy-impersonate`
+Four clients imitate browser TLS and HTTP/2 fingerprints. Sites block them
+differently. Pick one client per domain from probe evidence:
+
+1. Run the probe on 1-3 URLs of the blocked page type. Pass text that a
+   real page contains:
+   `uv run <this-skill>/scripts/probe_clients.py <url> --expect "<text>"`
+2. Take the `selected:` client. The ladder order is plain, curl_cffi, wreq,
+   impit, primp. Why: earlier clients are more mature or already proven.
+3. If `selected: plain`, the block is not a TLS fingerprint. Recheck
+   headers, rate, and IP type before changing transport.
+4. If `selected: none`, test a browser or an API.
+5. Install only the selected client, then save the fixture through Scrapy.
+   The probe is diagnostic only; it never creates fixture bodies.
+
+Copy `assets/client_handler.py` from this skill to `base/handlers.py`.
+Requires Scrapy >= 2.14.
 
 ```python
 DOWNLOAD_HANDLERS = {
-    "http": "scrapy_impersonate.ImpersonateDownloadHandler",
-    "https": "scrapy_impersonate.ImpersonateDownloadHandler",
+    "http": "base.handlers.ClientDownloadHandler",
+    "https": "base.handlers.ClientDownloadHandler",
 }
-IMPERSONATE_DOMAINS = ["example.com"]
-DOWNLOADER_MIDDLEWARES = {"base.middlewares.ImpersonateMiddleware": 543}
+HTTP_CLIENT_DOMAINS = {"example.com": "impit"}  # from the probe
+DOWNLOADER_MIDDLEWARES = {"base.middlewares.HttpClientMiddleware": 543}
 ```
 
 ```python
-class ImpersonateMiddleware:
-    def __init__(self, domains: list[str]) -> None:
-        self.domains = set(domains)
+class HttpClientMiddleware:
+    def __init__(self, domains: dict[str, str]) -> None:
+        self.domains = domains
 
     @classmethod
     def from_crawler(cls, crawler):
-        return cls(crawler.settings.getlist("IMPERSONATE_DOMAINS"))
+        return cls(crawler.settings.getdict("HTTP_CLIENT_DOMAINS"))
 
     def process_request(self, request):
-        if host_matches(request.url, self.domains):
-            request.meta.setdefault("impersonate", "chrome")
-            # curl_cffi sends a UA that matches its TLS fingerprint
-            request.headers.pop(b"User-Agent", None)
+        for domain, client in self.domains.items():
+            if host_matches(request.url, {domain}):
+                request.meta.setdefault("http_client", client)
 ```
 
-The handler acts only on requests with `meta["impersonate"]`. Never rotate
-user agents here. Why: a UA that does not match the TLS fingerprint
-exposes the bot.
+- Requests without `meta["http_client"]` use the plain Scrapy downloader.
+- Scrapy middlewares keep redirects, cookies, retries, and proxies
+  (`meta["proxy"]`). The handler disables these features inside clients.
+- The handler drops Scrapy's User-Agent. Never rotate user agents for these
+  domains. Why: a UA that does not match the TLS fingerprint exposes the bot.
+- Set `meta["http_client_profile"]` only when the default `chrome` profile
+  fails. Profile names are client-specific (`firefox`, `Chrome137`).
+- Existing projects with `scrapy-impersonate` keep it. Never register both
+  handlers. Why: each one claims `DOWNLOAD_HANDLERS` for the same schemes.
 
 ## scrapy-playwright
 

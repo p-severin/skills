@@ -96,6 +96,39 @@ that hold it.
         return with_param(str(self.response.url), "offset", offset + limit)
 ```
 
+## WooCommerce
+
+Detect: the raw listing fixture contains `wp-content/plugins/woocommerce`.
+The Store API is public and needs no key.
+
+- Start URL: `https://<domain>/wp-json/wc/store/v1/products?per_page=100`.
+  Keep a subdirectory install path, for example `/shop/wp-json/...`.
+- `handle_urls`: `"<domain>/wp-json/wc/store/v1/products"`.
+- Body is a JSON array. A 401, 403, 404, or HTML body means the API is
+  disabled: use HTML.
+- Paginate with `page=N` until a page has fewer than 100 products.
+  `per_page` above 100 or below 1 returns 400.
+- Item URLs come from `permalink`. Prices in `prices` are integer strings in
+  minor units: divide by `10 ** currency_minor_unit`. Keep
+  `currency_code` as the currency.
+- The list omits variation prices. Request
+  `?type=variation&parent={id}` only when the user needs variations.
+
+```python
+    @field
+    def item_urls(self) -> list[str] | None:
+        data = json.loads(self.response.body)
+        return [p["permalink"] for p in data if p.get("permalink")] or None
+
+    @field
+    def next_page_url(self) -> str | None:
+        if len(json.loads(self.response.body)) < 100:
+            return None
+        url = str(self.response.url)
+        page = int(parse_qs(urlparse(url).query).get("page", ["1"])[0])
+        return with_param(url, "page", page + 1)
+```
+
 ## No platform found
 
 Use HTML selectors on `WebPage`. Change the fetch method only with evidence.

@@ -7,7 +7,7 @@ at the TLS/HTTP2 level. They are interchangeable — pick based on the situation
 
 ```
 Default                    → curl_cffi (most mature, HTTP/3, production-ready)
-Max TLS control needed     → rnet (finest-grained fingerprint control)
+Max TLS control needed     → wreq (finest-grained fingerprint control)
 httpx-compatible API       → impit (Rust backend, drop-in httpx replacement)
 Lightweight / minimal      → primp (simple API, small footprint)
 ```
@@ -52,48 +52,37 @@ Available: `"chrome"`, `"firefox"`, `"safari"`, `"edge"`. Version-specific:
 
 ---
 
-## rnet (advanced)
+## wreq (advanced, formerly rnet)
 
-**Backend:** Rust (BoringSSL) | **Async:** Yes | **Python:** 3.11+
+**Backend:** Rust (BoringSSL) | **Async:** Yes
 
-Best TLS fingerprint control — individual cipher suites, extension order, HTTP/2 settings.
+Finest fingerprint control: TLS options, HTTP/2 settings, and many browser
+profiles (`wreq.Profile.Chrome137`, `Firefox152`, ...).
 
 ```bash
-uv add rnet
+uv add wreq
 ```
 
 ### Async (default)
 ```python
-import rnet
+import wreq
 
 async def fetch():
-    client = rnet.Client(impersonate=rnet.Impersonate.Chrome131)
+    client = wreq.Client(emulation=wreq.Profile.Chrome137)
     resp = await client.get("https://example.com")
-    return resp.text()
+    return await resp.text()
 ```
 
 ### Blocking
 ```python
-import rnet
+import wreq
+import wreq.blocking
 
-client = rnet.BlockingClient(impersonate=rnet.Impersonate.Chrome131)
+client = wreq.blocking.Client(emulation=wreq.Profile.Chrome137)
 resp = client.get("https://example.com")
 ```
 
-### Fine-grained TLS control
-```python
-import rnet
-
-client = rnet.Client(
-    impersonate=rnet.Impersonate.Chrome131,
-    tls_config=rnet.TlsConfig(
-        cipher_list=["TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"],
-        min_tls_version=rnet.TlsVersion.TLS_1_2,
-    ),
-)
-```
-
-**Note:** Still in RC (v3.0.0-rc). API may change. Requires Python 3.11+.
+`resp.status` is a `StatusCode` object: use `resp.status.as_int()`.
 
 ---
 
@@ -176,9 +165,9 @@ from curl_cffi.requests import Session
 client = Session()
 resp = client.get(url, impersonate="chrome")
 
-# rnet
-import rnet
-client = rnet.BlockingClient(impersonate=rnet.Impersonate.Chrome131)
+# wreq
+import wreq, wreq.blocking
+client = wreq.blocking.Client(emulation=wreq.Profile.Chrome137)
 resp = client.get(url)
 
 # primp
@@ -191,6 +180,9 @@ from impit import Client
 client = Client(browser="chrome")
 resp = client.get(url)
 ```
+
+To compare all four on one URL, run `scripts/probe_clients.py` from
+`scrapy-build`. It prints which clients pass and the first one in ladder order.
 
 ## When HTTP Client Is Not Enough
 

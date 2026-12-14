@@ -1,0 +1,168 @@
+"""Scrapy download handler for TLS-impersonating HTTP clients.
+
+Copy to `base/handlers.py`. Requires Scrapy >= 2.14. Install only the clients
+the project selects. A request with `meta["http_client"]` uses that client;
+every other request uses Scrapy's default HTTP handler.
+
+    meta["http_client"] = "curl_cffi" | "wreq" | "impit" | "primp"
+    meta["http_client_profile"] = "chrome"  # optional, client-specific name
+
+Scrapy middlewares keep redirects, cookies, retries, and decompression.
+Each client therefore runs with redirects, cookie storage, and its own
+User-Agent override disabled.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from datetime import timedelta
+from typing import Any
+
+from scrapy import Request
+from scrapy.core.downloader.handlers.http11 import HTTP11DownloadHandler
+from scrapy.http import Headers, Response
+from scrapy.responsetypes import responsetypes
+
+DEFAULT_PROFILE = {"curl_cffi": "chrome", "wreq": "chrome", "impit": "chrome", "primp": "chrome"}
+# The client already decoded the body and set its own browser-matching headers.
+DROP_RESPONSE = {b"content-encoding", b"content-length", b"transfer-encoding"}
+DROP_REQUEST = {"user-agent", "accept-encoding"}
+
+ResponseParts = tuple[int, list[tuple[str, str]], bytes]
+
+
+class ClientDownloadHandler(HTTP11DownloadHandler):
+    lazy = False
+
+    def __init__(self, crawler) -> None:
+        super().__init__(crawler)
+        self.clients: dict[tuple[str, str, str | None], Any] = {}
+
+    async def download_request(self, request: Request) -> Response:
+        name = request.meta.get("http_client")
+        if not name:
+            return await super().download_request(request)
+        profile = request.meta.get("http_client_profile") or DEFAULT_PROFILE[name]
+        proxy = request.meta.get("proxy")
+        key = (name, profile, proxy)
+        if key not in self.clients:
+            self.clients[key] = CLIENTS[name][0](profile, proxy)
+        headers = {
+            k: v for k, v in request.headers.to_unicode_dict().items() if k.lower() not in DROP_REQUEST
+        }
+        timeout = float(request.meta.get("download_timeout", 180))
+        try:
+            status, raw_headers, body = await CLIENTS[name][1](
+                self.clients[key], request.method, request.url, headers, request.body or None, timeout
+            )
+        except Exception as exc:  # client errors share no base class; OSError subclasses are retried
+            if isinstance(exc, (TimeoutError, asyncio.TimeoutError)) or "timeout" in type(exc).__name__.lower():
+                raise TimeoutError(f"{name}: {exc}") from exc
+            raise ConnectionError(f"{name}: {exc}") from exc
+        out = Headers()
+        for k, v in raw_headers:
+            if k.lower().encode() not in DROP_RESPONSE:
+                out.appendlist(k, v)
+        cls = responsetypes.from_args(headers=out, url=request.url, body=body)
+        return cls(
+            url=request.url, status=status, headers=out, body=body, request=request, protocol=name
+        )
+
+    async def close(self) -> None:
+        for (name, _, _), client in self.clients.items():
+            await CLIENTS[name][2](client)
+        await super().close()
+
+
+# Each client: (create(profile, proxy), send(client, ...) -> ResponseParts, close(client))
+
+
+def _curl_create(profile: str, proxy: str | None):
+    from curl_cffi.requests import AsyncSession
+
+    return AsyncSession(impersonate=profile, proxy=proxy, allow_redirects=False, discard_cookies=True)
+
+
+async def _curl_send(client, method, url, headers, body, timeout) -> ResponseParts:
+    r = await client.request(method, url, headers=headers, data=body, timeout=timeout)
+    return r.status_code, list(r.headers.multi_items()), r.content
+
+
+async def _curl_close(client) -> None:
+    await client.close()
+
+
+def _wreq_create(profile: str, proxy: str | None):
+    import wreq
+
+    if profile.lower() in {"chrome", "firefox", "safari", "edge"}:
+        # Map a family name to its newest profile, e.g. "chrome" -> Chrome137.
+        family = profile.capitalize()
+        names = [n for n in dir(wreq.Profile) if re.fullmatch(rf"{family}\d+", n)]
+        profile = max(names, key=lambda n: int(n[len(family) :]))
+    kwargs: dict[str, Any] = {
+        "emulation": getattr(wreq.Profile, profile),
+        "cookie_store": False,
+        "redirect": wreq.redirect.Policy.none(),
+    }
+    if proxy:
+        kwargs["proxies"] = [wreq.Proxy.all(proxy)]
+    return wreq.Client(**kwargs)
+
+
+async def _wreq_send(client, method, url, headers, body, timeout) -> ResponseParts:
+    import wreq
+
+    kwargs: dict[str, Any] = {"headers": headers, "timeout": timedelta(seconds=timeout)}
+    if body:
+        kwargs["body"] = body
+    r = await client.request(getattr(wreq.Method, method), url, **kwargs)
+    pairs = [(bytes(k).decode("latin-1"), bytes(v).decode("latin-1")) for k, v in r.headers]
+    return r.status.as_int(), pairs, bytes(await r.bytes())
+
+
+async def _wreq_close(client) -> None:
+    pass  # wreq releases its pool when the client is garbage-collected
+
+
+def _impit_create(profile: str, proxy: str | None):
+    import impit
+
+    return impit.AsyncClient(browser=profile, proxy=proxy, follow_redirects=False)
+
+
+async def _impit_send(client, method, url, headers, body, timeout) -> ResponseParts:
+    r = await client.request(method, url, headers=headers, content=body, timeout=timeout)
+    return r.status_code, list(r.headers.multi_items()), r.content
+
+
+async def _impit_close(client) -> None:
+    await client.__aexit__(None, None, None)  # impit has no aclose()
+
+
+def _primp_create(profile: str, proxy: str | None):
+    import primp
+
+    return primp.AsyncClient(
+        impersonate=profile, proxy=proxy, follow_redirects=False, cookie_store=False
+    )
+
+
+async def _primp_send(client, method, url, headers, body, timeout) -> ResponseParts:
+    r = await client.request(method, url, headers=headers, content=body, timeout=timeout)
+    # primp joins repeated headers (Set-Cookie) with newlines.
+    pairs = [(k, part) for k, v in r.headers.items() for part in v.split("\n")]
+    return r.status_code, pairs, r.content
+
+
+async def _primp_close(client) -> None:
+    pass  # primp has no async close
+
+
+CLIENTS = {
+    "curl_cffi": (_curl_create, _curl_send, _curl_close),
+    "wreq": (_wreq_create, _wreq_send, _wreq_close),
+    "impit": (_impit_create, _impit_send, _impit_close),
+    "primp": (_primp_create, _primp_send, _primp_close),
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+Rename rnet to wreq with its current API, and point to the
+`scrapy-build` client probe.
+
 ## 1.0.3
 
 Route production builds directly to `scrapy-build` after retiring `web-scraping-simple` and `web-scraping-pipeline-design`.
