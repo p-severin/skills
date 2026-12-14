@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.1.0
+
+Add user-invoked `create-flashcards` under learning for goal-driven recall,
+comparison, and application cards, with optional Anki export. The catalog has
+18 skills and 1 plugin.
+
 ## 7.0.0
 
 Rename `show-the-change` to `show-change` under engineering and overhaul it as a visual-first skill (`lavish-axi` Soft Slate 4-block template with dark inline SVG, right glossary sidebar, stacked Recommendation/Risk footer, and optional NavBar for multi-part changes; Markdown/ASCII/diff fallback; `## Goal`, `show-value` boundary). The catalog has 17 skills and 1 plugin.

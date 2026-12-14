@@ -50,6 +50,7 @@ GROUPS = {
     ),
     "learning": (
         "anki-flashcards",
+        "create-flashcards",
         "kolbs-reflection",
     ),
     "productivity": (
