@@ -37,6 +37,7 @@ npx skills add p-severin/skills --skill <name> -g  # install for your user
 | --- | --- |
 | [anki-flashcards](skills/learning/anki-flashcards/SKILL.md) | Use when the user wants flashcards from text, a file, or a URL, or wants those cards as an Anki .apkg deck. |
 | [create-flashcards](skills/learning/create-flashcards/SKILL.md) | Use when the user wants flashcards focused on what they need to remember and apply. |
+| [explain](skills/learning/explain/SKILL.md) | Use when you want to understand a mechanism well enough to predict what happens in a new case. |
 | [kolbs-reflection](skills/learning/kolbs-reflection/SKILL.md) | Use when the user asks for a Kolb cycle reflection or a socratic pass through Experience, Reflection, Abstraction, and Experiment. |
 
 ### Productivity

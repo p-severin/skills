@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- Copy beside the lesson, replace every {{...}}, delete unused blocks. -->
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Topic}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;575;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #111110; --card: #0d0d0d; --raised: #161615; --pill: #2a2a28;
+    --line: rgba(255,255,255,.08); --fg: #fff; --fg2: #a1a09a; --fg3: #7c7b74;
+    --c1: #7cb7ff; --c2: #f2c46d; --c3: #7fd6a4;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  html { background: var(--bg); color-scheme: dark; }
+  body { margin: 0; font: 16px/1.55 Inter, system-ui, sans-serif; color: var(--fg);
+    -webkit-font-smoothing: antialiased; }
+  code, pre, .panel, .calls button { font-variant-ligatures: none; }
+  main { max-width: 720px; margin: 0 auto; padding: 72px 20px 96px; }
+  .eyebrow { color: var(--fg3); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
+  h1 { font-size: 48px; line-height: 52px; font-weight: 575; letter-spacing: -.03em; margin: 0; }
+  .lead { color: var(--fg2); font-size: 18px; margin: 16px 0 0; text-wrap: pretty; }
+  section { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; line-height: 32px; font-weight: 575; letter-spacing: -.025em; margin: 0; }
+  .sub { color: var(--fg2); margin: 8px 0 0; text-wrap: pretty; }
+  code { font-family: var(--mono); font-size: .86em; }
+  p code, summary code { background: var(--raised); padding: .1em .35em; border-radius: 6px; white-space: nowrap; }
+
+  /* Everything aligns left. The toggle sits in the card head, the caption under the code. */
+  .card { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 12px; min-height: 40px; }
+  h3 { font-size: 15px; font-weight: 575; margin: 0 0 0 4px; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--raised); border-radius: 999px; }
+  .seg button { border: 0; background: transparent; color: var(--fg3); font: 500 13px Inter, sans-serif;
+    height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-pressed="true"] { background: var(--pill); color: var(--fg); box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+  .caption { color: var(--fg2); font-size: 14px; margin: 12px 4px 0; }
+
+  .code pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--raised) !important;
+    font: 13.5px/1.7 var(--mono); overflow-x: auto; }
+  .code pre code { font-size: inherit; }
+
+  .demo { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 620px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+  .calls { display: flex; flex-direction: column; gap: 8px; }
+  .calls button { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px;
+    border: 1px solid var(--line); background: var(--raised); color: var(--fg); border-radius: 10px;
+    font: 13px var(--mono); white-space: nowrap; cursor: pointer; transition: transform .12s ease, opacity .2s; }
+  .calls button:active:not(:disabled) { transform: scale(.97); }
+  .calls button:disabled { opacity: .35; cursor: not-allowed; }
+  .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  .calls .reset { justify-content: center; background: var(--fg); color: #111; border-color: transparent;
+    font: 500 14px Inter, sans-serif; border-radius: 999px; margin-top: 4px; }
+  .label { color: var(--fg3); font-size: 12px; font-weight: 500; margin: 0 0 6px 2px; }
+  .panel { background: var(--raised); border-radius: 12px; padding: 12px 14px; min-height: 48px;
+    font: 13px/1.8 var(--mono); overflow-wrap: anywhere; }
+  .panel + .label { margin-top: 16px; }
+  .muted { color: var(--fg3); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); }
+  .new { animation: flash .6s ease-out; border-radius: 4px; }
+  @keyframes flash { from { background: rgba(255,255,255,.14); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .new { animation: none; } .calls button { transition: none; } }
+
+  details { margin-top: 16px; background: var(--raised); border-radius: 12px; padding: 14px 16px; }
+  summary { cursor: pointer; font-weight: 500; font-size: 14px; }
+  details p { color: var(--fg2); font-size: 14px; margin: 8px 0 0; }
+  .note { color: var(--fg3); font-size: 13px; margin-top: 56px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">{{Category}}</p>
+  <h1>{{Topic}}</h1>
+  <p class="lead">{{Thesis: what it is, what it gives, in 1 to 3 short sentences.}}</p>
+</header>
+
+<section>
+  <h2>{{Problem}}</h2>
+  <p class="sub">{{Where the learner's current approach stops. At most 3 sentences.}}</p>
+  <article class="card">
+    <div class="card-head">
+      <h3>{{The shared input, e.g. "Same code: class Dog, then Dog()"}}</h3>
+      <div class="seg" data-caption="cap-problem">
+        <button type="button" aria-pressed="true" data-show="code-before" data-text="{{One-sentence cost of the old way.}}">{{Without X}}</button>
+        <button type="button" aria-pressed="false" data-show="code-after" data-text="{{One-sentence gain of X.}}">{{With X}}</button>
+      </div>
+    </div>
+    <div class="code" id="code-before"></div>
+    <div class="code" id="code-after" hidden></div>
+    <p class="caption" id="cap-problem"></p>
+  </article>
+</section>
+
+<section>
+  <h2>{{X inside}}</h2>
+  <p class="sub">{{The role of each part, at most 3 sentences.}}</p>
+  <article class="card">
+    <div class="code" id="code-mechanism"></div>
+  </article>
+</section>
+
+<section>
+  <h2>{{The surprising relationship}}</h2>
+  <p class="sub">{{Tell the learner exactly what to click, in order, and what to watch.}}</p>
+  <article class="card">
+    <div class="demo">
+      <div class="calls" id="calls">
+        <button type="button" data-kind="a"><span class="dot" style="background:var(--c1)"></span>{{step_a}}</button>
+        <button type="button" data-kind="b"><span class="dot" style="background:var(--c2)"></span>{{step_b}}</button>
+        <button type="button" class="reset" id="reset">{{Reset}}</button>
+      </div>
+      <div>
+        <p class="label">{{Output}}</p><div class="panel" id="out"></div>
+        <p class="label">{{State}}</p><div class="panel" id="state"></div>
+      </div>
+    </div>
+  </article>
+  <details>
+    <summary>{{Try: one changed action.}}</summary>
+    <p>{{The fact needed to predict the result.}}</p>
+    <p>{{Result, then the cause.}}</p>
+  </details>
+</section>
+
+<section>
+  <h2>{{When X is not needed}}</h2>
+  <p class="sub">{{The condition where the conclusion stops applying.}}</p>
+  <article class="card">
+    <div class="card-head">
+      <h3>{{Boundary input}}</h3>
+      <div class="seg" data-caption="cap-boundary">
+        <button type="button" aria-pressed="true" data-show="code-simple" data-text="{{Why the simple way suffices.}}">{{Simple way}}</button>
+        <button type="button" aria-pressed="false" data-show="code-x" data-text="{{Same result, what it costs.}}">{{X}}</button>
+      </div>
+    </div>
+    <div class="code" id="code-simple"></div>
+    <div class="code" id="code-x" hidden></div>
+    <p class="caption" id="cap-boundary"></p>
+  </article>
+</section>
+
+<p class="note">{{What was left out, real-world uses, and the runtime used to verify the code.}}</p>
+
+</main>
+
+<script type="module">
+import { codeToHtml } from "https://esm.sh/shiki@3.13.0";
+const lang = "{{python}}";
+const files = {
+  "code-before": `{{code}}`,
+  "code-after": `{{code}}`,
+  "code-mechanism": `{{code}}`,
+  "code-simple": `{{code}}`,
+  "code-x": `{{code}}`,
+};
+for (const [id, code] of Object.entries(files)) {
+  document.getElementById(id).innerHTML = await codeToHtml(code, { lang, theme: "vitesse-black" });
+}
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+for (const seg of document.querySelectorAll(".seg")) {
+  const show = (btn) => {
+    for (const b of seg.querySelectorAll("button")) {
+      b.setAttribute("aria-pressed", String(b === btn));
+      $(b.dataset.show).hidden = b !== btn;
+    }
+    $(seg.dataset.caption).textContent = btn.dataset.text;
+  };
+  seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b); });
+  show(seg.querySelector('[aria-pressed="true"]'));
+}
+
+// Mirror the real code: apply() changes state like each step, render() shows output and state.
+const color = { a: "c1", b: "c2" };
+let state;
+function reset() { state = { out: [], last: null /* {{fields}} */ }; render(); }
+function apply(kind) {
+  state.last = kind;
+  /* {{update state like the real step; push [color[kind], printedText] to state.out}} */
+}
+function render() {
+  const s = state;
+  $("out").innerHTML = s.out.map(([c, t], i) =>
+    `<div class="${c}${i === s.out.length - 1 && s.last ? " new" : ""}">${t}</div>`).join("") ||
+    `<div class="muted">{{empty}}</div>`;
+  $("state").innerHTML = "{{one line per field, class=color[kind] and new on the changed one}}";
+  /* {{disable buttons whose step would fail, e.g. b.disabled = !s.ready}} */
+}
+$("calls").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.id === "reset") return reset();
+  apply(b.dataset.kind);
+  render();
+});
+reset();
+</script>
+</body>
+</html>

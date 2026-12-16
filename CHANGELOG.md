@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.2.0
+
+Add `explain` under learning for teaching a mechanism through a worked
+example or an interactive experiment. The catalog has 19 skills and 1 plugin.
+
 ## 7.1.0
 
 Add user-invoked `create-flashcards` under learning for goal-driven recall,
