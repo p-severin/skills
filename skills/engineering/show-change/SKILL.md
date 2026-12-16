@@ -2,172 +2,133 @@
 name: show-change
 description: "Use when proposing a change in code, UI, configuration, architecture, data, or process, or when a result is hard to picture."
 metadata:
-  version: "2.1.0"
+  version: "3.2.0"
 ---
 
 # Show Change
 
 ## Goal
 
-Make any proposed code, UI, configuration, data, architecture, or process change obvious at a glance on one screen: concrete **Before** vs **After** visuals, minimal plain words for a first-time reader, and bulleted **Recommendation** and **Risk**.
+Help the reader explain in their own words what went wrong in a concrete case,
+what would change and how they could tell whether it worked.
 
 ## Boundaries
 
-- Use automatically when proposing a change the user must understand or approve, or immediately when an explanation feels unclear.
-- Use `show-value` instead when the user asks whether a tool or option is worth adopting against priorities rather than picturing a concrete change.
-- Skip for factual questions that propose no change.
+Use `show-value` for whether an option is worth adopting. Use this skill to
+explain what it would do differently. Skip simple factual answers.
 
 ## Workflow
 
-Follow Steps 1-4 in order.
+### 1. Reconstruct one real case
 
-### 1. Verify `Before` from the real source
+Start with what someone was trying to do and the consequence of the actual
+result. Inspect the source: a screen, saved input and output, log, or code.
+If evidence is missing, name the gap. Label any invented example illustrative.
 
-- Inspect the actual file, config, command output, or current screen before describing **Before**.
-- Never invent **Before**, because a fabricated baseline causes the user to approve a change against the wrong state.
-- If inspection is impossible, name the missing source explicitly, label any substitute visual as `Illustrative` (localized), and ask a question only when missing evidence blocks a safe recommendation.
+Trace the decision, not just its outcome. Who knew what, at which step?
+Compare what the system had with what the decision maker actually received.
+Check the instruction or rule they followed. If a later choice starts with
+bad candidates, check how those candidates got in.
 
-**Done when**: **Before** comes from an inspected source, or the missing source is named and any substitute is labeled illustrative.
+**Done when:** you can point to the first observable mismatch. If a log
+lists several possible causes, preserve those alternatives until evidence
+rules them out.
 
-### 2. Choose the visual surface and artifact
+### 2. Explain the change on that same case
 
-Prefer graphics and diagrams over text. Check `command -v lavish-axi` first, then walk this decision tree:
+Write in the reader's language. Assume they haven't seen the system.
+Introduce each actor by its job. Show the few real values or excerpts that
+explain the decision, beside the claim they support. Translate technical
+fields into ordinary words. Label reconstructions separately from recordings.
 
-```text
-Is `lavish-axi` on PATH AND is the change visual or multi-part
-(UI, architecture, process, flow, scale/cost chart, config/data, or >5 changed lines)?
-├── Yes -> Copy `assets/lavish-theme.css` beside your HTML file FIRST, then build HTML
-│          from `assets/lavish-template.html` using dark inline SVG and open with
-│          `lavish-axi <html-file>`.
-└── No (no `lavish-axi` or tiny <=5-line inline diff) -> Render directly in Markdown/terminal:
-    ├── UI -> browser screenshot if available; otherwise clean ASCII wireframe (Before vs After)
-    ├── Process, architecture, or data flow -> Mermaid `flowchart` or ASCII flow (<=6 nodes, 1-3 words/box)
-    ├── Code
-    │   ├── <=5 contiguous changed lines -> unified `diff` snippet
-    │   ├── >5 lines or multiple blocks -> separate Before and After snippets (<=10 lines each)
-    │   └── Alters timing or branching (retries, cache, guards) -> add a 3-5 step ASCII flow
-    └── Config or data -> concrete key/value pairs or 2-5 real rows
-```
+Replace a vague action like "compare both" with the actual comparison:
+which values, whose values, what counts as a match, and what to do if they
+disagree. Say which step changes, which stays, and what result to look for.
+If it matters, include a case where the proposed rule would be wrong.
 
-- **Copy CSS before HTML**: always copy `assets/lavish-theme.css` next to the HTML file **before** writing the HTML, because Lavish's watcher reloads immediately on HTML write and hits HTTP 404 if CSS arrives later.
-- **Markdown table threshold**: use a 2-column Markdown table ONLY when both sides are `<=5` lines and `<35` chars wide; otherwise stack **Before** above **After** so code never wraps mid-token.
+**Done when:** the reader can follow the same input through today's decision
+and the proposed one, and distinguish an expected result from a measured one.
 
-**Done when**: one visual surface (`lavish-axi` Soft Slate HTML or Markdown fallback) and artifact type are chosen.
+### 3. Choose the simplest presentation that preserves the explanation
 
-### 3. Build the comparison using the locked Soft Slate recipe
+Default to chat. For several issues lead with the most consequential one,
+then cover each. Ask what the reader needs to notice. Start from the
+evidence itself: could the reader spot the mistake in the original message,
+screen or record if you pointed to the right place? Add structure only for
+what is still hard to follow. Use a table for repeated field comparisons,
+not as a default for every change.
 
-Match the user's language for every label and sentence (for example `PRZED`, `PO`, `REKOMENDACJA`, `RYZYKO`, `SŁOWNICZEK`, `GŁÓWNY` in Polish). Let the visual carry the explanation; cut prose that repeats what the visual already shows.
+Past favorites are examples, not a menu. Reuse a form when it fits or
+invent a new one. If every issue gets the same layout, check what each
+layout explains that a simpler one would miss.
 
-When rendering in `lavish-axi`, use the exact **4 fixed blocks** from `assets/lavish-template.html` so every change fits **one viewport (`1280x900`)** with zero scrolling and zero Before/After toggle.
+Use HTML on request or when it adds something specific, such as revealing
+missing information at the decision point. For Lavish, start with
+[the optional shell](assets/lavish-template.html) and its
+[Soft Slate theme](assets/lavish-theme.css). Keep related evidence together.
+Use tabs only for independently useful views; an overview must cover them all.
 
-**Text budget**: the layout does not shrink long text, so stay inside these limits (count characters, spaces included):
+When interaction helps, keep the input fixed and let the reader change
+one rule or action. Show the consequence next to the evidence it affects.
 
-| Slot | Limit |
-| --- | --- |
-| Pill (`.sc-pill`) | `<=30` chars, no file paths |
-| `<h1>` | `<=60` chars (1 line) |
-| Subtitle | 1 sentence, `<=110` chars |
-| `.sc-note` | `<=90` chars per card |
-| SVG node label | `<=14` chars per line, max 2 lines (`<tspan>`) |
-| `.sc-code` | `<=3` lines, `<=80` chars per line |
-| Recommendation / Risk | `<=2` bullets each, `<=100` chars per bullet |
-| Glossary | `<=5` terms, `<=90` chars per definition |
+Choose tools only after choosing the presentation. Optional HTML examples:
+- Lay out a branching rule with `hierarchy` and `tree` from `d3-hierarchy`.
+  Label outcomes and the condition on each path.
+- Trace a value across steps with `linkHorizontal` from `d3-shape`.
+  End its track where it disappears. Show which step lost it.
+- Sketch physical relationships with `roughjs`. For an actual screen or
+  excerpt, use `annotate` from `rough-notation` to mark the decisive detail.
+- Use `animate` from `motion/mini` only if following a change helps.
+  Keep the end state understandable with reduced motion and without color.
 
-When the content exceeds the budget, cut words or split the change into NavBar subtopics. Never shrink fonts.
+Bundle just the imports used into a local asset beside the HTML. Keep
+dependencies out of the user's project. If unavailable, use static SVG.
 
-1. **Header (`.sc-head`)**: plain-language category pill (`.sc-pill`) + `<h1>` stating *what* changes and *where* + 1-sentence subtitle stating *what problem* disappears. Write it so a person seeing the topic for the first time immediately understands.
-2. **Side-by-side `Before | After` cards (`.sc-grid`)**:
-   - **Clean card headers (`.sc-card-head`)**: show ONLY the localized `Before` / `After` label (`PRZED` / `PO`). Put numbers and explanations inside the visual or `.sc-note`, never in the card header.
-   - **Matched visual type**: both cards use the same visual type (both inline SVG, both table, both chart, or both UI preview) so the eye compares identical shapes.
-   - **Dark inline SVG for diagrams**: draw diagrams as hand-authored dark inline SVG inside `.sc-svg-box` (`#1A202C` nodes, uniform `15px` labels, `#F27B73` Before accent, `#4CD18E` After accent, max `6` nodes, node labels within the text budget, every `<rect>` wider than its label). Never put `.mermaid` blocks inside `lavish-axi` (Lavish turns `.mermaid` into white Excalidraw canvases that clash with dark Soft Slate) unless the user explicitly asks for an editable whiteboard.
-   - **Code changes**: show a dark inline SVG behavior diagram or chart first; add ONE full-width `<pre class="sc-code sc-code-row">` diff as the last child of `.sc-grid` (below both cards, `-` lines in `.sc-del`, `+` lines in `.sc-add`) ONLY when exact syntax itself is the change. Never put code in only one card, because it leaves the other card hollow.
-   - **Quantity comparisons** (cost, latency, timeouts, counts): use a dark inline SVG chart with explicit X/Y axes, ticks, units, and the **same scale** on both sides (add dashed ghost bars of old values on the After chart).
-   - **User choices**: whenever presenting selectable options inside a card or chat reply, format them as bullet points (`.sc-bullets`).
-3. **Stacked footer (`.sc-foot`)**: `Recommendation` (green heading + bullet points) stacked above `Risk` (red heading + bullet points). Omit the whole Risk section when there is no real risk; never render an empty heading.
-4. **Docked right Glossary sidebar (`.sc-sidebar`)**: full-height right panel defining every unavoidable technical or domain term in 1 plain sentence. Omit the sidebar (and add `.no-sidebar` to `.sc-shell`) ONLY when 0 terms need explanation.
+**Done when:** the explanation stands alone without the chat history, color,
+or a glossary. Verify quoted values against the source. In HTML, try every
+interaction and check that long labels, addresses and the conclusion remain readable.
 
-- **Multi-part changes (2+ subtopics)**: add the sticky top web-style **NavBar** (`.sc-navbar` + `body.has-navbar`) ONLY when a change genuinely splits into 2+ elements. Put the **Master** overview first with `.sc-nav-badge` (e.g. `GŁÓWNY` / `MASTER`), then `.sc-nav-sep`, then numbered subtopic tabs (`1. ...`, `2. ...`). Each tab renders its own 1-screen 4-block view. Omit `.sc-navbar` for single-topic changes.
-- **No ad-hoc chrome**: never add KPI card walls, dashboards, Before/After toggles, or extra strips outside the 4 blocks (and optional NavBar).
+### 4. Use feedback to repair the explanation
 
-When rendering in **Markdown fallback**, keep the same minimal structure:
-- **Result**: 1-2 plain sentences naming what changes and what problem disappears.
-- **Before** and **After** visual (wireframe, Mermaid/ASCII flow, diff/snippets, or concrete rows).
-- **Recommendation** (1-2 bullets) and **Risk** (1-2 bullets when relevant), plus 1-line plain definitions for any unavoidable term.
+During a skill trial or after "I don't understand", identify the first
+unexplained step. If the reader already named it, address it directly.
+Change how you explain that step, not just its labels. When exploring
+alternatives, hold the facts constant and vary what the reader can do or see.
+Show the revision first, not the failed version.
 
-**Done when**: the artifact follows the exact 4-block recipe (plus NavBar only for 2+ subtopics), matches the user's language, and fits 1 viewport without a toggle.
+If the reader feels lost or overwhelmed, guide them through one decision
+at a time. Start with their task. Show only the evidence needed now, then
+the actual choice and its consequence. Keep raw records optional. In HTML,
+name the next action on the button and let the reader go back.
 
-### 4. Verify before replying
+First check whether the revised explanation helped. Only then offer a new
+case, with enough context to reason independently. Ask what the reader
+would do and why. If evidence is insufficient, "we can't tell" may be right.
+Don't quiz readers after routine answers.
 
-Check every item before sending and fix any failure:
+**Done when:** the reader can explain the decision, proposed change and
+check. If a gap remains, revise that step. Without feedback, leave
+comprehension unconfirmed.
 
-- [ ] **Before** matches an inspected source (or the missing source is named and any substitute is labeled illustrative).
-- [ ] In `lavish-axi`: `lavish-theme.css` was copied **before** writing HTML; the page uses strictly the 4 fixed blocks (NavBar only if 2+ subtopics), clean `Before` / `After` card headers, dark inline SVG (no unintended `.mermaid` whiteboards), and fits 1 screen with zero Before/After toggle.
-- [ ] Every slot fits the text budget; every diagram has `<=6` nodes with labels inside their boxes; scale comparisons share identical X/Y axes and units; code sits in one full-width `.sc-code-row` below the cards.
-- [ ] Header pill, H1, subtitle, bulleted Recommendation/Risk, and right Glossary (or inline definitions in Markdown) make the change clear to a first-time reader in the user's language.
+## Example
 
-**Done when**: all 4 checks pass.
+A customer requested delivery to flat 8. The saved order says "12 Park St,
+flat 8". The courier label says "12 Park St". The label printer only received
+the first address line. Reprinting the label would repeat the omission.
 
-## Examples
-
-Small code change altering timing without `lavish-axi` (`<=5` lines -> `diff` + tiny ASCII flow):
-
-````text
-Result: Failed requests wait 1s then 2s before retrying instead of hammering the server immediately.
-
-```diff
-# client.py
-  except TimeoutError:
-      if attempt == 2:
-          raise
-+     time.sleep(2 ** attempt)
-```
-
-Before: req 1 -> fail -> req 2 (0s) -> fail -> req 3 (0s)
-After:  req 1 -> fail -> [1s] -> req 2 -> fail -> [2s] -> req 3
-
-Recommendation:
-- Add the growing delay (exponential backoff - waiting longer after each failure) so a slow server can recover.
-
-Risk:
-- A permanently dead endpoint fails 3 seconds later.
-````
-
-UI change without `lavish-axi` or browser capture (stacked ASCII wireframe):
-
-```text
-Result: Save stays visible while scrolling instead of sitting only at the bottom of the form.
-
-Before:
-+----------------------+
-| [Field 1]            |
-| [Field 2]            |
-| ... (scrolls down)   |
-| [Save]  <- offscreen |
-+----------------------+
-
-After:
-+----------------------+
-| [Field 1]            |
-| [Field 2]            |
-|----------------------|
-| [Save]  <- sticky    |
-+----------------------+
-
-Recommendation:
-- Pin Save to a sticky footer bar so users stop missing it below the fold.
-```
+I'd send the second line to the printer too. Print the same order again
+and look for "flat 8" on the label. Also try an order without a flat number:
+the street should still print once. Neither test has run yet.
 
 ## Gotchas
 
-- **Wrong Lavish binary**: the CLI binary is `lavish-axi`, not `lavish`. Check `command -v lavish-axi`; when absent, drop straight to Markdown without stalling.
-- **CSS 404 race in Lavish**: writing HTML before copying `assets/lavish-theme.css` makes Lavish reload immediately and render unstyled; always copy CSS first.
-- **White Excalidraw boxes on dark Soft Slate**: Lavish auto-converts `.mermaid` blocks into white Excalidraw whiteboards; use dark inline SVG in `lavish-axi` and reserve Mermaid for Markdown fallback or explicit whiteboard requests.
-- **Hiding Before/After behind a toggle**: toggling forces repeated clicking to spot differences; always place Before and After side by side on one screen.
-- **Cluttered card headers or ad-hoc strips**: putting metrics in card headers or inserting one-off strips/KPI walls breaks visual scanning; keep card headers strictly `Before` / `After` and stay inside the 4 fixed blocks.
-- **Cramming multi-part changes onto one scrolling page**: scrolling hides the comparison; split 2+ subtopics into the web-style top NavBar (Master + numbered subtopics) so every tab fits 1 screen.
-- **Reinventing CSS per artifact**: custom ad-hoc stylesheets drift in contrast and sizing; copy `assets/lavish-theme.css` and start from `assets/lavish-template.html`.
-- **Abstract meta-diagrams instead of real outcome**: put the real user-visible Before state beside the real After state so the gain is obvious in 2 seconds.
-- **Labels spilling out of SVG boxes**: `1-3` Polish or German words easily exceed a 100px box, and SVG text never wraps; count characters, split into 2 `<tspan>` lines, or widen the `<rect>`.
-- **Overflowing the viewport with long text**: the 4 blocks fit `1280x900` only within the text budget; a long H1 plus 3+3 bullets pushes Recommendation below the fold.
-- **Unexplained jargon**: never leave domain or technical terms undefined; explain each term in the right `Glossary` sidebar (or inline in Markdown) so a first-time reader never stalls.
-- **Inventing `Before`**: summarizing uninspected code or UI breaks trust; inspect first or label the visual `Illustrative`.
+- If a request for 2 becomes an order for 20, explain who copied the
+  number, where the extra zero appeared and whether that mistake was
+  observed or hypothetical. A circle around 2 cannot explain the error.
+- Repeating the same boxes can make unrelated issues look like the same
+  process. If swapping the labels still works, show the evidence instead.
+- A green "After" can turn a hypothesis into an apparent test result.
+  Put the status next to the claim, not in a footnote.
+- Lavish reloads on HTML writes. Copy the stylesheet beside the file first.
+  Use `lavish-axi` if available. Reserve `.mermaid` for requested editable
+  whiteboards; Lavish converts it automatically.

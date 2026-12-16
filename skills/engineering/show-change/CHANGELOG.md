@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.2.0
+
+Treat past visualizations as examples. Show where a value changed
+before inviting readers to test a different action.
+
+## 3.1.0
+
+Choose a tree, track, sketch or annotation to explain a specific decision.
+Use motion only to follow a change, with a static equivalent.
+
+## 3.0.0
+
+Explain a real case in chat first. Choose the layout from the evidence.
+Replace fixed diagrams with a minimal HTML shell and a reader feedback loop.
+
 ## 2.1.0
 
 Add a per-slot text budget so `lavish-axi` views fit `1280x900`, require SVG node labels to fit their boxes, move code to one full-width diff row below the cards, omit an empty Risk section, and stop `.sc-code` from breaking identifiers mid-token.
