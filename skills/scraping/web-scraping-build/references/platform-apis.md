@@ -36,6 +36,10 @@ uv run scrapy savefixture base.pages.<file>.<Prefix>BookListPage \
 @handle_urls("example.com/products.json")
 class ExampleBookListPage(WebPage, Returns[BookList]):
     @field
+    def url(self) -> str:
+        return str(self.response.url)
+
+    @field
     def item_urls(self) -> list[str] | None:
         data = json.loads(self.response.body)
         parsed = urlparse(str(self.response.url))
@@ -62,14 +66,26 @@ class ExampleBookListPage(WebPage, Returns[BookList]):
 ## Ecwid
 
 Use the verified store ID and category from the handoff. Supply the
-public storefront token at runtime. Redact tokens from saved artifacts.
+public storefront token at runtime. After capturing the fixture, replace the
+`token` query parameter with a placeholder in `inputs/HttpResponse-info.json`
+and `output.json`, and strip `token` from the emitted `url` field.
 
 - Start URL: `https://app.ecwid.com/api/v3/{storeId}/products?categoryId={categoryId}&enabled=true&limit=100&token={publicToken}`.
-  Save the list fixture against this URL.
+  Capture the list fixture against this URL before redacting the saved files.
 - `handle_urls`: `"app.ecwid.com/api/v3/{storeId}/products"`. Add
   `app.ecwid.com` to `allowed_domains`.
 
 ```python
+    @field
+    def url(self) -> str:
+        parsed = urlparse(str(self.response.url))
+        params = {
+            k: v[0]
+            for k, v in parse_qs(parsed.query, keep_blank_values=True).items()
+            if k != "token"
+        }
+        return urlunparse(parsed._replace(query=urlencode(params)))
+
     @field
     def item_urls(self) -> list[str] | None:
         data = json.loads(self.response.body)
@@ -102,6 +118,10 @@ public storefront token at runtime. Redact tokens from saved artifacts.
 
 ```python
     @field
+    def url(self) -> str:
+        return str(self.response.url)
+
+    @field
     def item_urls(self) -> list[str] | None:
         data = json.loads(self.response.body)
         return [p["permalink"] for p in data if p.get("permalink")] or None
@@ -120,23 +140,30 @@ public storefront token at runtime. Redact tokens from saved artifacts.
 Use the verified endpoint from discovery, including any site proxy.
 Send POST with JSON and the approved application ID and search-only key
 in `x-algolia-application-id` and `x-algolia-api-key`. Keep the index,
-query and filters from the capture. The first request maps to results[0].
+query and filters from the capture. The first request maps to `results[0]`.
 
 ```json
 {"requests":[{"indexName":"demo_ecommerce","params":"query=&page=0&hitsPerPage=2"}]}
 ```
 
 ```python
-from web_poet import WebPage, Returns, field
+from web_poet import Returns, WebPage, field, handle_urls
 
 
-class SearchPage(WebPage, Returns[Results]):
+@handle_urls("<app-id>-dsn.algolia.net/1/indexes/*/queries")
+class ExampleSearchPage(WebPage, Returns[Results]):
+    @field
+    def url(self) -> str:
+        return str(self.response.url)
+
     @field
     def names(self) -> list[str]:
         result = json.loads(self.response.body)["results"][0]
         return [hit["name"] for hit in result["hits"]]
 ```
 
-Define Results with a names list. For pagination, stop before page
-`nbPages`. Keep separate result sets for batched queries.
+Define `Results` with `url: str` and a `names` list, or extract record items
+directly per [page objects](page-objects.md#items-for-new-projects). For
+pagination, stop before page `nbPages`. Keep separate result sets for batched
+queries.
 See [request capture](spider.md#convert-a-captured-request).

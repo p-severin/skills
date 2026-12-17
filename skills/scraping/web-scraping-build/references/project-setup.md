@@ -14,6 +14,9 @@ when the request includes a migration.
 ├── scripts/clean_fixture.py        # copied from this skill, never rewritten
 ├── base/                           # all source lives in the project package
 │   ├── settings.py
+│   ├── handlers.py                 # copied from assets/client_handler.py
+│   ├── profiles.py                 # copied from web-scraping-references
+│   ├── block_markers.py            # copied from web-scraping-references
 │   ├── items.py
 │   ├── middlewares.py              # only when a fetch method needs one
 │   ├── pipelines.py
@@ -51,14 +54,15 @@ addopts = "--web-poet-field-mode=per-field"
 
 Why: pytest must import `base` while it collects fixture tests.
 
-Add fetch-method packages only when that method is chosen (`fetching.md`).
-`clear-html` is a direct dependency because `clean_fixture.py` imports it.
+Add fetch-method packages only when that method is chosen ([fetching.md](fetching.md)).
+`clear-html` is a direct dependency because [clean_fixture.py](../scripts/clean_fixture.py) imports it.
 
 ## Replace templates (step 2)
 
 `startproject` writes template code that conflicts with this method:
 
-- `items.py`: delete the template item. Step 3 writes the real items.
+- `items.py`: delete the template item. Write the real items when mapping
+  required fields.
 - `middlewares.py`: delete the file. The template classes use the
   deprecated `spider` argument. Create the file again only for a fetch
   method.
@@ -104,7 +108,7 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 2.0
 - Do not set `FEEDS` in `settings.py`. Why: `savefixture` and
   `scrapy fetch` run internal spiders, and a global feed writes stray
   output files for them. Pass the feed with `-o` instead (below).
-- Other fetch methods may change concurrency. See `fetching.md`.
+- Other fetch methods may change concurrency. See [fetching.md](fetching.md).
 
 ## Run modes
 
@@ -122,7 +126,7 @@ at it.
 
 ## Code style
 
-The verify commands run ruff's default rules. Write code that passes:
+Write modern, typed Python that passes `ruff`, `ty`, and the conventions below:
 
 - Use `str | None`, not `Optional[str]`.
 - Do not end a function with `return None` when it returns nothing.

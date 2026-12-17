@@ -68,12 +68,17 @@ mapping such as `{"example.org": "impit"}`. The most specific domain wins.
 Request metadata `http_client` overrides the mapping. Save fixtures through
 Scrapy so the same settings apply during normal runs.
 
-- Scrapy middlewares keep redirects, cookies, retries, and proxies
-  (`meta["proxy"]`). The handler disables these features inside clients.
-- The handler drops Scrapy's User-Agent. Never rotate user agents for these
-  domains. Why: a UA that does not match the TLS fingerprint exposes the bot.
+- Scrapy middlewares keep redirects, cookies, and retries. The TLS clients
+  decode response bodies and receive `meta["proxy"]` directly (see
+  `## Approved proxies`). Redirects and client cookie storage are disabled
+  inside the handler.
+- The handler drops Scrapy's User-Agent so each TLS client sends its own
+  browser-matching User-Agent. Never rotate user agents for these domains.
+  Why: a UA that does not match the TLS fingerprint exposes the bot.
 - Set `meta["http_client_profile"]` only when the default `chrome` profile
-  fails. Profile names are client-specific (`firefox`, `Chrome137`).
+  fails. `chrome` and `firefox` resolve across all clients via `profiles.py`;
+  client-specific names (such as `Chrome137`) pass through unchanged.
+
 ## scrapy-playwright
 
 Use Scrapy 2.20 or newer. Install `scrapy-playwright` and the selected
@@ -124,6 +129,17 @@ Run `uv add camoufox && uv run camoufox fetch`. Use the Firefox TLS family.
 ```python
 PLAYWRIGHT_BROWSER_TYPE = "firefox"
 PLAYWRIGHT_BROWSER_PROVIDER = "base.providers.CamoufoxBrowserProvider"
+```
+
+#### Playwright Chromium (bundled)
+
+Use for JS-only pages without stealth requirements (or on ARM64 Docker images
+where the Chrome channel is unavailable). Install with
+`uv run playwright install chromium` and use `scrapy-playwright`'s built-in
+provider (omit `PLAYWRIGHT_BROWSER_PROVIDER` and `channel`):
+
+```python
+PLAYWRIGHT_BROWSER_TYPE = "chromium"
 ```
 
 #### Remote CDP
@@ -203,15 +219,20 @@ host and verify the exit region before increasing volume.
 
 ## Sticky sessions
 
-Only for approved access. Copy `assets/sessions.py` to `base/sessions.py`.
-Register `base.sessions.SessionMiddleware` at 570, before cookie and proxy
-processing. On responses it sees decompressed challenges before the retry
-middleware. Keep the retry budget. Stop on denied access.
+Only for approved access. Copy [sessions.py](../assets/sessions.py) to
+`base/sessions.py` and [block_markers.py](../../web-scraping-references/scripts/block_markers.py)
+to `base/block_markers.py`. Register `base.sessions.SessionMiddleware` at 570,
+before cookie and proxy processing. Pair it with `base.blocks.BlockMiddleware`
+at 560 so blocked `200`/`202` challenge responses are retried (`SessionMiddleware`
+rotates the session generation without retrying). Keep the retry budget. Stop on
+denied access.
 
-Supply one host per spider and an ordered pool of approved sticky proxy URLs.
-Each URL must select a distinct provider session. Example syntax only:
-`http://user-session-42:password@proxy.example:8080`. Use the provider’s
-format and load credentials from secrets. Never log URLs with secrets.
+Supply one host per spider and an ordered pool of at least two distinct
+approved sticky proxy URLs (`SessionMiddleware` raises `ValueError` with fewer
+than two unique proxies). Each URL must select a distinct provider session.
+Example syntax only: `http://user-session-42:password@proxy.example:8080`. Use
+the provider's format and load credentials from secrets. Never log URLs with
+secrets.
 
 ```python
 import os
@@ -264,9 +285,12 @@ In the callback, use `await session_request(response, url)` from
 `base.sessions` for the first same-origin HTTPS data request. Set its
 callback with `request.replace(callback=self.parse_item)`. The helper asks
 `context.cookies([url])` for applicable cookies, including JavaScript cookies
-absent from Set-Cookie. It closes the page and retains the jar, profile
-and sticky proxy. Close the page in the error callback on navigation failure.
+absent from Set-Cookie, sets `dont_redirect=True` to avoid leaking cookies
+across origins, closes the page, and retains the jar, profile, and sticky
+proxy. Close the page in the error callback on navigation failure.
 
 Keep later requests on that session with `http_only=True`. Never log or
-save tokens. If a block invalidates the session, stop using its token.
-Use the approved entry flow again only if allowed. Stop on access denial.
+save tokens. If a block rotates the session generation, `SessionMiddleware`
+raises `ValueError("Browser session expired")` on `http_only=True` requests.
+Stop using the old token and re-run the approved entry flow only if allowed.
+Stop on access denial.

@@ -45,7 +45,7 @@ class BlockMiddleware:
                 return response
             retry.meta["delay"] = max(delay, retry.meta.get("delay", 0))
             return retry
-        if response.status != 200:
+        if response.status not in (200, 202, 403, 405):
             return response
         vendor, blocked = classify(
             response.status, response.headers.to_tuple_list(), response.body
@@ -54,6 +54,8 @@ class BlockMiddleware:
             return response
         reason = f"blocked/{vendor}"
         self.crawler.stats.inc_value(reason)
+        if response.status in (403, 405):
+            return response
         if not enabled:
             raise IgnoreRequest(reason)
         retry = get_retry_request(request, spider=self.crawler.spider, reason=reason)

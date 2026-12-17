@@ -3,6 +3,7 @@
 ## Format Defaults
 
 - JSONL: default for small/medium outputs, samples, append/debug workflows, and human inspection.
+- SQLite: optional single-file local database for deduplicated record storage.
 - Parquet: preferred for large analytical datasets and downstream ML/LLM pipelines.
 - DuckDB: local exploration/query layer over JSONL/Parquet; not usually the source of truth.
 - Postgres: optional application/backend sink; not the only source of truth unless explicitly chosen.
@@ -43,4 +44,5 @@ Retention may be manual at first, but the policy must be explicit.
 Design briefs must name the primary output format and why it fits. Mention alternatives only when relevant.
 
 See [Build storage recipes](../../web-scraping-build/references/production.md#sqlite-output-opt-in)
-for Scrapy backends.
+and [other outputs](../../web-scraping-build/references/production.md#other-outputs)
+for Scrapy backends (SQLite, CSV, S3, Postgres, and Parquet).

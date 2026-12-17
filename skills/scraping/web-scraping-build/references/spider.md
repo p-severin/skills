@@ -40,7 +40,9 @@ class BooksSpider(scrapy.Spider):
   object through `handle_urls`, so the spider never names a domain.
 - In new projects, make every callback `async def`.
 - In new projects, use `async def start()` with a `urls` list, not
-  `start_urls`. A new start URL then needs one list entry.
+  `start_urls`. If you scaffold with `scrapy genspider`, replace its generated
+  `start_urls` and synchronous `parse` with `async def start()` and typed
+  callbacks. A new start URL then needs one list entry.
 - Existing projects may preserve tested synchronous callbacks and start logic.
 - Suppress `parse`'s mutable-override diagnostic. Why: scrapy-poet injects the
   required item parameter, which intentionally narrows Scrapy's base signature.
@@ -49,8 +51,9 @@ class BooksSpider(scrapy.Spider):
   request helper. `follow` resolves relative URLs.
 - Name an unused response parameter `_`. Do not use `DummyResponse`.
 - Write `allowed_domains` as a tuple and annotate `urls` with `ClassVar`.
-  Why: Ruff rejects mutable class defaults, and ty rejects
-  `ClassVar` on `allowed_domains`, which `Spider` declares itself.
+  Why: avoids mutable class defaults (flagged by Ruff `RUF012` when enabled),
+  and ty rejects `ClassVar` on `allowed_domains`, which `Spider` declares
+  itself.
 
 ## Adding a domain
 
@@ -73,19 +76,29 @@ from scrapy.http import JsonRequest
 
 async def start(self):
     for url in self.urls:
-        yield JsonRequest(url, data={"limit": 20}, callback=self.parse_page)
+        yield JsonRequest(
+            url,
+            data={"limit": 20},
+            callback=self.parse_page,
+            cb_kwargs={"seen": set()},
+        )
 
-async def parse_page(self, response, listing: ProductList):
+async def parse_page(self, response, listing: ProductList, seen: set[str]):
     for url in listing.item_urls or []:
         yield response.follow(url, callback=self.parse_item)
     cursor = listing.cursor
-    if cursor and cursor not in self.seen:
-        self.seen.add(cursor)
-        yield JsonRequest(response.url, data={"limit": 20, "after": cursor},
-                          callback=self.parse_page)
+    if cursor and cursor not in seen:
+        seen.add(cursor)
+        yield JsonRequest(
+            response.url,
+            data={"limit": 20, "after": cursor},
+            callback=self.parse_page,
+            cb_kwargs={"seen": seen},
+        )
 ```
 
-Initialize `self.seen` per listing. Extend the item schema explicitly for
+Track `seen` per listing via `cb_kwargs` (not a single spider-wide set) so
+concurrent listings do not collide. Extend the item schema explicitly for
 a cursor that cannot be represented as a next link. For infinite scroll
 without an endpoint, bound browser actions by a record limit and stop
 when the last record ID stops changing.

@@ -46,18 +46,21 @@ the affected fields, sources and access conditions.
 5. Test access.
    Choose tools only from `../web-scraping-references/references/toolbox.md`
    when selecting clients or browsers. For each unverified domain run
-   `../web-scraping-references/scripts/probe_clients.py` with `uv run` and
-   `--expect` for known content. Use `--browsers` only with approval.
-   Check ETag and Last-Modified on each endpoint for recurring crawls.
+   `uv run <skill-dir>/../web-scraping-references/scripts/probe_clients.py`
+   with `--expect` for known content (see `../web-scraping-references/SKILL.md`
+   for `--browsers` and `--all`). Check `ETag` and `Last-Modified` on every
+   endpoint for recurring crawls.
 6. Check completeness.
    Compare 20 to 50 records per candidate against rendered values.
    For a smaller dataset, check every record and state its size.
    Record coverage and mismatches per field. Test an additional source
    when a required field is missing. Document any remaining gaps.
 7. Estimate cost.
-   For complete routes, estimate requests per 1,000 records, compressed
-   bytes per response, total traffic, runtime and paid costs. Label estimates
-   and list assumptions so the operator can reproduce them.
+   For complete routes, estimate requests per 1,000 records, wire bytes
+   per response (from network capture or `Content-Length`, or label
+   uncompressed bytes from `probe_clients.py`), total traffic, runtime and
+   paid costs. Label estimates and list assumptions so the operator can
+   reproduce them.
    If no candidate meets the coverage target, explain the shortfall.
 8. Record the first passing transport or blocker per domain, status,
    latency, bytes and cache validators. Preserve the evidence so Build

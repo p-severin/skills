@@ -28,8 +28,12 @@ class BookList:  # list item: crawl control only
     next_page_url: str | None = None
 ```
 
-- The list item holds exactly `url`, `item_urls`, `next_page_url`. It never
-  stores record data. Why: records come from detail pages only.
+- The list item holds `url`, `item_urls`, `next_page_url` (plus an explicit
+  `cursor: str | None = None` for cursor-paginated APIs). For HTML listings,
+  never store record data on the list item; extract records from detail pages.
+  Exception: when a verified search or listing API (such as Algolia or a
+  complete JSON endpoint) already returns every required record field, extract
+  records directly from that response without extra detail requests.
 - Keep prices as decimal strings, not floats. Why: floats lose precision.
 - When a field has a raw and a normalized form, keep both. Example:
   `currency_raw = "£"` and `currency = "GBP"`. Why: consumers can audit.
@@ -57,31 +61,35 @@ paths and class names during migration.
 ## Page object
 
 ```python
+from web_poet import Returns, WebPage, css_get, field, handle_urls
+
+
 @handle_urls("books.toscrape.com/catalogue/")
 class BooksToscrapeBookPage(WebPage, Returns[Book]):
+    title = field(css_get("h1::text"))
+
     @field
     def url(self) -> str:
         return str(self.response.url)
-
-    @field
-    def title(self) -> str | None:
-        return self.css("h1::text").get()
 ```
 
-- For one selector, import `css_get` from `web_poet` and use
-  `name = field(css_get("h1::text"), out=[str.strip])`. Use `css_getall`
-  for lists. XPath equivalents are `xpath_get` and `xpath_getall`.
-  If frostwork rejects a selector at class definition, use a method.
+- For one selector, use declarative `field(css_get(...))` as shown above, or
+  `css_getall`, `xpath_get`, and `xpath_getall` from `web_poet`. Add an `out=`
+  processor only if it handles `None` safely (plain `str.strip` raises
+  `TypeError` on missing elements). If frostwork rejects a selector at class
+  definition, use a method.
 - Use `@field` methods for combined logic. Never use `@property`.
-- For multiple layouts, decorate the registered page with `@layout_switch()`
-  below `@handle_urls`. In `get_layout()`, use `self.response.css()` to avoid recursive layout selection
+- For multiple layouts, import `layout_switch` from `web_poet` and decorate
+  the registered page with `@layout_switch()` below `@handle_urls`. In
+  `get_layout()`, use `self.response.css()` to avoid recursive layout selection
   and return a layout page instance built with `self.response`.
   The selected layout supplies item fields. Keep shared fallbacks on the
   registered page. Save one fixture per layout.
 - Declare the item with `Returns[Item]`. Never define `to_item()`.
-- `url` returns `str(self.response.url)`. Why: `response.url` is a
-  `ResponseUrl` object, not a string. ty accepts the intended `@field`
-  override without a suppression comment.
+- `url` returns `str(self.response.url)`. Why: `WebPage.url` is a `@property`
+  (so it does not register a field), while `self.response.url` is a
+  `ResponseUrl` object, not a `str`. `ty` accepts the `@field` override
+  without a suppression comment.
 - Wrap `self.response.urljoin(...)` in `str()` too. It returns a
   `RequestUrl` object.
 - For new projects, use `WebPage` unless Zyte API is on and the raw fixture

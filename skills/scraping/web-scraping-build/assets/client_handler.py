@@ -6,9 +6,10 @@ the project selects. Request metadata overrides domain and default settings.
     meta["http_client"] = "curl_cffi" | "wreq" | "impit" | "primp"
     meta["http_client_profile"] = "chrome"  # optional, client-specific name
 
-Scrapy middlewares keep redirects, cookies, retries, and decompression.
-Each client therefore runs with redirects, cookie storage, and its own
-User-Agent override disabled.
+Scrapy middlewares keep redirects, cookies, and retries; the underlying TLS
+clients decode responses and receive `meta["proxy"]` directly. Each client
+runs with redirects and cookie storage disabled, and Scrapy's User-Agent
+header is dropped so each client sends its own browser-matching User-Agent.
 """
 
 from __future__ import annotations

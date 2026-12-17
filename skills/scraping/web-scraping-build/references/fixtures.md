@@ -71,8 +71,8 @@ Do not fetch any page. Do not run `ruff --fix` or edit settings.
 Report: fields that stay None and why, and the pytest result.
 ```
 
-After all page objects pass, run `uv run ruff check --fix` and
-`uv run pytest` on the project. Defer shared fixes until this point so
+After all page objects pass, run the Ruff and pytest verification commands from
+[project setup](project-setup.md#verify). Defer shared fixes until this point so
 formatting cannot overwrite concurrent edits.
 
 ## output.json

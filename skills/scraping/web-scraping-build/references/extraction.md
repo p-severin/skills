@@ -55,7 +55,7 @@ scores as boilerplate, including prices and tables.
 
 ## Field normalization
 
-Keep the raw and the normalized forms, as `page-objects.md` requires. Test
+Keep the raw and the normalized forms, as [page-objects.md](page-objects.md) requires. Test
 normalized values in `output.json` like any other field.
 
 ### Prices: price-parser
@@ -118,6 +118,8 @@ Use the existing attrs validators on the item schema.
 
 ## Parser speed: selectolax
 
+`uv add selectolax`
+
 Parsel is the default. Consider selectolax only after a measurement shows
 that parsing takes more than 30% of crawl CPU time. Why: network time
 usually dominates, and a second selector dialect costs maintenance.
@@ -137,8 +139,8 @@ Never execute page scripts to decode a payload.
   `json.JSONDecoder().raw_decode` to read the array. Join the string
   elements of type 1 chunks in document order before splitting records.
   Split once at the record ID colon. Decode complete JSON segments only.
-  Skip tagged binary, import and text records. The sample extracts the
-  title node from metadata arrays. This subset cannot decode arbitrary Flight.
+  Skip tagged binary, import and text records. This subset cannot decode
+  arbitrary Flight payloads.
 - Nuxt uses devalue. Decode the script as an array. Start at element zero.
   Resolve each object reference as an index into that array. Unwrap
   ShallowReactive by following its second element. Follow only the required
