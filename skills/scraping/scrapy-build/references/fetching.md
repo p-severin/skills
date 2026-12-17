@@ -270,3 +270,20 @@ async def login(self, response):
 For approved cookie input use `Request(..., cookies=cookies)` on the
 authorized host. Pass the same cookiejar explicitly to later requests.
 Scope bearer headers to the authorized API origin and stop on expiry.
+
+## Authorized browser session handoff
+
+For a permitted sign-in flow, use the named browser handler for the entry
+page with `playwright_include_page=True`. Configure the same browser family
+in the session settings. Use Chrome for Chrome and Firefox for Camoufox.
+
+In the callback, use `await session_request(response, url)` from
+`base.sessions` for the first same-origin HTTPS data request. Set its
+callback with `request.replace(callback=self.parse_item)`. The helper asks
+`context.cookies([url])` for applicable cookies, including JavaScript cookies
+absent from Set-Cookie. It closes the page and retains the jar, profile
+and sticky proxy. Close the page in the error callback on navigation failure.
+
+Keep later requests on that session with `http_only=True`. Never log or
+save tokens. If a block invalidates the session, stop using its token.
+Use the approved entry flow again only if allowed. Stop on access denial.
