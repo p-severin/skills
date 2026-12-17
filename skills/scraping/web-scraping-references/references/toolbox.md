@@ -1,73 +1,71 @@
-# Toolbox Selection
+# Tool registry
 
-Tools are options, not mandatory dependencies. Add only what the target needs.
+Use only the tools the target needs. The date records a version check,
+not a promise of target compatibility. Verify the target with a small
+sample. Remove failed options. Keep browsers only with build support.
+Read [access order](anti-bot.md) before escalation.
 
-## Health Check Before New Dependencies
+## HTTP transport
 
-For new or niche dependencies, quickly check:
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| curl_cffi | default | 0.17.1 | 2026-12-17 | First passing client in the demo probe. |
+| wreq | fallback | 0.13.1 | 2026-12-17 | Alternative profile set. |
+| impit | fallback | 0.15.4 | 2026-12-17 | Use the numbered profile resolver. |
+| primp | fallback | 2.0.2 | 2026-12-17 | Use pinned profile names. |
 
-- recent releases or commits
-- adoption and maintenance signal
-- license fit
-- Python/runtime compatibility
-- whether the repo already has an equivalent dependency
+## Browsers
 
-Use Context7 for current library docs when unsure.
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| patchright | default | 1.64.4 | 2026-12-17 | Use real Chrome with `channel="chrome"`. LAB111 exception: first by decision despite failing the strict referee. |
+| camoufox | fallback | 0.5.11 | 2026-12-17 | Firefox family. |
+| CloakBrowser via CDP | fallback | 0.8.1 | 2026-12-17 | Closed binary. Requires a license key. Free tier allows one session. |
 
-## Candidate Areas
+## Proxies
 
-- HTTP/TLS/fingerprints: `curl_cffi`, `wreq` (formerly `rnet`), `impit`, `primp`, `hrequests`, `scraply`, stdlib `http.client`.
-- Browser/stealth: `camoufox`, `nodriver`, `zendriver`, Playwright, Selenium.
-- Parsing/extraction: `selectolax`, `extruct`, `web-poet`, `scrapy-poet`, `trafilatura`.
-- Scrapy ecosystem: `scrapy-impersonate`, `scrapy-playwright`.
-- Reliability/logging: `tenacity`, `stamina`, `structlog`.
-- Recon: browser DevTools, saved HAR/network notes, `waybackurls`.
-- Infra/proxy: proxy services, serverless, hosted schedulers, database/storage sinks.
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| Scrapy HttpProxyMiddleware | fallback | 2.20.0 | 2026-12-17 | Only for approved proxy access. Set request metadata. |
 
-## Selection Rule
+## Extraction
 
-Prefer the simplest reliable path that matches the production decision:
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| parsel | default | 1.12.1 | 2026-12-17 | Combined selectors. |
+| frostwork | default | 0.2.2 | 2026-12-17 | Declarative web-poet fields. |
+| extruct | fallback | 0.18.0 | 2026-12-17 | Structured data. |
+| selectolax | fallback | 1.0.2 | 2026-12-17 | Measured parse bottleneck. |
+| trafilatura | fallback | 2.4.0 | 2026-12-17 | Article text. |
 
-- direct API over browser when equivalent
-- Scrapy over standalone for recurring production
-- Crawlee when browser interaction is central
-- saved evidence over repeated live requests
+## Normalization
 
-## Scrapling MCP
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| attrs | default | 26.1.0 | 2026-12-17 | Item schema and validators. |
+| price-parser | fallback | 0.5.1 | 2026-12-17 | Prices with currencies. |
+| dateparser | fallback | 1.5.1 | 2026-12-17 | Localized dates. |
 
-Use available Scrapling MCP tools for HTTP samples, selector checks,
-pagination discovery, and API inspection before writing a scraper.
-If unavailable, use existing HTTP/browser tools and report the missing integration.
-Keep the chosen production framework (Scrapy by default).
-MCP reconnaissance alone does not require a production dependency on Scrapling.
+## Scrapy ecosystem
 
-For ordinary HTTP sampling, set `impersonate=null` and `stealthy_headers=false`
-on `make_request`; inspect the current tool schema first.
-Browser fetchers use stealth defaults; follow the scout's escalation boundary
-before invoking them or enabling impersonation.
-Use an existing browser tool for ordinary rendering when stealth is unnecessary.
-Inspect raw HTML/API responses when cleaned Markdown omits needed fields.
-Save representative records, selectors, pagination evidence, and failed requests
-for implementation and validation. Close sessions created for reconnaissance.
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| Scrapy | default | 2.20.0 | 2026-12-17 | Recurring crawls. |
+| web-poet | default | 0.25.0 | 2026-12-17 | Page objects and replay. |
+| scrapy-poet | default | 0.28.0 | 2026-12-17 | Inject items and capture fixtures. |
+| scrapy-playwright | fallback | 0.0.48 | 2026-12-17 | Named browser handler. |
+| scrapy-impersonate | existing projects only | 1.11.0 | 2026-12-17 | Preserve proven migrations only. |
 
-When project-local MCP setup is requested in a uv repository:
+## Recon
 
-```bash
-uv add --dev "scrapling[ai]"
-```
+| Tool | Status | Verified version | Verified date | Why |
+|---|---|---|---|---|
+| Scrapling MCP | fallback | 0.5.4 | 2026-12-17 | Sample responses using a Chrome profile. See [setup](../../web-scraping-scout/SKILL.md#scrapling-mcp). |
 
-For browser fetchers, install browser dependencies with `uv run scrapling install`.
-Configure the agent's MCP client to launch `uv` with these arguments:
+For remote CDP, RayoBrowse also requires a closed browser binary.
+Check the license and session limits before use. Keep webclaw in recon.
 
-```text
-["--directory", "<absolute-repo-path>", "run", "scrapling", "mcp"]
-```
-
-Use the client's supported configuration location and preserve existing servers.
-Verify MCP tool discovery and a small HTTP sample before reporting setup complete.
-If scraper code imports Scrapling, add it as a runtime dependency with `uv add scrapling`.
-For Scrapy parsing integration, read
-[`parsers.md`](../../web-scraping-scout/references/parsers.md#scrapling-optional-parsing).
-
-Check the [official MCP guide](https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html)
-for current tools and installation requirements.
+Use HTTP/3 only after Alt-Svc, directly or via a UDP-capable proxy.
+Build uses no HTTP/3. Stay in Python unless parsing millions of pages
+saturates the CPU in measurements or deployment requires one static binary.
+Only then evaluate Rust or Go.

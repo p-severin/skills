@@ -26,12 +26,10 @@ Use curl_cffi with TLS fingerprinting — the API may check TLS fingerprints too
 ### REST API with offset pagination
 ```python
 from curl_cffi.requests import Session
-from fake_useragent import UserAgent
 from loguru import logger
 from pydantic import BaseModel
 from stamina import retry
 
-ua = UserAgent()
 
 class Product(BaseModel):
     name: str
@@ -50,7 +48,6 @@ def scrape_api():
     all_items = []
 
     with Session() as s:
-        s.headers.update({"User-Agent": ua.random})
         offset = 0
         while True:
             data = fetch_page(s, api_url, params={"offset": offset, "limit": page_size})
@@ -73,7 +70,6 @@ def scrape_cursor_api():
     cursor = None
 
     with Session() as s:
-        s.headers.update({"User-Agent": ua.random})
         while True:
             params = {"cursor": cursor} if cursor else None
             data = fetch_page(s, api_url, params=params)
@@ -107,7 +103,6 @@ import os
 
 with Session() as s:
     s.headers.update({
-        "User-Agent": ua.random,
         "Authorization": f"Bearer {os.environ['API_TOKEN']}",
     })
 ```

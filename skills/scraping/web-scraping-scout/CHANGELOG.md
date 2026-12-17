@@ -2,7 +2,7 @@
 
 ## 1.0.4
 
-Rename rnet to wreq with its current API, and point to the
+Update the client name to wreq with its current API, and point to the
 `scrapy-build` client probe.
 
 ## 1.0.3

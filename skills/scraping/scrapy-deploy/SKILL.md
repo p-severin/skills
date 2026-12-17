@@ -10,6 +10,9 @@ metadata:
 
 Deploy Scrapy projects to Docker with monitoring and scheduling. Keep this Scrapy-specific; do not turn it into general production pipeline design.
 
+Choose tools only from `../web-scraping-references/references/toolbox.md`.
+Local recommendations drift from the registry.
+
 ## Context Check
 
 Verify this is a Scrapy project (look for `scrapy.cfg`). If not, tell the user to create one first with `scrapy-build`.

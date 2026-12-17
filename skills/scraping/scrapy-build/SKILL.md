@@ -12,6 +12,9 @@ Scrapy is the default production implementation path. Use one explicit mode:
 create a new project, or migrate an existing project after the user approves
 the migration plan.
 
+Choose tools only from `../web-scraping-references/references/toolbox.md`.
+Local recommendations drift from the registry.
+
 ## Inputs
 
 Collect these before you write code:

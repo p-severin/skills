@@ -250,3 +250,11 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 32.0
   `BrowserPage` only when its raw fixture lacks data. Existing projects preserve
   proven response behavior. Never enable `browserHtml` in settings,
   `ZYTE_API_DEFAULT_PARAMS`, or request meta. The base class controls it.
+
+## Approved proxies
+
+Keep credentials in a secret store. Supply the proxy URL to the project
+as an environment variable. In a downloader middleware before Scrapy’s
+proxy middleware, set `request.meta["proxy"] = os.environ["PROXY_URL"]`
+only for approved hosts. Keep logs free of credentials. Test on a demo
+host and verify the exit region before increasing volume.
