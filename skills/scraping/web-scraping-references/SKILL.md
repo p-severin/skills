@@ -1,6 +1,7 @@
 ---
 name: web-scraping-references
 description: "Use when another scraping skill points at a shared reference, or when a scraping workflow needs one shared reference loaded."
+disable-model-invocation: true
 metadata:
   version: "2.0.1"
 ---
@@ -8,26 +9,36 @@ metadata:
 
 ## Goal
 
-Give each scraping workflow one shared rule for the decision at hand.
-Load only the file the workflow needs.
+Keep shared facts, contracts and scripts consistent across scraping skills.
+Workflows read these files by path. Keep procedures in the workflow skills
+and project templates in build or deploy. Invoke this library manually.
 
 ## References
 
-- At workflow boundaries, read `references/handoff.md`.
+- Read `references/toolbox.md` when choosing or verifying a tool.
+- Read `references/anti-bot.md` when a response suggests an access block.
+- Read `references/data-sources.md` when locating a field or diagnosing drift.
+- Read `references/handoff.md` when writing or consuming scout evidence.
+- Read `references/lifecycle.md` when choosing a workflow or identifying artifacts.
+- Read `references/quality-gates.md` when judging a run or setting monitors.
+- Read `references/legal-ethics.md` before probing or changing access methods.
+- Read `references/storage-policy.md` when choosing outputs or retention.
+- Read `references/operator-runbook.md` when documenting unattended runs.
 
-- For transport selection, run `scripts/probe_clients.py` with `uv run`.
-  Include approved browser tests with `--browsers`. CDP needs a dedicated
-  endpoint in PLAYWRIGHT_CDP_URL. Use the same expected text on each URL.
+## Scripts
 
-- To locate field values, read `references/data-sources.md`.
+- For unverified transport, run `scripts/probe_clients.py` with `uv run`
+  from this directory. Pass representative URLs and `--expect` with common text.
+  Use `--browsers` only after approval. CDP needs PLAYWRIGHT_CDP_URL.
+- For challenge evidence, use `scripts/block_markers.py`. A vendor
+  cookie alone can occur on a successful page.
+- For browser aliases, use `scripts/profiles.py` so probes and downloads
+  select the same profile.
+- For audits, monitors and required-field defaults, use `scripts/verdict.py`
+  so thresholds cannot diverge.
 
-- For access failures, read `references/anti-bot.md` and use `scripts/block_markers.py`.
+## Gotchas
 
-- `references/lifecycle.md`: feasibility vs production, raw/parsed/curated/manifest/audit.
-- `references/storage-policy.md`: JSONL, Parquet, DuckDB, Postgres, retention and append-only runs.
-- `references/quality-gates.md`: audits, acceptance checks, run-to-run comparisons.
-- `references/legal-ethics.md`: advisory risk notes and escalation boundaries.
-- `references/operator-runbook.md`: production operator README expectations.
-- `references/toolbox.md`: dependency/tool selection and health checks.
-- To apply quality gates, use `scripts/verdict.py`.
-- If a handler or probe needs a browser profile, use `scripts/profiles.py`.
+- Load only the file for the current decision. Loading the whole library
+  brings unrelated instructions into the workflow.
+- Link to the owning file. A copied rule can drift when the owner changes.
