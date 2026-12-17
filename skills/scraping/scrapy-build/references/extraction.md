@@ -125,3 +125,21 @@ usually dominates, and a second selector dialect costs maintenance.
 2. If parsing exceeds the threshold, rewrite that page object's fields with
    `selectolax.lexbor.LexborHTMLParser`. selectolax has CSS only, no XPath.
 3. Keep `output.json` unchanged. The fixture tests must pass without edits.
+
+## Hydration
+
+Use the [observed markers](../../web-scraping-references/references/data-sources.md#hydration-markers).
+Read the raw body if the HTML parser drops scripts at deep nesting levels.
+Never execute page scripts to decode a payload.
+
+- Next.js App Router uses React Flight. At each push argument, use
+  `json.JSONDecoder().raw_decode` to read the array. Join the string
+  elements of type 1 chunks in document order before splitting records.
+  Split once at the record ID colon. Decode complete JSON segments only.
+  Skip tagged binary, import and text records. The sample extracts the
+  title node from metadata arrays. This subset cannot decode arbitrary Flight.
+- Nuxt uses devalue. Decode the script as an array. Start at element zero.
+  Resolve each object reference as an index into that array. Unwrap
+  ShallowReactive by following its second element. Follow only the required
+  path, because cycles are possible. Negative values are special tags.
+  Reject unknown tags and out-of-range references instead of guessing.
