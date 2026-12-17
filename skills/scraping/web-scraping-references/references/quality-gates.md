@@ -15,34 +15,22 @@ Every meaningful run audit should report:
 - run duration and approximate throughput
 - run-to-run deltas when a previous good run exists
 
-## Trust Rules
+## Verdict
 
-- Do not trust a run only because it produced rows.
-- Treat record-count drops, fill-rate drops, sudden duplicates, and new validation errors as suspicious.
-- If output quality is the question, audit before changing parser logic.
-- If parser behavior is the question, debug from raw samples/failures before live refetching when possible.
+Use [the shared function](../scripts/verdict.py) for audits and monitors.
+Evaluate in order. Never use historical deltas to decide trust.
 
-## Production Gate Checks
+1. Blocked if item count is zero or `finish_reason` differs from `finished`.
+2. Suspicious if logged errors exceed 5% of downloader requests, any
+   `blocked/<vendor>` count is positive, or any required field falls
+   below its minimum. Missing required rates count as zero.
+3. Otherwise trusted.
 
-Before implementation, a production design should state:
+Set `QUALITY_REQUIRED_FIELDS` to a map of field names to minimum fractions.
+A null minimum uses 0.95. Empty strings, whitespace, empty containers and
+nulls are missing. Zero and false are present. Check the same record stage
+and schema in each consumer. Use the actual counts before rounding.
 
-- expected required fields and IDs
-- smoke/sample acceptance criteria
-- full-run acceptance criteria
-- audit checks that mark a run as trusted or suspicious
-- what evidence should be saved for replay
-
-## Scenario Validation
-
-Workflow validation should cover:
-
-- static HTML feasibility and production
-- API/XHR feasibility and production
-- listing-detail crawl
-- SPA with discoverable API
-- occasional render
-- interaction-heavy SPA
-- login/captcha/anti-bot risk
-- existing broken scraper
-- existing production audit
-- Scrapy deployment
+Inspect examples, repeated values and type errors against the item schema.
+Use attrs validators for web-poet. Trace failures to the first affected
+stage and retain a reproducible raw sample. Report anomalies separately.

@@ -2,7 +2,7 @@
 """Compute fill rate, unique count, duplicates, and run-to-run delta.
 
 Input is a JSON array or JSONL file of objects. The script prints one JSON
-object and does not judge whether the run is trusted.
+object. Supply --stats and --required for the shared verdict.
 """
 
 from __future__ import annotations
@@ -12,6 +12,13 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+
+
+sys.dont_write_bytecode = True
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "web-scraping-references/scripts")
+)
+from verdict import filled, verdict  # noqa: E402
 
 
 def canonical(value) -> str:
@@ -42,17 +49,9 @@ def load_records(path: Path) -> list[dict]:
     return records
 
 
-def filled(value) -> bool:
-    if value is None:
-        return False
-    if isinstance(value, str):
-        return value.strip() != ""
-    if isinstance(value, (list, dict)):
-        return len(value) > 0
-    return True
-
-
-def field_names(records: list[dict], previous: list[dict] | None, requested: list[str] | None) -> list[str]:
+def field_names(
+    records: list[dict], previous: list[dict] | None, requested: list[str] | None
+) -> list[str]:
     if requested:
         return requested
     names: list[str] = []
@@ -110,7 +109,9 @@ def build_delta(current: dict, previous: dict, fields: list[str]) -> dict:
     previous_dup = previous["duplicates"]
     duplicate_extra = None
     if current_dup is not None and previous_dup is not None:
-        duplicate_extra = current_dup["duplicate_extra"] - previous_dup["duplicate_extra"]
+        duplicate_extra = (
+            current_dup["duplicate_extra"] - previous_dup["duplicate_extra"]
+        )
     return {
         "records": current["records"] - previous["records"],
         "duplicate_extra": duplicate_extra,
@@ -129,6 +130,8 @@ def summarize(records: list[dict], fields: list[str], id_field: str | None) -> d
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", type=Path)
+    parser.add_argument("--stats", type=Path)
+    parser.add_argument("--required", type=json.loads)
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--id-field")
     parser.add_argument(
@@ -139,8 +142,18 @@ def main(argv: list[str]) -> int:
 
     current_records = load_records(args.records)
     previous_records = load_records(args.previous) if args.previous else None
-    requested = [part.strip() for part in args.fields.split(",") if part.strip()] if args.fields else None
+    requested = (
+        [part.strip() for part in args.fields.split(",") if part.strip()]
+        if args.fields
+        else None
+    )
     fields = field_names(current_records, previous_records, requested)
+    if (args.stats is None) != (args.required is None):
+        parser.error("Provide --stats and --required together")
+    if args.stats:
+        if not isinstance(args.required, dict):
+            parser.error("--required needs a JSON object")
+        fields = list(dict.fromkeys([*fields, *args.required]))
     current = summarize(current_records, fields, args.id_field)
     delta = None
     if previous_records is not None:
@@ -152,6 +165,14 @@ def main(argv: list[str]) -> int:
         "duplicates": current["duplicates"],
         "delta": delta,
     }
+    if args.stats:
+        stats = json.loads(args.stats.read_text())
+        stats["item_scraped_count"] = current["records"]
+        for key in args.required:
+            stats[f"quality/fill_rate/{key}"] = current["fields"][key]["filled"] / max(
+                1, current["records"]
+            )
+        payload["verdict"] = verdict(stats, args.required)
     json.dump(payload, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0

@@ -113,7 +113,7 @@ class Book:
 ```
 
 Add a validator only to a field whose wrong value would corrupt the output.
-Pydantic is not needed: attrs is already a dependency.
+Use the existing attrs validators on the item schema.
 
 ## Parser speed: selectolax
 

@@ -24,5 +24,5 @@ Load only the file the workflow needs.
 - `references/legal-ethics.md`: advisory risk notes and escalation boundaries.
 - `references/operator-runbook.md`: production operator README expectations.
 - `references/toolbox.md`: dependency/tool selection and health checks.
-- `references/analysis.md`: run analysis for audits.
+- To apply quality gates, use `scripts/verdict.py`.
 - If a handler or probe needs a browser profile, use `scripts/profiles.py`.

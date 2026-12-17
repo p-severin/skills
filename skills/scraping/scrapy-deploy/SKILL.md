@@ -91,12 +91,27 @@ Add `spidermon>=1.21`, `jinja2>=3.1`, `python-dotenv>=1.0` to dependencies.
 
 **IMPORTANT:** SpiderMon's `LocalStorageStatsHistoryCollector` is incompatible with Scrapy 2.14+ (`_persist_stats` signature mismatch). Do NOT set `STATS_CLASS` to it. Use the custom `StatsJsonExporter` instead for stats persistence.
 
-Create `monitors.py` with a `SpiderCloseMonitorSuite` that checks:
-- No items extracted (count > 0)
-- Abnormal finish reason (finish_reason == "finished")
-- Error rate too high (< 5%)
+Follow the [shared verdict](../web-scraping-references/references/quality-gates.md).
+Copy `../web-scraping-references/scripts/verdict.py` to `base/verdict.py`.
+Enable the build fill-rate pipeline for required fields. Keep CoreStats
+enabled so the close monitor sees the finish reason. In `monitors.py`:
 
-**IMPORTANT: Monitor names appear in alerts next to ❌/✅. Name them as the PROBLEM, not the desired state.** E.g. "Abnormal finish reason" not "Spider finished normally" — so `❌ Abnormal finish reason` reads correctly.
+```python
+from spidermon import Monitor, MonitorSuite
+from base.verdict import verdict
+
+
+class CrawlHealthMonitor(Monitor):
+    def test_run_quality(self):
+        crawler = self.data.crawler
+        result = verdict(crawler.stats.get_stats(), crawler.settings.getdict("QUALITY_REQUIRED_FIELDS"))
+        crawler.stats.set_value("quality/verdict", result)
+        self.assertEqual(result, "trusted", result)
+
+
+class SpiderCloseMonitorSuite(MonitorSuite):
+    monitors = [CrawlHealthMonitor]
+```
 
 Register in settings.py:
 ```python

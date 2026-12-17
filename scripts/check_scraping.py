@@ -5,6 +5,13 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(
+            r"\b(?:pydantic|ItemLoader|MapCompose)\b|Scenario Validation", re.I | re.M
+        ),
+        set(),
+        "use the shared quality gates and attrs schema",
+    ),
+    (
         re.compile(r"\b(?:start_requests|WebFetch)\b", re.I | re.M),
         set(),
         "use async start and verified clients",
