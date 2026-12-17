@@ -15,7 +15,6 @@ User-Agent override disabled.
 from __future__ import annotations
 
 import asyncio
-import re
 from datetime import timedelta
 from typing import Any, cast, get_args
 
@@ -24,7 +23,8 @@ from scrapy.core.downloader.handlers.http11 import HTTP11DownloadHandler
 from scrapy.http import Headers, Response
 from scrapy.responsetypes import responsetypes
 
-DEFAULT_PROFILE = {"curl_cffi": "chrome", "wreq": "chrome", "impit": "chrome", "primp": "chrome"}
+from .profiles import profile_for
+
 # The client already decoded the body and set its own browser-matching headers.
 DROP_RESPONSE = {b"content-encoding", b"content-length", b"transfer-encoding"}
 DROP_REQUEST = {"user-agent", "accept-encoding"}
@@ -43,7 +43,7 @@ class ClientDownloadHandler(HTTP11DownloadHandler):
         name = request.meta.get("http_client")
         if not name:
             return await super().download_request(request)
-        profile = request.meta.get("http_client_profile") or DEFAULT_PROFILE[name]
+        profile = profile_for(name, request.meta.get("http_client_profile") or "chrome")
         proxy = request.meta.get("proxy")
         key = (name, profile, proxy)
         if key not in self.clients:
@@ -96,11 +96,6 @@ async def _curl_close(client) -> None:
 def _wreq_create(profile: str, proxy: str | None):
     import wreq
 
-    if profile.lower() in {"chrome", "firefox", "safari", "edge"}:
-        # Map a family name to its newest profile, e.g. "chrome" -> Chrome137.
-        family = profile.capitalize()
-        names = [n for n in dir(wreq.Profile) if re.fullmatch(rf"{family}\d+", n)]
-        profile = max(names, key=lambda n: int(n[len(family) :]))
     kwargs: dict[str, Any] = {
         "emulation": getattr(wreq.Profile, profile),
         "cookie_store": False,

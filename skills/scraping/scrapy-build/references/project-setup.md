@@ -34,6 +34,8 @@ uv init --bare
 uv add scrapy scrapy-poet web-poet attrs clear-html
 uv add --dev pytest ruff ty
 uv run scrapy startproject base .
+cp <skill-dir>/assets/client_handler.py base/handlers.py
+cp <skill-dir>/../web-scraping-references/scripts/profiles.py base/
 mkdir -p scripts && cp <skill-dir>/scripts/clean_fixture.py scripts/
 printf '.venv/\n__pycache__/\n.pytest_cache/\n.ruff_cache/\noutput/\n' > .gitignore
 ```

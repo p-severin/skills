@@ -14,12 +14,16 @@ still come from `scrapy savefixture` through the integrated handler.
 
 import argparse
 import asyncio
-import re
 import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import timedelta
+
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-scraping-references/scripts"))
+from profiles import profile_for  # noqa: E402
 
 LADDER = ["plain", "curl_cffi", "wreq", "impit", "primp"]
 BLOCK_MARKERS = [
@@ -40,27 +44,25 @@ async def fetch(name: str, url: str, timeout: float) -> tuple[int, bytes]:
     if name == "curl_cffi":
         from curl_cffi.requests import AsyncSession
 
-        async with AsyncSession(impersonate="chrome") as s:
+        async with AsyncSession(impersonate=profile_for(name)) as s:
             r = await s.get(url, timeout=timeout)
             return r.status_code, r.content
     if name == "wreq":
         import wreq
 
-        names = [n for n in dir(wreq.Profile) if re.fullmatch(r"Chrome\d+", n)]
-        newest = max(names, key=lambda n: int(n[6:]))
-        r = await wreq.Client(emulation=getattr(wreq.Profile, newest)).get(
+        r = await wreq.Client(emulation=getattr(wreq.Profile, profile_for(name))).get(
             url, timeout=timedelta(seconds=timeout)
         )
         return r.status.as_int(), bytes(await r.bytes())
     if name == "impit":
         import impit
 
-        async with impit.AsyncClient(browser="chrome", follow_redirects=True) as c:
+        async with impit.AsyncClient(browser=profile_for(name), follow_redirects=True) as c:
             r = await c.get(url, timeout=timeout)
             return r.status_code, r.content
     import primp
 
-    r = await primp.AsyncClient(impersonate="chrome").get(url, timeout=timeout)
+    r = await primp.AsyncClient(impersonate=profile_for(name)).get(url, timeout=timeout)
     return r.status_code, r.content
 
 
