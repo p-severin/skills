@@ -5,6 +5,17 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(
+            r"(?-i:\bBLOCK_MARKERS\b)|__cf_bm|cf_clearance|_abck|bm_sz|reese84|incap_ses_|_px3|_pxhd|aws-waf-token|[\x22\x27]datadome[\x22\x27]",
+            re.I | re.M,
+        ),
+        {
+            "web-scraping-references/scripts/block_markers.py",
+            "web-scraping-references/references/anti-bot.md",
+        },
+        "reuse shared vendor markers",
+    ),
+    (
         re.compile(r"never register both\s+handlers", re.I | re.M),
         set(),
         "use the named browser handler",

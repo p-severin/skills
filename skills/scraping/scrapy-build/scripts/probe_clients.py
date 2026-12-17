@@ -20,56 +20,56 @@ from datetime import timedelta
 
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-scraping-references/scripts"))
+from block_markers import classify  # noqa: E402
 from profiles import profile_for  # noqa: E402
 
 LADDER = ["curl_cffi", "wreq", "impit", "primp"]
-BLOCK_MARKERS = [
-    "cf-chl", "challenge-platform", "just a moment", "attention required",
-    "datadome", "captcha-delivery", "px-captcha", "_incapsula_", "akamai",
-    "access denied", "are you a robot", "g-recaptcha", "h-captcha",
-]
 
 
-async def fetch(name: str, url: str, timeout: float) -> tuple[int, bytes]:
+async def fetch(name: str, url: str, timeout: float):
     if name == "curl_cffi":
         from curl_cffi.requests import AsyncSession
 
         async with AsyncSession(impersonate=profile_for(name)) as s:
             r = await s.get(url, timeout=timeout)
-            return r.status_code, r.content
+            return r.status_code, r.headers.multi_items(), r.content
     if name == "wreq":
         import wreq
 
         r = await wreq.Client(emulation=getattr(wreq.Profile, profile_for(name))).get(
             url, timeout=timedelta(seconds=timeout)
         )
-        return r.status.as_int(), bytes(await r.bytes())
+        pairs = [(bytes(k).decode("latin1"), bytes(v).decode("latin1")) for k, v in r.headers]
+        return r.status.as_int(), pairs, bytes(await r.bytes())
     if name == "impit":
         import impit
 
         async with impit.AsyncClient(browser=profile_for(name), follow_redirects=True) as c:
             r = await c.get(url, timeout=timeout)
-            return r.status_code, r.content
+            return r.status_code, r.headers.multi_items(), r.content
     import primp
 
     r = await primp.AsyncClient(impersonate=profile_for(name)).get(url, timeout=timeout)
-    return r.status_code, r.content
+    return r.status_code, r.headers.items(), r.content
 
 
 async def probe(name: str, url: str, expect: list[str], timeout: float) -> tuple[bool, str]:
     start = time.monotonic()
     try:
-        status, body = await fetch(name, url, timeout)
+        status, headers, body = await fetch(name, url, timeout)
     except Exception as exc:
         return False, f"error {type(exc).__name__}: {str(exc)[:60]}"
     text = body.decode("utf-8", "replace").lower()
-    blocked = [m for m in BLOCK_MARKERS if m in text]
+    vendor, blocked = classify(status, headers, body)
     missing = [e for e in expect if e.lower() not in text]
     ok = 200 <= status < 300 and not blocked and not missing
     detail = f"{status} {len(body):>8}B {time.monotonic() - start:5.1f}s"
+    if vendor:
+        detail += f" vendor:{vendor}"
     if blocked:
-        detail += f" blocked:{','.join(blocked)}"
+        detail += " blocked"
     if missing:
         detail += f" missing:{','.join(missing)}"
     return ok, detail

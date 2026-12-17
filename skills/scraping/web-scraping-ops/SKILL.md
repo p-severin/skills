@@ -27,6 +27,9 @@ Use when a scraper already exists: after a run, before trusting data, or when it
 
 ## Diagnose and Fix
 
+   For blocks, read `../web-scraping-references/references/anti-bot.md`.
+
+
 1. Reproduce on the smallest saved raw sample, failure payload, fixture, URL, or page that fails.
 2. Compare expected vs actual: status, response body, rendered DOM, network calls, manifest row, parsed row, curated row, audit finding.
 3. Classify the failure and load only the reference you need:
