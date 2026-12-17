@@ -29,24 +29,19 @@ Read shared references as needed:
 
 Auto-detect existing files (Dockerfile, docker-compose.yml) before generating.
 
-**Generate Dockerfile (multi-stage with uv):**
-```dockerfile
-FROM python:3.12-slim AS base
-WORKDIR /app
-RUN pip install uv
+Read `pyproject.toml`, `uv.lock`, both download handler settings and spider
+overrides. Copy `assets/Dockerfile`. Adapt the package path if it differs
+from `base`. Exclude secrets, local environments and outputs from the context.
 
-FROM base AS deps
-COPY pyproject.toml uv.lock* ./
-RUN uv sync --no-dev --frozen 2>/dev/null || uv sync --no-dev
-
-FROM python:3.12-slim AS runtime
-WORKDIR /app
-COPY --from=deps /app/.venv /app/.venv
-COPY . .
-ENV PATH="/app/.venv/bin:$PATH"
-ENTRYPOINT ["scrapy"]
-CMD ["list"]
-```
+- Check the lock before frozen sync. Frozen sync alone skips freshness checks.
+  If the lock is stale, stop the build. Never resolve dependencies in fallback.
+- For each local browser in use, pass its build argument. Combine flags
+  for multiple local backends. Set CHROMIUM=1 for bundled Chromium,
+  CHROME=1 for the Chrome channel on amd64, CAMOUFOX=1 for Firefox via Camoufox.
+- For CDP alone, leave all flags off. Document PLAYWRIGHT_CDP_URL in the
+  runbook and supply the endpoint at runtime. Remote sessions need no binary.
+- Run a bounded crawl in the image. Verify a record for each handler.
+  A successful import cannot confirm the browser starts.
 
 **Generate docker-compose.yml:**
 ```yaml

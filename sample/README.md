@@ -25,3 +25,9 @@ Run the following command. Never commit the key.
 ```sh
 uv run scrapy savefixture base.pages.algolia.SearchPage 'https://b1g2gm9ng0-dsn.algolia.net/1/indexes/*/queries'
 ```
+
+Run `make image` here to build the mixed spider's default Chromium image.
+The tar stream resolves asset links and excludes the local environment.
+Run `docker run --rm scraping-sample crawl mixed -s DOWNLOAD_TIMEOUT=20`.
+When enabling additional local backends, include their build flags from
+[deployment](../skills/scraping/scrapy-deploy/SKILL.md).
