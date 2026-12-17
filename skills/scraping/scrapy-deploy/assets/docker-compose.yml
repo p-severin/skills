@@ -1,0 +1,14 @@
+services:
+  scraper:
+    build:
+      context: .
+      args:
+        CHROMIUM: "${CHROMIUM:-0}"
+        CHROME: "${CHROME:-0}"
+        CAMOUFOX: "${CAMOUFOX:-0}"
+    command: ["crawl", "${SPIDER_NAME:?Set SPIDER_NAME}"]
+    volumes:
+      - ./output:/app/output
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: "no"

@@ -8,26 +8,19 @@ metadata:
 
 # Scrapy Deploy
 
-Deploy Scrapy projects to Docker with monitoring and scheduling. Keep this Scrapy-specific; do not turn it into general production pipeline design.
+## Goal
+
+Build, schedule and monitor an unattended Scrapy project. Check for
+`scrapy.cfg` first. If absent, route project setup to `scrapy-build`.
 
 Choose tools only from `../web-scraping-references/references/toolbox.md`.
-Local recommendations drift from the registry.
+Read `../web-scraping-references/references/storage-policy.md` when output
+paths or retention are undecided. Resolve missing approvals before launch.
 
-## Context Check
+## Deploy and schedule
 
-Verify this is a Scrapy project (look for `scrapy.cfg`). If not, tell the user to create one first with `scrapy-build`.
-
-If lifecycle, storage, audit, or risk decisions are still open, resolve them with the user before deployment work.
-
-Read shared references as needed:
-
-- `../web-scraping-references/references/operator-runbook.md`
-- `../web-scraping-references/references/storage-policy.md`
-- `../web-scraping-references/references/quality-gates.md`
-
-## Deployment: Docker (Recommended)
-
-Auto-detect existing files (Dockerfile, docker-compose.yml) before generating.
+Preserve existing container and scheduler settings. For missing files,
+copy `assets/docker-compose.yml` and set SPIDER_NAME to a listed spider.
 
 Read `pyproject.toml`, `uv.lock`, both download handler settings and spider
 overrides. Copy `assets/Dockerfile`. Adapt the package path if it differs
@@ -43,161 +36,57 @@ from `base`. Exclude secrets, local environments and outputs from the context.
 - Run a bounded crawl in the image. Verify a record for each handler.
   A successful import cannot confirm the browser starts.
 
-**Generate docker-compose.yml:**
-```yaml
-services:
-  scraper:
-    build: .
-    command: ["crawl", "${SPIDER_NAME:-products}"]
-    volumes:
-      - ./output:/app/output
-    environment:
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
-    restart: "no"
-```
+For SSH deployment, build and tag the image. Save it, transfer it to
+REMOTE_HOST under REMOTE_DIR and load it there. Run the smoke command
+before enabling cron. Schedule each spider once. Stagger starts and prevent
+overlap so a slow run cannot overwrite the next run.
 
-**Generate deploy.sh (SSH deployment):**
-Script does: build → save → scp upload → docker load → test run.
-Uses env vars: `REMOTE_HOST` (required), `REMOTE_DIR`, `IMAGE_TAG`.
+**Done when** the target image returns records and the scheduler lists
+one non-overlapping job per requested spider.
 
-**Generate setup-cron.sh:**
-Script SSHes to server, sets up crontab entries for each spider.
-Uses env vars: `REMOTE_HOST` (required), `CRON_HOUR`, `SPIDERS`.
-Staggers spiders by 5 minutes to avoid overlap.
+## Monitor
 
-## Monitoring
+Copy `assets/extensions.py` into `base/`. Register
+`base.extensions.StatsJsonExporter` at 501 in EXTENSIONS.
+Read `../web-scraping-references/references/quality-gates.md` when
+configuring alerts. Use the same required fields as ops so verdicts agree.
 
-After deployment setup, always offer to configure monitoring. Recommended stack:
+For alerts, install SpiderMon and copy `assets/monitors.py` and
+`../web-scraping-references/scripts/verdict.py` into `base/`.
+Enable the [fill-rate pipeline](../scrapy-build/references/production.md#stop-on-low-fill-rates).
+Keep CoreStats enabled. Merge these settings with existing extensions.
 
-### 1. Stats JSON Export (always add)
-
-Create `extensions.py` with `StatsJsonExporter` — a Scrapy extension that dumps crawl stats to `output/<spider>/stats/<timestamp>.json` after each run. Serialize datetimes to ISO format.
-
-Register in settings.py:
-```python
-EXTENSIONS = {
-    "extensions.StatsJsonExporter": 501,
-}
-```
-
-### 2. SpiderMon (add for alerts)
-
-Add `spidermon>=1.21`, `jinja2>=3.1`, `python-dotenv>=1.0` to dependencies.
-
-**IMPORTANT:** SpiderMon's `LocalStorageStatsHistoryCollector` is incompatible with Scrapy 2.14+ (`_persist_stats` signature mismatch). Do NOT set `STATS_CLASS` to it. Use the custom `StatsJsonExporter` instead for stats persistence.
-
-Follow the [shared verdict](../web-scraping-references/references/quality-gates.md).
-Copy `../web-scraping-references/scripts/verdict.py` to `base/verdict.py`.
-Enable the build fill-rate pipeline for required fields. Keep CoreStats
-enabled so the close monitor sees the finish reason. In `monitors.py`:
-
-```python
-from spidermon import Monitor, MonitorSuite
-from base.verdict import verdict
-
-
-class CrawlHealthMonitor(Monitor):
-    def test_run_quality(self):
-        crawler = self.data.crawler
-        result = verdict(crawler.stats.get_stats(), crawler.settings.getdict("QUALITY_REQUIRED_FIELDS"))
-        crawler.stats.set_value("quality/verdict", result)
-        self.assertEqual(result, "trusted", result)
-
-
-class SpiderCloseMonitorSuite(MonitorSuite):
-    monitors = [CrawlHealthMonitor]
-```
-
-Register in settings.py:
 ```python
 SPIDERMON_ENABLED = True
-
 EXTENSIONS = {
     "spidermon.contrib.scrapy.extensions.Spidermon": 500,
-    "extensions.StatsJsonExporter": 501,
+    "base.extensions.StatsJsonExporter": 501,
 }
-
-SPIDERMON_SPIDER_CLOSE_MONITORS = (
-    "monitors.SpiderCloseMonitorSuite",
-)
+SPIDERMON_SPIDER_CLOSE_MONITORS = ("base.monitors.SpiderCloseMonitorSuite",)
 ```
 
-### 3. Notifications (optional, env-driven)
+For Telegram, map the sender token and recipients from environment
+variables into settings before loading the monitor. Use runtime secrets.
+Keep .env out of Git and the image. Configure only approved destinations.
 
-SpiderMon supports notifications on both failure AND success. Use `monitors_failed_actions` for errors and `monitors_passed_actions` for successful crawls.
+**Done when** a smoke crawl writes a new stats file and the enabled
+monitor reports the same verdict as ops for that run.
 
-Supported channels:
-- **Telegram**: `SendTelegramMessageSpiderFinished` — needs `SPIDERMON_TELEGRAM_SENDER_TOKEN` + `SPIDERMON_TELEGRAM_RECIPIENTS`
-- **Slack**: `SendSlackMessageSpiderFinished` — needs `SPIDERMON_SLACK_SENDER_TOKEN` + `SPIDERMON_SLACK_RECIPIENTS`
-- **Email**: `SendSmtpEmail` — needs SMTP config
+## Verify deployment
 
-All tokens go in env vars (`.env` file + `python-dotenv`), never hardcoded. If alert env vars are absent, the scraper must still run without alerting.
+Read `../web-scraping-references/references/operator-runbook.md` when
+writing operator instructions. Include the smoke and full commands, target
+schedule, secret names, output paths, retention and rollback procedure.
+Run the smoke command on the target. Compare logs, feeds, stats JSON
+and audit paths with the runbook. Test missing notification credentials.
 
-**IMPORTANT: Conditionally add notification actions** — SpiderMon raises `NotConfigured` if token env var is empty. Use conditional import in `monitors.py`:
-```python
-_failed_actions: list = []
-_passed_actions: list = []
-if os.environ.get("SPIDERMON_TELEGRAM_SENDER_TOKEN"):
-    from spidermon.contrib.actions.telegram.notifiers import SendTelegramMessageSpiderFinished
-    _failed_actions.append(SendTelegramMessageSpiderFinished)
-    _passed_actions.append(SendTelegramMessageSpiderFinished)
+**Done when** the operator can locate every expected artifact and the
+crawl completes without optional tokens.
 
-class SpiderCloseMonitorSuite(MonitorSuite):
-    monitors = [CrawlHealthMonitor]
-    monitors_failed_actions = _failed_actions
-    monitors_passed_actions = _passed_actions
-```
+## Gotchas
 
-Load `.env` in `settings.py`:
-```python
-from dotenv import load_dotenv
-load_dotenv()
-```
-
-Add `env_file: .env` to `docker-compose.yml`. Create `.env` with placeholders and add it to `.gitignore`.
-
-## Runbook Alignment
-
-When deploying, update or create the operator README/runbook with:
-
-- smoke/sample and full run commands
-- Docker/compose/server/cron/systemd commands
-- required env vars and secret names
-- output paths for established storage, including feeds, manifest, parsed,
-  curated, audit, raw samples, and failures when present
-- how to inspect stats JSON, audit reports, and logs
-- common deployment failures and first debug step
-- when output should not be trusted
-
-## Retention Notes
-
-Document retention for run artifacts:
-
-- manifests and stats JSON
-- parsed and curated outputs
-- audit reports
-- raw samples
-- failures
-
-Retention can be manual initially, but the policy must be explicit.
-
-## Monitoring Scale Guide
-
-If user asks about monitoring options, present this progression:
-| Scale | Solution |
-|---|---|
-| Few spiders, simple schedules | Docker + cron + stats JSON |
-| Want failure alerts | + SpiderMon with Telegram/Slack |
-| Dozens of spiders, dependencies | Docker + Airflow/Celery |
-| Full observability | Grafana + Prometheus (overkill for <20 spiders) |
-| No infra management | Zyte Scrapy Cloud (managed, paid) |
-
-## Post-Deploy
-
-Verify the deployment works:
-1. Run a test crawl on the server
-2. Check logs for errors
-3. Confirm stats JSON is being saved to `output/<spider>/stats/`
-4. Confirm output paths (feeds, plus manifest/parsed/curated/audit when present) still match the runbook
-5. Confirm optional alerts are skipped cleanly when env vars are absent
-6. Confirm SpiderMon runs and reports status in logs when enabled
+- On Scrapy 2.14+, LocalStorageStatsHistoryCollector has an incompatible
+  persistence signature. Use the JSON exporter for history.
+- An empty token raises NotConfigured. Register actions only with credentials.
+- Each alert shows the monitor name next to its status mark. Name the
+  failure so operators can identify the problem from one alert.
