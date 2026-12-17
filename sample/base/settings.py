@@ -17,3 +17,4 @@ DOWNLOADER_MIDDLEWARES = {
     "base.pages.algolia.DemoQuery": 80,
     "base.blocks.BlockMiddleware": 560,
 }
+ITEM_PIPELINES = {"base.quality.QualityPipeline": 900}

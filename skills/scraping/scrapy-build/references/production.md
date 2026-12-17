@@ -239,3 +239,16 @@ On the response path it runs after decompression and before Scrapy retries.
 Keep the normal retry budget. Inspect `blocked/<vendor>` for rejected
 200 responses. Discard exhausted challenge pages. For 429 and 503, the
 middleware schedules a delayed retry using Retry-After seconds or HTTP dates.
+
+## Stop on low fill rates
+
+For record spiders, copy `assets/quality.py` and the shared
+`../../web-scraping-references/scripts/verdict.py` to `base/`.
+Set `QUALITY_REQUIRED_FIELDS` per spider using the
+[quality gates](../../web-scraping-references/references/quality-gates.md).
+Register `base.quality.QualityPipeline` after item validation at 900.
+Exclude control items, because they would lower record fill rates.
+
+At `QUALITY_MIN_ITEMS` (default 50), the pipeline starts checking each
+item. A failure closes the spider with `quality_fill_rate`. Inspect
+`quality/fill_rate/<field>` and the raw fixture before resuming.
