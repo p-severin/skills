@@ -68,7 +68,7 @@ if self.crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"):
     return
 ```
 
-The fixture run must make only the target request. The fixture run must not
+Allow only the target request and the page object’s auxiliary requests. Never
 alter the page object's item.
 
 Choose the method per domain or request. Domain middlewares act only on hosts
