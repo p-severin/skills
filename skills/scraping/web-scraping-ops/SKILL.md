@@ -20,13 +20,14 @@ Local recommendations drift from the registry.
 ## Audit a Run
 
 1. Locate run outputs: manifest, parsed, curated, audit, stats, raw samples, failures, logs.
-2. Read `../web-scraping-references/references/quality-gates.md` and `../web-scraping-references/references/analysis.md`.
+2. Read `../web-scraping-references/references/quality-gates.md`.
 3. Report run metadata: run ID, scraper version, schema version, start/end time, duration, source scope, output paths.
 4. Check record counts, per-stage counts, status distribution, errors/failures, and approximate throughput.
 5. Compute fill rate, unique count, duplicates, and the delta against a previous run with `python scripts/run_metrics.py`. Pass the parsed or curated JSONL, `--id-field` when records have a stable key, `--fields` for the required fields, and `--previous` when a prior good run exists. Report the script's JSON. Do not recompute those four numbers by hand.
-6. Check type consistency, examples, suspicious constants, schema/Pydantic validation, and sample good/bad records.
+6. Check type consistency, examples, suspicious constants, item schema and attrs validation, and sample good/bad records.
 7. When `--previous` was passed, report `delta.records`, each `delta.fill_rate` entry, and `delta.duplicate_extra`, plus new errors and schema drift.
-8. State whether the run is trusted, suspicious, or blocked. Include the evidence and the next action.
+8. Pass `--stats stats.json --required '<QUALITY_REQUIRED_FIELDS as JSON>'`
+   to the same command. Report its verdict. Deltas provide context only. Include the evidence and the next action.
 
 ## Diagnose and Fix
 
