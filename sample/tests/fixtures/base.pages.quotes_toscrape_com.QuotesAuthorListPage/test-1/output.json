@@ -1,0 +1,16 @@
+{
+  "item_urls": [
+    "/author/Albert-Einstein",
+    "/author/J-K-Rowling",
+    "/author/Albert-Einstein",
+    "/author/Jane-Austen",
+    "/author/Marilyn-Monroe",
+    "/author/Albert-Einstein",
+    "/author/Andre-Gide",
+    "/author/Thomas-A-Edison",
+    "/author/Eleanor-Roosevelt",
+    "/author/Steve-Martin"
+  ],
+  "next_page_url": "/page/2/",
+  "url": "https://quotes.toscrape.com/"
+}

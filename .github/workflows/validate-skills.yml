@@ -24,6 +24,12 @@ jobs:
         run: python scripts/check-repo.py
       - name: ruff pyflakes
         run: ruff check --no-cache --select F .
+      - uses: astral-sh/setup-uv@v7
+      - name: Replay Scrapy fixtures offline
+        working-directory: sample
+        run: |
+          uv sync --frozen
+          make check
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: shellcheck

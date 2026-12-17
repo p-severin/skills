@@ -1,0 +1,1 @@
+../../skills/scraping/scrapy-build/assets/client_handler.py

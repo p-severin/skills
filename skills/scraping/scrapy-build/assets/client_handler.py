@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 import re
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast, get_args
 
 from scrapy import Request
 from scrapy.core.downloader.handlers.http11 import HTTP11DownloadHandler
@@ -129,7 +129,10 @@ async def _wreq_close(client) -> None:
 def _impit_create(profile: str, proxy: str | None):
     import impit
 
-    return impit.AsyncClient(browser=profile, proxy=proxy, follow_redirects=False)
+    if profile not in get_args(impit.Browser):
+        raise ValueError(f"Unknown impit profile {profile}")
+
+    return impit.AsyncClient(browser=cast(impit.Browser, profile), proxy=proxy, follow_redirects=False)
 
 
 async def _impit_send(client, method, url, headers, body, timeout) -> ResponseParts:

@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Check skill layout, catalog, changelogs, relative links, and the Agent Skills spec.
-
-skills-ref rejects the Claude Code field disable-model-invocation. The runtime
-only reads that field at the top of SKILL.md, so this check removes that one
-line in a temporary copy and runs skills-ref there. Keep the
-field. Any other non-spec field still fails.
-"""
+"""Check repository layout, skill metadata, scripts and links."""
 
 from __future__ import annotations
 
@@ -72,6 +66,7 @@ ROOT_DIRS = {
     ".cursor-plugin",
     ".github",
     "docs",
+    "sample",
     "plugins",
     "scripts",
     "skills",
@@ -220,7 +215,7 @@ def check_skill(skill: Path, errors: list[str]) -> str:
 
 def check_tokens(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts:
+        if not path.is_file() or ".git" in path.parts or path.is_relative_to(ROOT / "sample"):
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -301,7 +296,7 @@ PORTABILITY_BANS = (
 
 
 def portable_script_paths() -> list[Path]:
-    paths = [path for path in ROOT.rglob("*.sh") if path.is_file() and ".git" not in path.parts]
+    paths = [path for path in ROOT.rglob("*.sh") if path.is_file() and ".git" not in path.parts and ".venv" not in path.parts]
     for skill in skill_dirs():
         scripts = skill / "scripts"
         if scripts.is_dir():
@@ -454,7 +449,7 @@ def check_links(errors: list[str]) -> None:
     markdown = [
         path
         for path in ROOT.rglob("*.md")
-        if path.is_file() and ".git" not in path.parts
+        if path.is_file() and ".git" not in path.parts and ".venv" not in path.parts
     ]
     slugs = {
         path.resolve(): heading_slugs(path.read_text(encoding="utf-8")) for path in markdown
