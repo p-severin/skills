@@ -20,6 +20,7 @@ Read [access order](anti-bot.md) before escalation.
 |---|---|---|---|---|
 | patchright | default | 1.64.4 | 2026-12-17 | Demo crawl passed in real Chrome with `channel="chrome"`. LAB111 exception: first by decision despite failing the strict referee. |
 | camoufox | fallback | 0.5.11 | 2026-12-17 | Firefox family. Demo crawl passed with Camoucat 0.5.12 via the Camoufox alias. |
+| playwright (bundled Chromium) | fallback | 1.62.0 | 2026-12-17 | JS-only pages without stealth or ARM64 containers (`CHROMIUM=1`). |
 | CloakBrowser via CDP | fallback | 0.8.1 | 2026-12-17 | Closed binary. Requires a license key. Free tier allows one session. |
 
 ## Proxies
@@ -34,6 +35,7 @@ Read [access order](anti-bot.md) before escalation.
 |---|---|---|---|---|
 | parsel | default | 1.12.1 | 2026-12-17 | Combined selectors. |
 | frostwork | default | 0.2.2 | 2026-12-17 | Declarative web-poet fields. |
+| chompjs | fallback | unverified | 2026-12-17 | Inline JS objects when `json.loads` fails. |
 | extruct | fallback | 0.18.0 | 2026-12-17 | Structured data. |
 | selectolax | fallback | 1.0.2 | 2026-12-17 | Measured parse bottleneck. |
 | trafilatura | fallback | 2.4.0 | 2026-12-17 | Article text. |

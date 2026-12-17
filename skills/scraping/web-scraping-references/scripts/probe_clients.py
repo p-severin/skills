@@ -7,9 +7,10 @@
 Usage: uv run probe_clients.py URL [URL ...] --expect "text on the page"
 
 A client passes a URL when the status is 2xx, no bot-check marker appears,
-and every --expect string is in the body. The last line names the first
-client, in ladder order, that passes every URL. Diagnostic only: fixtures
-still come from `scrapy savefixture` through the integrated handler.
+and every --expect string is in the body. Stops at the first client in ladder
+order that passes every URL unless --all is set, and reports uncompressed body
+bytes plus ETag/Last-Modified cache validators. Diagnostic only: fixtures still
+come from `scrapy savefixture` through the integrated handler.
 """
 
 import argparse
@@ -91,7 +92,9 @@ async def fetch(name: str, url: str, timeout: float):
     import primp
 
     r = await primp.AsyncClient(impersonate=profile_for(name)).get(url, timeout=timeout)
-    return r.status_code, r.headers.items(), r.content
+    # primp joins repeated headers (Set-Cookie) with newlines.
+    pairs = [(k, part) for k, v in r.headers.items() for part in v.split("\n")]
+    return r.status_code, pairs, r.content
 
 
 async def probe(
@@ -108,7 +111,10 @@ async def probe(
     vendor, blocked = classify(status, headers, body)
     missing = [e for e in expect if e.lower() not in text]
     ok = 200 <= status < 300 and not blocked and not missing
-    detail = f"{status} {len(body):>8}B {time.monotonic() - start:5.1f}s"
+    header_names = {k.lower() for k, _ in headers}
+    validators = [h for h in ("etag", "last-modified") if h in header_names]
+    cache_tag = ",".join(validators) if validators else "none"
+    detail = f"{status} {len(body):>8}B {time.monotonic() - start:5.1f}s cache:{cache_tag}"
     if vendor:
         detail += f" vendor:{vendor}"
     if blocked:
@@ -128,6 +134,11 @@ async def main() -> int:
     parser.add_argument(
         "--browsers", action="store_true", help="include approved browser tests"
     )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="test every client instead of stopping at the first pass",
+    )
     args = parser.parse_args()
     if bad := [u for u in args.urls if not u.startswith(("http://", "https://"))]:
         parser.error(f"only http(s) URLs: {bad}")
@@ -137,7 +148,9 @@ async def main() -> int:
         if os.environ.get("PLAYWRIGHT_CDP_URL"):
             ladder.append("cdp")
     winner = None
+    tested: set[str] = set()
     for name in ladder:
+        tested.add(name)
         passed = True
         for index, url in enumerate(args.urls, 1):
             ok, detail = await probe(name, url, args.expect, args.timeout)
@@ -145,12 +158,16 @@ async def main() -> int:
             print(f"{index} {'PASS' if ok else 'FAIL'} {name:<10} {detail}")
         if passed and winner is None:
             winner = name
+            if not args.all:
+                break
     for name in BROWSERS:
         if name not in ladder:
             print(
                 f"SKIP {name}: requires --browsers"
                 + (" and PLAYWRIGHT_CDP_URL" if name == "cdp" else "")
             )
+        elif name not in tested:
+            print(f"SKIP {name}: skipped after {winner} passed (use --all)")
     print(f"selected: {winner or 'none'}")
     return 0 if winner else 1
 

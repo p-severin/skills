@@ -24,8 +24,8 @@ npx skills add p-severin/skills --skill <name> -g  # install for your user
 Use the [workflow map](skills/scraping/web-scraping-references/references/lifecycle.md)
 to choose the owner and the [glossary](skills/scraping/web-scraping-references/references/glossary.md)
 for shared terms. Install the five skills together so relative links resolve.
-Agents can select Ops automatically. Invoke Scout, Build and Deploy
-explicitly. Each workflow reads shared references by path.
+Agents can select Ops automatically. Invoke Scout, Build, Deploy and
+References explicitly. Each workflow reads shared references by path.
 
 ### Engineering
 

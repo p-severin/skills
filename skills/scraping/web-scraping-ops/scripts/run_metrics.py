@@ -15,9 +15,16 @@ from pathlib import Path
 
 
 sys.dont_write_bytecode = True
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[2] / "web-scraping-references/scripts")
-)
+for _base in (Path(__file__).absolute().parents[2], Path(__file__).resolve().parents[2]):
+    _ref_scripts = _base / "web-scraping-references/scripts"
+    if (_ref_scripts / "verdict.py").is_file():
+        sys.path.insert(0, str(_ref_scripts))
+        break
+else:
+    raise SystemExit(
+        "Missing sibling skill 'web-scraping-references/scripts/verdict.py'. "
+        "Install web-scraping-references alongside web-scraping-ops."
+    )
 from verdict import filled, verdict  # noqa: E402
 
 

@@ -96,10 +96,11 @@ For each page object:
 7. Compare old and new outputs exactly on the same responses.
 8. Remove the replaced path only after parity passes.
 
-Preserve item classes, fields, behavior, request helpers, transports, settings,
-pipelines, storage, logging, monitoring, deployment, and paid services.
-Operational capture remains when it serves a purpose other than page-object
-fixtures. Migration-required wiring must preserve existing behavior.
+Preserve the existing item classes, fields, request helpers, transports,
+settings, pipelines, storage, logging, monitoring, deployment, and paid
+services recorded in `## Plan`. Operational capture remains when it serves a
+purpose other than page-object fixtures. Migration-required wiring must
+preserve existing behavior.
 
 ## Fetch integration
 
@@ -113,18 +114,6 @@ fixture run. Use its named-spider path when `custom_settings` select fetching.
 Document each method's trigger, cost, concurrency, retry policy, proxy use,
 secret handling, and response shape. Re-save fixtures after a response shape
 changes.
-
-## Verify
-
-Run the exact lint, format, type, test, and Scrapy commands recorded in the
-approved plan through `uv run`. Use uv for dependency and lockfile changes.
-Do not add Ruff or ty solely for the migration.
-
-Inspect the newest output. Confirm required fields, unique URLs, exact fixture
-parity, and unchanged production behavior.
-
-Stop and report the blocker when `savefixture` cannot reproduce the crawl
-response or old and new outputs differ. Do not remove the working path.
 
 ## TLS migration
 
@@ -143,3 +132,15 @@ URL canonicalization changed. Request fingerprints in old `HTTPCACHE_DIR`
 and `JOBDIR` data may no longer match. Archive them before migration.
 Use fresh directories and budget for a full recrawl. Preserve old data
 until rollback and parity checks finish.
+
+## Verify
+
+Run the exact lint, format, type, test, and Scrapy commands recorded in the
+approved plan through `uv run`. Use uv for dependency and lockfile changes.
+Do not add Ruff or ty solely for the migration.
+
+Inspect the newest output. Confirm required fields, unique URLs, exact fixture
+parity, and unchanged production behavior.
+
+Stop and report the blocker when `savefixture` cannot reproduce the crawl
+response or old and new outputs differ. Do not remove the working path.

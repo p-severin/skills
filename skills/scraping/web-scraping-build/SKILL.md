@@ -29,35 +29,44 @@ before implementing the affected domain. Ask only for unresolved decisions.
 
 ## Workflow
 
-1. Choose the scope.
-   - For a migration, follow [the migration procedure](references/existing-projects.md).
-     Obtain approval before edits. Use the approved checks and prove parity
-     for every page object. Then go directly to Outputs.
-   - For an extension, preserve the project layout and toolchain. Limit
-     changes to the requested behavior and its callers. Start at step 3.
-   - For a new project, initialize pytest, ignore rules and the lockfile.
-     Copy `scripts/clean_fixture.py` and install the handler dependencies.
-2. Replace generated templates. Configure `assets/client_handler.py` for
-   both schemes. Check imports, page discovery, fixture paths and robots
+### Choose the scope
+
+- **Migration**: follow [the migration procedure](references/existing-projects.md).
+  Obtain approval before edits, run the approved checks, prove parity for
+  every page object, and go directly to Outputs.
+- **Extension**: preserve the project layout and toolchain. Limit changes to
+  the requested behavior and its callers, then start at **Implement and verify**.
+- **New project**: run **New project setup**, then **Implement and verify**.
+
+### New project setup
+
+1. Follow [project setup](references/project-setup.md) to initialize pytest,
+   ignore rules, the lockfile, helper scripts, and the client handler.
+2. Replace generated templates. Configure `base.handlers.ClientDownloadHandler`
+   for both schemes. Check imports, page discovery, fixture paths and robots
    settings before capture.
-3. Map each field to a typed record attribute. Keep pagination controls on
+
+### Implement and verify
+
+1. Map each field to a typed record attribute. Keep pagination controls on
    list items so the output schema stays stable. Scaffold new spiders with
-   `uv run scrapy genspider <name> <host>`. Check `uv run scrapy list`.
-4. For new projects, create `base/pages/__init__.py` and one module per
+   `uv run scrapy genspider <name> <host>`, adapt them to
+   [spider rules](references/spider.md), and check `uv run scrapy list`.
+2. For new projects, create `base/pages/__init__.py` and one module per
    domain. Map each layout to a URL rule and return item. Configure the
    verified transport for fixture capture and normal runs.
-5. Check [access rules](../web-scraping-references/references/legal-ethics.md).
+3. Check [access rules](../web-scraping-references/references/legal-ethics.md).
    Run `uv run scrapy savefixture` for each new layout. Reuse existing
    fixtures when they already cover the requested fields. Take
    detail URLs from the saved list. Clean HTML inputs for inspection.
    Confirm the agreed sources in the raw responses before writing selectors.
-6. Verify field values against raw input. Follow the
+4. Verify field values against raw input. Follow the
    [page object brief](references/fixtures.md#page-object-brief) and
    replay every layout per field.
    Implement callbacks, pagination and the agreed quality checks.
    Enable caching only for recurring public endpoints with verified
    validators. Keep paid services and production outputs off unless requested.
-7. For new projects, run the checks below. For extensions, use the project's
+5. For new projects, run the checks below. For extensions, use the project's
    equivalents. Verify values against the agreed schema and layouts.
 
 ```bash

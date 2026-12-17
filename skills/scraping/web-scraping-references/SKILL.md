@@ -30,8 +30,10 @@ and project templates in Build or Deploy. Invoke this library manually.
 ## Scripts
 
 - During Scout discovery, run `scripts/probe_clients.py` with `uv run`
-  from this directory. Pass representative URLs and `--expect` with common text.
-  Use `--browsers` only after approval. CDP needs PLAYWRIGHT_CDP_URL.
+  (or via `<skill-dir>/../web-scraping-references/scripts/probe_clients.py`).
+  Pass representative URLs and `--expect` with common text. Use `--browsers`
+  only after approval (CDP needs `PLAYWRIGHT_CDP_URL`); pass `--all` to run
+  every client instead of stopping at the first pass.
 - For challenge evidence, use `scripts/block_markers.py`. A vendor
   cookie alone can occur on a successful page.
 - For browser aliases, use `scripts/profiles.py` so probes and downloads

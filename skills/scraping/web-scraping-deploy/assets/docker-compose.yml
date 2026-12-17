@@ -6,7 +6,7 @@ services:
         CHROMIUM: "${CHROMIUM:-0}"
         CHROME: "${CHROME:-0}"
         CAMOUFOX: "${CAMOUFOX:-0}"
-    command: ["crawl", "${SPIDER_NAME:?Set SPIDER_NAME}"]
+    command: ["crawl", "${SPIDER_NAME:?Set SPIDER_NAME}", "-o", "output/%(name)s/%(time)s.jsonl"]
     volumes:
       - ./output:/app/output
     environment:

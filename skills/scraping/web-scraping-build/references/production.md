@@ -68,7 +68,7 @@ def structlog_formatter(settings) -> structlog.stdlib.ProcessorFormatter:
 ```python
 # settings.py
 LOG_ROOT_FORMATTER = "base.logs.structlog_formatter"
-LOG_JSON = False  # production: -s LOG_JSON=True -s LOG_COLOR=False
+LOG_JSON = False  # production: -s LOG_JSON=True
 ```
 
 Log your own events with fields:
@@ -163,43 +163,70 @@ lifecycle above. Install only the dependencies of the chosen backend.
 
 ### Postgres
 
-Install psycopg2-binary. Provision books with a unique URL and the item
-columns before crawling. Keep DATABASE_URL out of source control.
+Install `psycopg2-binary`. Provision `books` with a unique `url` and the item
+columns before crawling. Keep `DATABASE_URL` out of source control. The snippet
+below ignores duplicate URLs (`ON CONFLICT DO NOTHING`); use an
+`ON CONFLICT (url) DO UPDATE SET ...` clause if you need upsert semantics like
+SQLite.
 
 ```python
+import json
 import os
 
+import attrs
 import psycopg2
 from psycopg2 import sql
 
+from base.items import Book
 
-class PostgresPipeline(SQLitePipeline):
-    def open_spider(self):
+
+class PostgresPipeline:
+    def __init__(self, savefixture: bool) -> None:
+        self.savefixture = savefixture
+        self.names = [f.name for f in attrs.fields(Book)]
+
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"))
+
+    def open_spider(self) -> None:
         if not self.savefixture:
             self.db = psycopg2.connect(os.environ["DATABASE_URL"])
+
+    def close_spider(self) -> None:
+        if not self.savefixture:
+            self.db.commit()
+            self.db.close()
 
     def process_item(self, item):
         if self.savefixture or not isinstance(item, Book):
             return item
+        values = [
+            json.dumps(v) if isinstance(v, list) else v
+            for v in attrs.astuple(item, recurse=False)
+        ]
         query = sql.SQL("INSERT INTO books ({}) VALUES ({}) ON CONFLICT DO NOTHING").format(
             sql.SQL(", ").join(map(sql.Identifier, self.names)),
             sql.SQL(", ").join(sql.Placeholder() for _ in self.names),
         )
         with self.db.cursor() as cursor:
-            cursor.execute(query, attrs.astuple(item, recurse=False))
+            cursor.execute(query, values)
         return item
 ```
 
 ### Parquet
 
-Install pyarrow. Set PARQUET_PATH to a unique path for this run.
+Install `pyarrow`. Set `PARQUET_PATH` to a unique path for this run.
 For large datasets, convert the completed JSONL feed in batches instead.
 
 ```python
 from pathlib import Path
 
+import attrs
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+from base.items import Book
 
 
 class ParquetPipeline:
@@ -209,6 +236,8 @@ class ParquetPipeline:
         instance.rows = []
         instance.enabled = not crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE")
         instance.path = crawler.settings.get("PARQUET_PATH")
+        if instance.enabled and not instance.path:
+            raise ValueError("PARQUET_PATH must be set when ParquetPipeline is enabled")
         return instance
 
     def process_item(self, item):
@@ -217,34 +246,35 @@ class ParquetPipeline:
         return item
 
     def close_spider(self):
-        if self.rows:
-            path = Path(self.path)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("xb") as output:
-                pq.write_table(pa.Table.from_pylist(self.rows), output)
+        if not self.enabled or not self.rows:
+            return
+        path = Path(self.path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as output:
+            pq.write_table(pa.Table.from_pylist(self.rows), output)
 ```
-
-## Deploy
-
-Docker, cron, stats JSON, and alerts belong to `web-scraping-deploy`.
 
 ## Retry challenges and respect server delays
 
-Copy `assets/blocks.py` to `base/blocks.py` beside `block_markers.py`.
-Register `base.blocks.BlockMiddleware` at 560 in DOWNLOADER_MIDDLEWARES.
-On the response path it runs after decompression and before Scrapy retries.
-Keep the normal retry budget. Inspect `blocked/<vendor>` for rejected
-200 responses. Discard exhausted challenge pages. For 429 and 503, the
-middleware schedules a delayed retry using Retry-After seconds or HTTP dates.
+Copy [blocks.py](../assets/blocks.py) to `base/blocks.py` and
+[block_markers.py](../../web-scraping-references/scripts/block_markers.py) to
+`base/block_markers.py`. Register `base.blocks.BlockMiddleware` at 560 in
+`DOWNLOADER_MIDDLEWARES`. On the response path it runs after decompression and
+before Scrapy retries. Keep the normal retry budget. Inspect `blocked/<vendor>`
+for rejected challenge responses: `BlockMiddleware` retries `200`/`202`
+challenges (discarding exhausted pages) and records `blocked/<vendor>` without
+retrying on `403`/`405` access denials. For `429` and `503`, the middleware
+schedules a delayed retry using `Retry-After` seconds or HTTP dates.
 
 ## Stop on low fill rates
 
-For record spiders, copy `assets/quality.py` and the shared
-`../../web-scraping-references/scripts/verdict.py` to `base/`.
+For record spiders, copy [quality.py](../assets/quality.py) and
+[verdict.py](../../web-scraping-references/scripts/verdict.py) to `base/`.
 Set `QUALITY_REQUIRED_FIELDS` per spider using the
 [quality gates](../../web-scraping-references/references/quality-gates.md).
 Register `base.quality.QualityPipeline` after item validation at 900.
-Exclude control items, because they would lower record fill rates.
+Yield only record items from spiders; keep listing and control objects inside
+callbacks so they never enter `QualityPipeline` and lower fill rates.
 
 At `QUALITY_MIN_ITEMS` (default 50), the pipeline starts checking each
 item. A failure closes the spider with `quality_fill_rate`. Inspect
@@ -258,23 +288,24 @@ If both are absent or unverified, leave it off. Exclude private and session
 traffic with `dont_cache=True`. A shared cache could replay private data.
 
 ```python
-from scrapy.settings.default_settings import RETRY_HTTP_CODES
-
 HTTPCACHE_ENABLED = True
 HTTPCACHE_SCOPE = "spider"
 HTTPCACHE_POLICY = "scrapy.extensions.httpcache.RFC2616Policy"
-HTTPCACHE_IGNORE_HTTP_CODES = list(RETRY_HTTP_CODES)
 ```
 
-If the project overrides retries, use its list. Scrapy 2.20's RFC policy
-does not read the ignore list. For explicit exclusions, subclass the policy,
-reject those statuses in `should_cache_response` and delegate the rest.
+Scrapy 2.20's `RFC2616Policy` does not read `HTTPCACHE_IGNORE_HTTP_CODES`. For
+explicit status exclusions (such as `RETRY_HTTP_CODES`), subclass the policy,
+reject those statuses in `should_cache_response`, and delegate the rest.
 Persist the cache directory between runs. Keep separate caches for
 incompatible request fingerprints.
 
-On stale entries Scrapy sends If-None-Match or If-Modified-Since.
+On stale entries Scrapy sends `If-None-Match` or `If-Modified-Since`.
 A 304 refreshes headers and reuses the saved body. Compare two runs of
 the same spider. Count bytes before cache substitution by placing
 `scrapy.downloadermiddlewares.httpcache.HttpCacheMiddleware` at 810,
 before the existing stats middleware. Do not register a second collector. Otherwise
 stats can count the replayed 200 body. Check the server log for 304.
+
+## Deploy
+
+Docker, cron, stats JSON, and alerts belong to `web-scraping-deploy`.

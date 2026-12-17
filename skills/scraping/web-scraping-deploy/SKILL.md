@@ -55,7 +55,8 @@ run cannot overwrite the next run.
 
 ### Monitor the run
 
-Copy `assets/extensions.py` into `base/`. Register
+Copy `assets/extensions.py` into `base/` (or the project package, adjusting
+`base.*` setting paths below to match). Register
 `base.extensions.StatsJsonExporter` at 501 in EXTENSIONS.
 Read `../web-scraping-references/references/quality-gates.md` when
 configuring alerts. Use the project’s `QUALITY_REQUIRED_FIELDS` so
@@ -76,8 +77,22 @@ EXTENSIONS = {
 SPIDERMON_SPIDER_CLOSE_MONITORS = ("base.monitors.SpiderCloseMonitorSuite",)
 ```
 
-For Telegram, map the sender token and recipients from environment
-variables into settings before loading the monitor. Use runtime secrets.
+For Telegram, pass `SPIDERMON_TELEGRAM_SENDER_TOKEN` and
+`SPIDERMON_TELEGRAM_RECIPIENTS` (comma-separated chat IDs) via runtime secrets
+and map those same environment variables into `settings.py` before loading the
+monitor (`monitors.py` checks both env vars at import time):
+
+```python
+import os
+
+SPIDERMON_TELEGRAM_SENDER_TOKEN = os.getenv("SPIDERMON_TELEGRAM_SENDER_TOKEN")
+SPIDERMON_TELEGRAM_RECIPIENTS = [
+    r.strip()
+    for r in os.getenv("SPIDERMON_TELEGRAM_RECIPIENTS", "").split(",")
+    if r.strip()
+]
+```
+
 Keep .env out of Git and the image. Configure only approved destinations.
 
 ### Verify deployment

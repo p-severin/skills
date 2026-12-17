@@ -1,7 +1,8 @@
 import os
 
 from spidermon import Monitor, MonitorSuite
-from base.verdict import verdict
+
+from .verdict import verdict
 
 
 class CrawlHealthMonitor(Monitor):
