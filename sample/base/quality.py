@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/assets/quality.py
+../../skills/scraping/web-scraping-build/assets/quality.py

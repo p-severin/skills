@@ -1,27 +1,17 @@
 # Fetch methods
 
-These are common starting methods, not a fixed or exhaustive ladder:
+Use the transport verified in the handoff or existing project. Match
+the captured URL, profile and expected content. For a mismatch, rule
+out bad URLs, DNS failures, expired credentials and configuration errors.
+Give Scout the failed input if transport selection needs new evidence.
 
-Use uv for package installation. For an existing project, plan any package
-manager conversion before approval and apply it only after approval.
+Use uv for new projects. For migrations, apply the approved toolchain plan.
 
 | Method | Use when | Page base class |
 |---|---|---|
 | TLS client handler | Default for both schemes | `WebPage` |
 | scrapy-playwright | Raw response lacks browser-rendered data | `WebPage` |
 | Zyte API | New: user approves; existing: preserve | `WebPage` / `BrowserPage` |
-
-For new projects, change methods only after a fixture response or integrated
-transport test diagnoses the transport limitation. A failed attempt alone is
-not evidence. First exclude bad URLs, DNS failures, expired credentials, and
-configuration defects. Existing projects preserve proven methods and services.
-
-- For 403, 429, or a bot-check page, test TLS impersonation or another
-  anti-blocking method.
-- When browser-visible content is missing, first inspect inline `<script>` JSON.
-  If the raw response still lacks the data, test a browser or an API.
-- When an existing project has a proven custom transport, preserve it and
-  integrate it with `savefixture`.
 
 After a method or response shape changes, save replacement fixtures separately.
 Compare old and new outputs on the same variants. Remove old fixtures only
@@ -73,16 +63,10 @@ alter the page object's item.
 ## HTTP clients (TLS impersonation)
 
 Use the handler and defaults in [project setup](project-setup.md).
-Probe representative URLs together. Require a known value in the response.
-
-```bash
-uv run <skill-dir>/../web-scraping-references/scripts/probe_clients.py <url> --expect "<text>"
-```
-
-Install the first passing client. Set `HTTP_CLIENT_DOMAINS` to a hostname
+Install the verified client. Set `HTTP_CLIENT_DOMAINS` to a hostname
 mapping such as `{"example.org": "impit"}`. The most specific domain wins.
-Request metadata `http_client` overrides the mapping. If none pass, check
-the cause and test a browser or API. Save fixtures through Scrapy.
+Request metadata `http_client` overrides the mapping. Save fixtures through
+Scrapy so the same settings apply during normal runs.
 
 - Scrapy middlewares keep redirects, cookies, retries, and proxies
   (`meta["proxy"]`). The handler disables these features inside clients.
@@ -158,9 +142,8 @@ PLAYWRIGHT_CDP_URL = os.environ["PLAYWRIGHT_CDP_URL"]
 
 ## Custom methods
 
-A project may use any additional HTTP client, browser, API, download handler,
-or request helper that its targets require. Add one only after diagnosed
-fixture evidence or an integrated transport test identifies the limitation.
+Preserve a proven custom transport. For a new integration, require a
+verified transport and documented evidence that the default fails.
 
 The implementation must:
 

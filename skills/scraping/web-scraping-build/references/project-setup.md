@@ -1,8 +1,8 @@
 # New-project setup
 
-Use this layout only for a new project. For an existing repository, read
-`existing-projects.md` and preserve its working structure until migration is
-approved.
+Use this layout only for a new project. For extensions, keep the existing
+structure. Follow [the migration procedure](existing-projects.md) only
+when the request includes a migration.
 
 ## Layout
 

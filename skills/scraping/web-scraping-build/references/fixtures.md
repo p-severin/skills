@@ -1,7 +1,7 @@
 # Fixtures
 
-A fixture is a saved response plus the expected item. web-poet's pytest
-plugin turns each fixture into tests, one test per field.
+Use web-poet’s pytest plugin to replay each
+[fixture](../../web-scraping-references/references/glossary.md) per field.
 
 ## Save
 
@@ -23,8 +23,9 @@ uv run scrapy savefixture base.pages.books_toscrape_com.BooksToscrapeBookPage \
   links, or build URLs from inline script JSON when the list has no links.
 - Save one fixture per page object first. Add more fixtures for page
   variants, for example a product without a discount.
-- In an existing project, migrate every page-object fixture. Keep the old
-  path until exact output parity passes.
+- For an approved migration, migrate every page-object fixture. Keep the
+  old path until exact output parity passes. For extensions or repairs,
+  update only affected cases.
 - Custom transports must run through Scrapy so `savefixture` and normal
   crawls receive the same response.
 - Follow the [fixture lifecycle rules](fetching.md#savefixture-lifecycle).
@@ -47,9 +48,10 @@ The script writes next to the raw input:
 The script skips JSON and XML bodies; read those raw. Why clean at all:
 raw pages are often 100-700 KB, and the clean files are 50-95% smaller.
 
-## Subagent brief (step 7)
+## Page object brief
 
-Use this brief for each page object. Follow step 7 for parallelism.
+Apply this procedure to each page object. If work runs in parallel,
+assign each class to one owner to avoid overlapping edits.
 
 ```
 Project root: <root>. Items: base/items.py (<item class>).

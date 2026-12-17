@@ -1,9 +1,10 @@
 # Platform APIs
 
-Probe only sites that sell products. One probe costs one request, so
-probe when unsure. Before you write HTML selectors for a shop's listing
-page, probe for these platforms. If one matches, the list page
-object parses JSON with `json.loads(self.response.body)`. Probe through `savefixture` only.
+Use the verified platform, endpoint and pagination from the
+[handoff](../../web-scraping-references/references/handoff.md).
+Capture the list fixture through `savefixture`. Parse JSON with
+`json.loads(self.response.body)`. If the response contradicts the handoff,
+record the mismatch for Scout before switching sources.
 
 Helpers used below:
 
@@ -23,19 +24,13 @@ def with_param(url: str, key: str, value: int) -> str:
 
 ## Shopify
 
-Detect: write the stub list page object with
-`@handle_urls("<domain>/products.json")`, then:
+Register `@handle_urls("<domain>/products.json")` on the list page object.
+Capture the verified URL and check for a `products` array.
 
 ```bash
 uv run scrapy savefixture base.pages.<file>.<Prefix>BookListPage \
   "https://<domain>/products.json?limit=250"
 ```
-
-- Body is JSON with a `"products"` array: the site is Shopify. Keep the
-  fixture; it is the list page fixture.
-- Anything else, or a failure: not Shopify. A 404 saves no directory;
-  delete a directory only if one was saved. Switch `handle_urls` to the
-  HTML listing pattern and use HTML.
 
 ```python
 @handle_urls("example.com/products.json")
@@ -66,15 +61,9 @@ class ExampleBookListPage(WebPage, Returns[BookList]):
 
 ## Ecwid
 
-Detect: search the raw HTML listing fixture for `ecwidStoreID`. Search the
-raw `<Response>-body.html`. Why: clear-html strips the `<script>` tags
-that hold it.
+Use the verified store ID and category from the handoff. Supply the
+public storefront token at runtime. Redact tokens from saved artifacts.
 
-- Store ID: `ecwidStoreID = "..."`, or the number in CDN image URLs
-  `d2j6dbq0eux0bg.cloudfront.net/images/{storeId}/...`.
-- Public token: first `public_[A-Za-z0-9]+` not scoped to a named app. If
-  none exists, use the one under `appsPublicTokens`.
-- Category ID: class `ecwid-productBrowser-CategoryPage-{categoryId}`.
 - Start URL: `https://app.ecwid.com/api/v3/{storeId}/products?categoryId={categoryId}&enabled=true&limit=100&token={publicToken}`.
   Save the list fixture against this URL.
 - `handle_urls`: `"app.ecwid.com/api/v3/{storeId}/products"`. Add
@@ -98,14 +87,11 @@ that hold it.
 
 ## WooCommerce
 
-Detect: the raw listing fixture contains `wp-content/plugins/woocommerce`.
-The Store API is public and needs no key.
-
 - Start URL: `https://<domain>/wp-json/wc/store/v1/products?per_page=100`.
   Keep a subdirectory install path, for example `/shop/wp-json/...`.
 - `handle_urls`: `"<domain>/wp-json/wc/store/v1/products"`.
-- Body is a JSON array. A 401, 403, 404, or HTML body means the API is
-  disabled: use HTML.
+- Expect a JSON array. Report a 401, 403, 404 or HTML response as a
+  capture failure. These responses alone cannot prove the API is disabled.
 - Paginate with `page=N` until a page has fewer than 100 products.
   `per_page` above 100 or below 1 returns 400.
 - Item URLs come from `permalink`. Prices in `prices` are integer strings in
@@ -128,10 +114,6 @@ The Store API is public and needs no key.
         page = int(parse_qs(urlparse(url).query).get("page", ["1"])[0])
         return with_param(url, "page", page + 1)
 ```
-
-## No platform found
-
-Use HTML selectors on `WebPage`. Change the fetch method only with evidence.
 
 ## Algolia
 

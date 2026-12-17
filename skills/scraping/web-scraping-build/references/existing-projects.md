@@ -1,7 +1,11 @@
 # Existing-project migration
 
-Do not edit an existing project until the user approves a complete migration
-plan. If the user declines, stop without changes.
+Use this procedure only for a migration. For a field or domain extension,
+follow the [Build workflow](../SKILL.md#workflow). For a regression,
+use [Ops](../../web-scraping-ops/SKILL.md).
+
+Before migration edits, obtain approval for the complete plan. If the
+user declines, stop without changes.
 
 ## Inspect
 
@@ -37,7 +41,7 @@ Write a plan that names the exact files and covers:
 - compatible Python, Scrapy, scrapy-poet, and web-poet versions
 - uv dependency manifest and lockfile changes
 - conversion to uv when the project uses another package manager
-- uv command wiring in Dockerfiles, CI, and deployment
+- uv commands in project CI and runtime changes to hand to Deploy
 - configuring scrapy-poet discovery and fixture paths
 - replacing every page-object fixture with `scrapy savefixture`
 - making each fetch method work identically in `savefixture` and normal crawls
@@ -72,7 +76,8 @@ and compare them with the baseline.
 
 Use uv for dependency management and lockfiles. Run later validation tools and
 Scrapy commands through `uv run`.
-Update Dockerfiles, CI, and deployment commands only where uv requires it.
+Update project CI only where uv requires it. Give Dockerfile and deployment
+changes to [Deploy](../../web-scraping-deploy/SKILL.md) for runtime verification.
 Preserve production inputs, outputs, side effects, and runtime behavior.
 
 ## Migrate
@@ -123,7 +128,8 @@ response or old and new outputs differ. Do not remove the working path.
 
 ## TLS migration
 
-Propose a TLS client for domains still using the built-in HTTP transport.
+For domains using the built-in HTTP transport, request a verified TLS
+client from Scout before proposing a replacement.
 Wait for migration approval. Before switching production traffic, prove
 exact fixture parity for each affected variant.
 

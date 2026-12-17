@@ -1,7 +1,7 @@
 # Single extract
 
 Use this route only for one run with a verified public source. If the
-user needs recurring runs, write the handoff and route to build.
+user needs recurring runs, write the handoff and route to Build.
 Follow [access approvals](../../web-scraping-references/references/legal-ethics.md).
 Use the default HTTP client in [the registry](../../web-scraping-references/references/toolbox.md).
 If the probe rules it out, use the verified transport instead.

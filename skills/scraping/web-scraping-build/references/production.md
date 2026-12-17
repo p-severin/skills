@@ -2,9 +2,9 @@
 
 For a new project, add these parts only when the user asks for production
 output. During an existing-project migration, preserve its production layer.
-The approved uv conversion may update Dockerfiles, CI, and deployment commands
-only where required. Preserve production behavior. Treat every other production
-change as a separate feature request.
+If an approved uv conversion requires runtime changes, send the new
+commands to [Deploy](../../web-scraping-deploy/SKILL.md). Preserve production
+behavior during migration.
 
 ## Data stages
 
@@ -15,9 +15,8 @@ Follow `../../web-scraping-references/references/lifecycle.md` and
 - stable IDs, source URL, fetched timestamp, run ID, schema version
 - raw samples and failures for replay
 
-Implement each stage as an item pipeline or a Scrapy extension, not as
-code in the spider. Write an operator runbook from
-`../../web-scraping-references/references/operator-runbook.md`.
+Implement each stage as an item pipeline or a Scrapy extension. Give
+Deploy the output paths and settings for the operator runbook.
 
 ## Structured logs (structlog)
 
@@ -28,8 +27,7 @@ its root formatter from `LOG_ROOT_FORMATTER`. Point that setting at a structlog
 formatter. Scrapy's `LOG_LEVEL`, `LOG_FILE`, and closing stats keep working. Do
 not set `LOG_ENABLED = False` in this setup.
 
-During an existing-project migration, preserve tested logging behavior. Change
-production files only for required uv command wiring.
+During an existing-project migration, preserve tested logging behavior.
 
 ```python
 # base/logs.py
@@ -83,8 +81,7 @@ log.info("item_dropped", url=item.url, reason="no_price")
 ## SQLite output (opt-in)
 
 For a new project, add SQLite only when the user asks. Otherwise feeds write
-JSONL. In an existing project, preserve storage behavior. Change production
-files only for required uv command wiring.
+JSONL. In an existing project, preserve storage behavior.
 
 - Store record items only. Pass list items through unchanged.
 - Read the path from `SQLITE_DB_PATH`, default `output.db`. Build the
@@ -229,7 +226,7 @@ class ParquetPipeline:
 
 ## Deploy
 
-Docker, cron, stats JSON, and alerts belong to `scrapy-deploy`.
+Docker, cron, stats JSON, and alerts belong to `web-scraping-deploy`.
 
 ## Retry challenges and respect server delays
 

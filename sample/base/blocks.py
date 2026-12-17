@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/assets/blocks.py
+../../skills/scraping/web-scraping-build/assets/blocks.py

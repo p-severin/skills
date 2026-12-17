@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/scripts/clean_fixture.py
+../../skills/scraping/web-scraping-build/scripts/clean_fixture.py

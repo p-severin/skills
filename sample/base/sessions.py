@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/assets/sessions.py
+../../skills/scraping/web-scraping-build/assets/sessions.py

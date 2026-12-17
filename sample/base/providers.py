@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/assets/providers.py
+../../skills/scraping/web-scraping-build/assets/providers.py

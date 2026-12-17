@@ -17,3 +17,8 @@ skill picker. After selection, the agent performs the skill automatically.
 
 A model-invoked skill may run after the agent selects it from the task context.
 The user does not need to name the skill.
+
+## Scraping
+
+Use the [scraping glossary](skills/scraping/web-scraping-references/references/glossary.md)
+for sources, transports, records and quality metrics.

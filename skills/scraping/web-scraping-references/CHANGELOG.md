@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0
+
+Define shared scraping terms and route mixed requests by ownership.
+Distinguish source coverage from output fill rate.
+
 ## 2.0.1
 
 List wreq, impit, and primp among the HTTP/TLS clients.

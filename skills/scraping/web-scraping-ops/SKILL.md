@@ -1,29 +1,32 @@
 ---
 name: web-scraping-ops
-description: "Use when a scraper already exists and the user wants a failing run diagnosed or a run audited before the data is trusted."
+description: "Use when auditing a scraper run, diagnosing an unexplained failure or restoring previously working scraper behavior."
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
+
 # Web Scraping Ops
 
 ## Goal
 
-Judge one run from its evidence. For an existing scraper, repair only
-the failed component and prove the repair on the same input.
+Assess one run or restore agreed behavior. Prove a repair by replaying
+the same input that exposed the regression.
 
-Choose tools only from `../web-scraping-references/references/toolbox.md`
-so diagnostics use the same tools as the crawl.
+## When to use
 
-## Choose Path
+For a trust question, audit only. Stop after the report. For a failure,
+diagnose first. Change code only within the requested repair scope.
 
-- If the user asks whether to trust output, audit only. Report the verdict
-  before proposing changes. A failed gate does not identify its cause.
-- If the scraper fails or the user requests a repair, reproduce the
-  failure and follow Diagnose and Fix.
-- If the original source no longer carries the required data, append the
-  failure to the handoff and route to scout. A selector cannot restore it.
+## Inputs
 
-## Audit a Run
+For an audit, collect the run ID, schema version, manifest, output,
+stats and available raw samples. Use the runbook to locate them.
+For a regression, establish expected behavior from a passing fixture,
+previous run or agreed field definition. Ask when these disagree.
+
+## Workflow
+
+### Audit a run
 
 1. Match the manifest, stats, output and raw evidence by run ID and
    schema version. Mixing stages changes record counts.
@@ -42,32 +45,33 @@ so diagnostics use the same tools as the crawl.
    Keep the verdict independent of history. If evidence is missing, name
    it and withhold the verdict until the inputs match.
 
-**Done when** the report names the run, verdict, supporting counts,
-affected fields and one next action.
+### Diagnose a failure
 
-## Diagnose and Fix
+1. Reproduce the problem with the smallest saved input. Compare expected
+   and actual values from the response through parsed and curated records.
+   Locate the first stage where they differ.
+2. Check the evidence before selecting a repair.
+   - For a request failure, inspect status, DNS, credentials, TLS, retries,
+     rate limits and [block evidence](../web-scraping-references/references/anti-bot.md).
+     Reproduce the configured request. Send an unverified replacement
+     transport to Scout.
+   - For a missing field, check the [source](../web-scraping-references/references/data-sources.md)
+     in the original response. If the same source still exposes the field,
+     repair its selector. If the source disappeared, follow Boundaries.
+   - For pagination or authentication failures, compare the current
+     request with the verified handoff. Preserve the agreed endpoint.
+   - For validation failures, compare the record with the agreed schema.
+     A lower threshold would hide the regression.
+   - For missing files, check the [storage policy](../web-scraping-references/references/storage-policy.md)
+     and the runbook before attributing the failure to extraction.
+3. For diagnosis alone, report the cause or missing evidence and stop.
+   For a requested repair, change only the failing component. Use the
+   steps below for a scrapy-poet page object.
 
-1. Reproduce on the smallest saved raw sample, failure payload, fixture, URL, or page that fails.
-2. Compare expected vs actual: status, response body, rendered DOM, network calls, manifest row, parsed row, curated row, audit finding.
-3. Classify the failure and load only the reference you need:
-   - fetch failure: check status, DNS, TLS, retries and rate limits.
-     If the transport is unverified, run
-     `../web-scraping-references/scripts/probe_clients.py` with `--expect`.
-     Follow `../web-scraping-references/references/legal-ethics.md` before
-     using `--browsers` or proxies.
-   - selector drift: `../web-scraping-references/references/data-sources.md`
-   - API, pagination or auth drift: `../web-scraping-scout/references/discovery.md`
-   - validation/schema drift: compare model, parsed output, and curated output
-   - storage failure: `../web-scraping-references/references/storage-policy.md`
-   - browser or proxy failure: `../web-scraping-references/references/anti-bot.md`
-4. For scrapy-poet selector drift, follow the repair steps below.
-   For other failures, change only the failing component.
-5. Replay the failure before and after the change to prove the fix.
+### Repair a scrapy-poet page object
 
-## Repair a scrapy-poet page object
-
-Read `../scrapy-build/references/fixtures.md` and
-`../scrapy-build/references/page-objects.md`. Keep the old fixture intact.
+Read `../web-scraping-build/references/fixtures.md` and
+`../web-scraping-build/references/page-objects.md`. Keep the old fixture intact.
 
 1. Run `scrapy savefixture` for the failing URL to capture a separate case.
    If a processor raises on missing input, temporarily return null for
@@ -80,19 +84,34 @@ Read `../scrapy-build/references/fixtures.md` and
    remove the superseded fixture in the same PR. Keep distinct variants.
    If a required field is missing, preserve both cases and report the gap.
 
-## Verify
+### Verify the repair
 
 Run the project's lint, type and fixture checks. Replay the failing case.
-If replay cannot prove access, run a bounded live sample. Re-audit the
-new output before trusting it.
+If replay cannot prove access, check [access rules](../web-scraping-references/references/legal-ethics.md)
+before a bounded live sample.
 
-**Done when** the fixture or regression test failed before the repair
-and passes now. Record the command and result.
+## Outputs
 
-If the extraction method is dead, append failing evidence to
-`recon/<target>/handoff.md` per
-`../web-scraping-references/references/handoff.md`. Route the updated
-report back to `web-scraping-scout`.
+Report the run ID, verdict or missing evidence, supporting counts,
+affected fields and one next action. For repairs, include the failing
+case, the change and the replay command with its result.
+
+## Done when
+
+An audit ties the verdict to matching inputs or names the evidence
+needed to issue it. A diagnosis identifies the first failing stage or
+a concrete blocker. The regression test fails before the repair and
+passes afterwards. Audit the new output before trusting it.
+
+## Boundaries
+
+- If the source disappeared, append dated evidence under Open decisions
+  in `recon/<target>/handoff.md` using the [contract](../web-scraping-references/references/handoff.md).
+  Ask `web-scraping-scout` to verify a replacement.
+- Give new fields, schema changes and verified replacement sources to
+  `web-scraping-build`. Restore existing behavior only.
+- Send image, schedule, runtime secret and alert faults to
+  `web-scraping-deploy` with redacted logs and a reproduction command.
 
 ## Gotchas
 
@@ -102,3 +121,9 @@ report back to `web-scraping-scout`.
 - Use `scripts/run_metrics.py` for fill rates. Manual counts can treat
   zero and false as missing.
 - Hand-written fixtures hide transport changes. Capture through Scrapy.
+
+## References
+
+- Choose diagnostic tools from `../web-scraping-references/references/toolbox.md`.
+- Use the [glossary](../web-scraping-references/references/glossary.md)
+  to distinguish source coverage from output fill rate.

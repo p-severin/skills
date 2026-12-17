@@ -54,8 +54,8 @@ class BooksSpider(scrapy.Spider):
 
 ## Adding a domain
 
-1. Write the domain's page objects and fixtures (New project flow steps 5-7).
-   Start with the cheapest reliable fetch method.
+1. Use the verified transport for the new domain. Follow the
+   [Build workflow](../SKILL.md#workflow) for page objects and fixtures.
 2. Append start URLs to `urls`.
 3. Add the hostname to `allowed_domains`.
 4. Update `CONCURRENT_REQUESTS` in `settings.py` for the new domain count.

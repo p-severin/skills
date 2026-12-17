@@ -2,7 +2,7 @@
 
 Use only the tools the target needs. The date records a version check,
 not a promise of target compatibility. Verify the target with a small
-sample. Remove failed options. Keep browsers only with build support.
+sample. Remove failed options. Keep browsers only with Build support.
 Read [access order](anti-bot.md) before escalation.
 
 ## HTTP transport
@@ -60,7 +60,7 @@ Read [access order](anti-bot.md) before escalation.
 
 | Tool | Status | Verified version | Verified date | Why |
 |---|---|---|---|---|
-| Scrapling MCP | fallback | 0.5.4 | 2026-12-17 | Sample responses using a Chrome profile. See [setup](../../web-scraping-scout/SKILL.md#scrapling-mcp). |
+| Scrapling MCP | fallback | 0.5.4 | 2026-12-17 | Sample responses using a Chrome profile. See [setup](../../web-scraping-scout/references/scrapling-mcp.md). |
 
 For remote CDP, RayoBrowse also requires a closed browser binary.
 Check the license and session limits before use. Keep webclaw in recon.

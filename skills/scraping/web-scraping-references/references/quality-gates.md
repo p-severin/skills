@@ -1,5 +1,8 @@
 # Quality Gates
 
+Use [fill rate](glossary.md#field-metrics) for run output. Source coverage
+alone cannot establish a verdict.
+
 ## Basic Audit Minimum
 
 Every meaningful run audit should report:

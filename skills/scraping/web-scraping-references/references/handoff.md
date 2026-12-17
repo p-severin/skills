@@ -9,9 +9,11 @@ by relative path. Remove secrets from payloads, headers and URLs.
 ## Target
 Scope, starting URLs, expected volume and freshness.
 ## Required fields
-Names, meanings, types and required coverage.
+Names, meanings, types and target coverage.
+State production fill rate thresholds separately when specified.
 ## Source route per field
-Source location, selector or payload path and verified coverage.
+Source location, selector or payload path, verified count, sample size
+and mismatches.
 ## Endpoints
 Methods, URLs, payloads, headers and authorization requirements.
 ## Verified transport
@@ -31,9 +33,10 @@ Robots and terms observations, data risks and approvals.
 ## Cost
 Requests, bytes, estimated runtime and paid costs.
 ## Open decisions
-Unresolved fields, constraints and next actions.
+Unresolved fields, constraints, next actions and the owner for each gap.
 ```
 
+Use the [glossary](glossary.md#field-metrics) to separate coverage from fill rate.
 Append dated failures under Open decisions. Include the failing URL,
 expected versus actual value, method tried and a link to redacted evidence.
 Preserve the previous findings.

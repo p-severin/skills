@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+Rename `scrapy-build` to `web-scraping-build`. Separate new behavior
+from regression repair and use verified sources from Scout.
+
 ## 1.2.0
 
 Add a toolbox that the skill selects from per fixture evidence:

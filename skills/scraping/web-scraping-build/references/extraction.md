@@ -6,12 +6,13 @@ to a fixture that needs it.
 
 ## Where the data lives
 
-Use [the shared source tree](../../web-scraping-references/references/data-sources.md)
-for each field. Check the original response before choosing a normalizer.
+Use the source recorded for each field. Compare the original response
+with the handoff before choosing a normalizer. Send conflicting evidence
+to Scout for [source review](../../web-scraping-references/references/data-sources.md).
 
 - Compare metadata values with the visible page in the fixture. Why: JSON-LD
   can hold a stale price or a different variant. If they differ, tell the
-  user and use the visible value.
+  user and resolve the discrepancy before changing the source.
 - `self.response.jmespath("products[].handle").getall()` works on JSON
   responses in web-poet. Use it instead of nested `.get()` chains.
 

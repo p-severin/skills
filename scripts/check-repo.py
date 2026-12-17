@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 sys.dont_write_bytecode = True
-from check_scraping import check_scraping
+from check_scraping import SCRAPING_SKILLS, check_scraping
 from check_plugins import check_plugins, check_readme_plugins
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,13 +29,7 @@ SPEC_FIELDS = {
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 GROUPS = {
-    "scraping": (
-        "web-scraping-scout",
-        "web-scraping-ops",
-        "web-scraping-references",
-        "scrapy-build",
-        "scrapy-deploy",
-    ),
+    "scraping": SCRAPING_SKILLS,
     "engineering": (
         "hook-setup",
         "issue-loop",
@@ -502,6 +496,11 @@ def main(argv: list[str] | None = None) -> int:
     check_ci(errors)
     check_portable_scripts(errors)
     check_scraping(ROOT, errors)
+    subprocess.run(
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts"],
+        cwd=ROOT,
+        check=True,
+    )
     check_links(errors)
 
     if errors:
