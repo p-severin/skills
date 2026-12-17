@@ -31,7 +31,7 @@ belong to page objects and spiders, so the scaffold stays reusable.
 
 ```bash
 uv init --bare
-uv add scrapy scrapy-poet web-poet attrs clear-html
+uv add 'scrapy>=2.20' 'scrapy-poet>=0.28' 'web-poet>=0.25' attrs clear-html
 uv add --dev pytest ruff ty
 uv run scrapy startproject base .
 cp <skill-dir>/assets/client_handler.py base/handlers.py
@@ -45,6 +45,7 @@ Append this section at the end of `pyproject.toml`:
 ```toml
 [tool.pytest.ini_options]
 pythonpath = ["."]
+addopts = "--web-poet-field-mode=per-field"
 ```
 
 Why: pytest must import `base` while it collects fixture tests.

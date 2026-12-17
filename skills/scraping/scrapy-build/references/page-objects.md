@@ -68,7 +68,16 @@ class BooksToscrapeBookPage(WebPage, Returns[Book]):
         return self.css("h1::text").get()
 ```
 
-- Every data field uses `@field`. Never `@property`.
+- For one selector, import `css_get` from `web_poet` and use
+  `name = field(css_get("h1::text"), out=[str.strip])`. Use `css_getall`
+  for lists. XPath equivalents are `xpath_get` and `xpath_getall`.
+  If frostwork rejects a selector at class definition, use a method.
+- Use `@field` methods for combined logic. Never use `@property`.
+- For multiple layouts, decorate the registered page with `@layout_switch()`
+  below `@handle_urls`. In `get_layout()`, use `self.response.css()` to avoid recursive layout selection
+  and return a layout page instance built with `self.response`.
+  The selected layout supplies item fields. Keep shared fallbacks on the
+  registered page. Save one fixture per layout.
 - Declare the item with `Returns[Item]`. Never define `to_item()`.
 - `url` returns `str(self.response.url)`. Why: `response.url` is a
   `ResponseUrl` object, not a string. ty accepts the intended `@field`
