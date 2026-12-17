@@ -24,7 +24,6 @@ Load only the file the workflow needs.
 - For access failures, read `references/anti-bot.md` and use `scripts/block_markers.py`.
 
 - `references/lifecycle.md`: feasibility vs production, raw/parsed/curated/manifest/audit.
-- `references/framework-choice.md`: Scrapy, standalone, and browser/API decisions.
 - `references/storage-policy.md`: JSONL, Parquet, DuckDB, Postgres, retention and append-only runs.
 - `references/quality-gates.md`: audits, acceptance checks, run-to-run comparisons.
 - `references/legal-ethics.md`: advisory risk notes and escalation boundaries.

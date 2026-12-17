@@ -5,6 +5,11 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(r"\bcrawlee\b", re.I | re.M),
+        {"web-scraping-references/references/lifecycle.md"},
+        "route unsupported interactions to the user",
+    ),
+    (
         re.compile(
             r"\b(?:pydantic|ItemLoader|MapCompose)\b|Scenario Validation", re.I | re.M
         ),
