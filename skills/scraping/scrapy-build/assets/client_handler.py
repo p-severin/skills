@@ -1,6 +1,6 @@
 """Scrapy download handler for TLS-impersonating HTTP clients.
 
-Copy to `base/handlers.py`. Requires Scrapy >= 2.14. Install only the clients
+Copy to `base/handlers.py`. Requires Scrapy >= 2.20. Install only the clients
 the project selects. Request metadata overrides domain and default settings.
 
     meta["http_client"] = "curl_cffi" | "wreq" | "impit" | "primp"
