@@ -15,7 +15,10 @@ class Mixed(scrapy.Spider):
                     "browser": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
                 },
                 "PLAYWRIGHT_DOMAINS": ["quotes.toscrape.com"],
-                "DOWNLOADER_MIDDLEWARES": {"base.browser.BrowserMiddleware": 90},
+                "DOWNLOADER_MIDDLEWARES": {
+                    **settings.getdict("DOWNLOADER_MIDDLEWARES"),
+                    "base.browser.BrowserMiddleware": 90,
+                },
             },
             priority="spider",
         )
