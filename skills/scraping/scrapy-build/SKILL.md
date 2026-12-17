@@ -27,6 +27,8 @@ Local recommendations drift from the registry.
 - Project mode: new project or existing-project migration.
 - Fetch constraints: cost, browser, proxy, API, and deployment limits.
 - For new projects, Zyte API is off unless the user asks.
+- For recurring targets with validators in the handoff, read
+  `references/production.md` before enabling the HTTP cache.
 - For new projects, the production layer is off unless the user asks.
   Read `references/fetching.md` and `references/production.md`.
 

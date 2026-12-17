@@ -31,3 +31,9 @@ The tar stream resolves asset links and excludes the local environment.
 Run `docker run --rm scraping-sample crawl mixed -s DOWNLOAD_TIMEOUT=20`.
 When enabling additional local backends, include their build flags from
 [deployment](../skills/scraping/scrapy-deploy/SKILL.md).
+
+For revalidation, serve a freshly touched HTML fixture as index.html with
+`python3 -m http.server 18758 --bind 127.0.0.1` from a temporary directory.
+Run `uv run scrapy crawl revalidate -s HTTPCACHE_DIR=<absolute-temp-path>`
+twice from sample. Reuse the cache path. Expect 304 and fewer downloaded
+bytes on the second run, with the same item size.

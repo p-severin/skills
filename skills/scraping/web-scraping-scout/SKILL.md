@@ -27,6 +27,8 @@ Get required fields, nice-to-haves, target volume (records/day), freshness, and 
    For blocks, read `../web-scraping-references/references/anti-bot.md`.
 
 
+- Record ETag and Last-Modified presence for each endpoint in the handoff.
+  Build needs these validators for conditional requests.
 - Fetch the URL and classify: status, redirects, login, bot-check, SPA shell, visible data.
 - Enumerate URLs: sitemaps (`Sitemap:` in robots, `/sitemap.xml`, indexes, news/product sitemaps). Count URLs and check `lastmod` freshness.
 - Map categories, filters, and search pagination. Find result caps and how to split queries under them. Note listing IDs and whether detail URLs can be built from them.

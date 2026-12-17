@@ -252,3 +252,32 @@ Exclude control items, because they would lower record fill rates.
 At `QUALITY_MIN_ITEMS` (default 50), the pipeline starts checking each
 item. A failure closes the spider with `quality_fill_rate`. Inspect
 `quality/fill_rate/<field>` and the raw fixture before resuming.
+
+## Recurring public crawls
+
+Read the conditional request section of the [handoff](../../web-scraping-references/references/handoff.md).
+Enable caching only for recurring public endpoints with ETag or Last-Modified.
+If both are absent or unverified, leave it off. Exclude private and session
+traffic with `dont_cache=True`. A shared cache could replay private data.
+
+```python
+from scrapy.settings.default_settings import RETRY_HTTP_CODES
+
+HTTPCACHE_ENABLED = True
+HTTPCACHE_SCOPE = "spider"
+HTTPCACHE_POLICY = "scrapy.extensions.httpcache.RFC2616Policy"
+HTTPCACHE_IGNORE_HTTP_CODES = list(RETRY_HTTP_CODES)
+```
+
+If the project overrides retries, use its list. Scrapy 2.20's RFC policy
+does not read the ignore list. For explicit exclusions, subclass the policy,
+reject those statuses in `should_cache_response` and delegate the rest.
+Persist the cache directory between runs. Keep separate caches for
+incompatible request fingerprints.
+
+On stale entries Scrapy sends If-None-Match or If-Modified-Since.
+A 304 refreshes headers and reuses the saved body. Compare two runs of
+the same spider. Count bytes before cache substitution by placing
+`scrapy.downloadermiddlewares.httpcache.HttpCacheMiddleware` at 810,
+before the existing stats middleware. Do not register a second collector. Otherwise
+stats can count the replayed 200 body. Check the server log for 304.
