@@ -26,7 +26,7 @@ Read [access order](anti-bot.md) before escalation.
 
 | Tool | Status | Verified version | Verified date | Why |
 |---|---|---|---|---|
-| Scrapy HttpProxyMiddleware | fallback | 2.20.0 | 2026-12-17 | Only for approved proxy access. Set request metadata. |
+| Scrapy request proxy metadata | fallback | 2.20.0 | 2026-12-17 | Only for approved proxy access. Set request metadata. |
 
 ## Extraction
 
