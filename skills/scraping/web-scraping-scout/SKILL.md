@@ -69,9 +69,10 @@ Route after the report:
 
 - Recurring, production, or operational scraper: `scrapy-build`
 - Existing scraper broken, output empty, or run quality review: `web-scraping-ops`
-- Small one-off extract: write a minimal standalone Python script without scaffolding a Scrapy project
+- For a single extract, read `references/one-off.md`.
 
-Load shared workflow references only as needed: `../web-scraping-references/references/lifecycle.md`, `../web-scraping-references/references/framework-choice.md`, `../web-scraping-references/references/toolbox.md`.
+If the requested interaction exceeds Scrapy's scope, follow
+`../web-scraping-references/references/lifecycle.md` before proceeding.
 
 ## Scrapling MCP
 

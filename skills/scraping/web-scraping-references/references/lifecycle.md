@@ -1,11 +1,25 @@
-# Scraping Lifecycle
+# Scraping lifecycle
 
-## Phases
+| Skill | Question | Artifact |
+|---|---|---|
+| web-scraping-scout | Where is each field and what does access cost? | [Handoff](handoff.md) or one-off script |
+| scrapy-build | How do we build or extend a tested crawler? | Project, lock and fixture tests |
+| scrapy-deploy | How does the project run unattended? | Image, schedule, monitors and runbook |
+| web-scraping-ops | Can we trust this run? | Verdict, evidence and targeted repair |
+| web-scraping-references | Which shared rule applies? | Contract or shared script |
 
-- Feasibility: prove whether data can be extracted, which source works, approximate speed, blockers, and recommended production path.
-- Production design: decide framework, storage, audit, deployment, risk, retention, and approval before implementation.
-- Production implementation: build the approved Scrapy/Crawlee/rare standalone project.
-- Operation: run, audit, compare with previous good run, debug from saved evidence when possible.
+Start new targets in scout. Send the handoff to build and the tested
+project to deploy. Pass the runbook, outputs and stats to ops.
+For broken crawlers, start in ops. Repair against build fixtures.
+If the source disappears, append failing evidence to the handoff for scout.
+Load shared references by path at the decision that needs them.
+
+## Choose a route
+
+- Recurring scrape: use Scrapy so build and ops can replay fixtures.
+- Single run: use [scout's one-off recipe](../../web-scraping-scout/references/one-off.md).
+- If an interaction-heavy site exceeds Scrapy's scope, stop and ask the user.
+  There is no Crawlee workflow.
 
 ## Data Stages
 

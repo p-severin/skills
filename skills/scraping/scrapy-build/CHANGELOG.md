@@ -25,7 +25,7 @@ infrastructure during migration.
 
 ## 1.0.3
 
-Update boundary pointers after retiring `crawlee-build` and `web-scraping-simple`.
+Update boundary pointers after retiring the second framework and `web-scraping-simple`.
 
 ## 1.0.2
 
