@@ -245,3 +245,28 @@ A block replaces the cookie jar, sticky proxy and fixed profile together.
 Late responses from an old session cannot invalidate its successor.
 `SESSION_MAX_REQUESTS` defaults to zero (no count limit). Set a positive
 count only for a provider with bounded sessions.
+
+## Authorized login
+
+Use the approved login URL and credentials from the environment. Preserve
+CSRF fields from the form. Verify a signed-in marker before scheduling
+data requests. Never save login responses or credentials in fixtures.
+
+```python
+import os
+from scrapy import FormRequest, Request
+
+async def start(self):
+    yield Request(self.login_url, callback=self.login, meta={"cookiejar": "account"})
+
+async def login(self, response):
+    yield FormRequest.from_response(
+        response, formdata={"username": os.environ["SITE_USER"],
+                            "password": os.environ["SITE_PASSWORD"]},
+        meta={"cookiejar": "account"}, callback=self.after_login,
+    )
+```
+
+For approved cookie input use `Request(..., cookies=cookies)` on the
+authorized host. Pass the same cookiejar explicitly to later requests.
+Scope bearer headers to the authorized API origin and stop on expiry.

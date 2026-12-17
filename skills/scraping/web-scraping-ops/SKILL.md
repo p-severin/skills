@@ -37,12 +37,10 @@ Local recommendations drift from the registry.
 2. Compare expected vs actual: status, response body, rendered DOM, network calls, manifest row, parsed row, curated row, audit finding.
 3. Classify the failure and load only the reference you need:
    - fetch failure: status, timeout, retry exhaustion, DNS, TLS, proxy, rate limit
-   - selector/parser drift: `../web-scraping-scout/references/parsers.md`
-   - API contract drift: `../web-scraping-scout/references/api-scraping.md`
-   - pagination drift: `../web-scraping-scout/references/pagination.md`
+   - selector drift: `../web-scraping-references/references/data-sources.md`
+   - API, pagination or auth drift: `../web-scraping-scout/references/discovery.md`
    - validation/schema drift: compare model, parsed output, and curated output
    - storage failure: `../web-scraping-references/references/storage-policy.md`
-   - auth/login failure: `../web-scraping-scout/references/auth.md`
    - browser or proxy failure: `../web-scraping-references/references/anti-bot.md`
 4. Fix the narrow cause; avoid rewriting from scratch unless the current method is dead.
 5. Add a regression check when practical: saved HTML/API fixture, replay test, sample output assertion, or smoke command.

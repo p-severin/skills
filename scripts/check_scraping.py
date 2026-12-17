@@ -5,6 +5,11 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(r"\b(?:start_requests|WebFetch)\b", re.I | re.M),
+        set(),
+        "use async start and verified clients",
+    ),
+    (
         re.compile(r"\bTWISTED_REACTOR\b", re.I | re.M),
         {"scrapy-build/references/existing-projects.md"},
         "use the Scrapy 2.20 default reactor",
@@ -85,6 +90,10 @@ def check_scraping(root: Path, errors: list[str]) -> None:
         if path.name == "SKILL.md" and path.parent.name != "web-scraping-references":
             if "../web-scraping-references/references/toolbox.md" not in text:
                 errors.append(f"{rel}: missing tool registry pointer")
+        if rel.startswith("web-scraping-scout/") and re.search(
+            r"(?:import scrapy|from scrapy|scrapy\.Request)", text
+        ):
+            errors.append(f"{rel}: keep Scrapy code in build")
         for pattern, owners, reason in SCRAPING_RULES:
             if rel not in owners and pattern.search(text):
                 errors.append(f"{path.relative_to(root.parent.parent)}: {reason}")

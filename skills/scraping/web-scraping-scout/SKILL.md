@@ -30,17 +30,12 @@ Get required fields, nice-to-haves, target volume (records/day), freshness, and 
 - Fetch the URL and classify: status, redirects, login, bot-check, SPA shell, visible data.
 - Enumerate URLs: sitemaps (`Sitemap:` in robots, `/sitemap.xml`, indexes, news/product sitemaps). Count URLs and check `lastmod` freshness.
 - Map categories, filters, and search pagination. Find result caps and how to split queries under them. Note listing IDs and whether detail URLs can be built from them.
-- Check embedded data: JSON-LD, `__NEXT_DATA__`, `__NUXT__`, `__PRELOADED_STATE__`, Apollo state, inline `<script>` JSON.
-- Inspect XHR/fetch/GraphQL in a real browser or HAR on listing and detail pages; also check mobile app APIs. Read `references/api-scraping.md` and `references/pagination.md` when the path is unclear.
+- Follow `references/discovery.md` for API, pagination and auth detection.
+- Map each field with `../web-scraping-references/references/data-sources.md`.
 
-Temporary recon snippets are allowed. Do not create the final project.
+## 4. Extraction route
 
-## 4. Extraction route, cheapest first
-
-1. Public or hidden JSON API (REST, XHR, GraphQL, mobile).
-2. Data embedded in HTML.
-3. Plain HTML parsing with selectors.
-4. Browser rendering only if 1–3 fail. If needed, use the browser only to obtain cookies, then replay with a TLS-impersonating HTTP client.
+Use the shared tree above to choose a source for each required field.
 
 For each candidate, record: endpoint, required headers/cookies/tokens, pagination, page size, and whether it works without login.
 

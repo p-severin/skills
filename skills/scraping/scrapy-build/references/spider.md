@@ -60,3 +60,32 @@ class BooksSpider(scrapy.Spider):
 3. Add the hostname to `allowed_domains`.
 4. Update `CONCURRENT_REQUESTS` in `settings.py` for the new domain count.
 5. Rename the spider class and file if the name no longer fits its scope.
+
+## API pagination
+
+For link pagination, use the list callback above. For numbered pages,
+build the next URL in the list page object and stop at the last page.
+For a cursor API, map its cursor into the list item. Stop on missing or
+repeated cursors. Use the verified payload shape. Example for a JSON API:
+
+```python
+from scrapy.http import JsonRequest
+
+async def start(self):
+    for url in self.urls:
+        yield JsonRequest(url, data={"limit": 20}, callback=self.parse_page)
+
+async def parse_page(self, response, listing: ProductList):
+    for url in listing.item_urls or []:
+        yield response.follow(url, callback=self.parse_item)
+    cursor = listing.cursor
+    if cursor and cursor not in self.seen:
+        self.seen.add(cursor)
+        yield JsonRequest(response.url, data={"limit": 20, "after": cursor},
+                          callback=self.parse_page)
+```
+
+Initialize `self.seen` per listing. Extend the item schema explicitly for
+a cursor that cannot be represented as a next link. For infinite scroll
+without an endpoint, bound browser actions by a record limit and stop
+when the last record ID stops changing.
