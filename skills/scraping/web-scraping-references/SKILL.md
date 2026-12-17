@@ -13,6 +13,8 @@ Load only the file the workflow needs.
 
 ## References
 
+- To locate field values, read `references/data-sources.md`.
+
 - For access failures, read `references/anti-bot.md` and use `scripts/block_markers.py`.
 
 - `references/lifecycle.md`: feasibility vs production, raw/parsed/curated/manifest/audit.

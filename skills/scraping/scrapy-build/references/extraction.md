@@ -6,26 +6,8 @@ to a fixture that needs it.
 
 ## Where the data lives
 
-Search the raw `<Response>-body.html` fixture in this order. Take the first
-source that holds the field with the value the page shows.
-
-```text
-Platform API matched (platform-apis.md)?
-├── Yes → JSON page object, self.response.jmespath(...)
-└── No → JSON endpoint visible in the browser's network tab?
-    ├── Yes → request it directly, self.response.jmespath(...)
-    └── No → data inside a <script>?
-        ├── Valid JSON (JSON-LD, __NEXT_DATA__) → json.loads
-        ├── JS object literal (unquoted keys, single quotes) → chompjs
-        └── No → microdata, RDFa, or OpenGraph?
-            ├── Yes → extruct
-            └── No → visible HTML?
-                ├── Record fields → Parsel CSS/XPath (default)
-                └── Long article body → trafilatura
-```
-
-Why this order: structured sources survive redesigns that break CSS
-selectors. Mix sources per field when one source lacks a field.
+Use [the shared source tree](../../web-scraping-references/references/data-sources.md)
+for each field. Check the original response before choosing a normalizer.
 
 - Compare metadata values with the visible page in the fixture. Why: JSON-LD
   can hold a stale price or a different variant. If they differ, tell the
