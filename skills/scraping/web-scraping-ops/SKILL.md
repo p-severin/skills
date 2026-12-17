@@ -47,8 +47,29 @@ passing transport. Include `--browsers` only with approval.
    - validation/schema drift: compare model, parsed output, and curated output
    - storage failure: `../web-scraping-references/references/storage-policy.md`
    - browser or proxy failure: `../web-scraping-references/references/anti-bot.md`
-4. Fix the narrow cause; avoid rewriting from scratch unless the current method is dead.
-5. Add a regression check when practical: saved HTML/API fixture, replay test, sample output assertion, or smoke command.
+4. For scrapy-poet selector drift, follow the repair steps below.
+   For other failures, change only the failing component.
+5. Replay the failure before and after the change to prove the fix.
+
+## Repair a scrapy-poet page object
+
+Read `../scrapy-build/references/fixtures.md` and
+`../scrapy-build/references/page-objects.md`. Keep the old fixture intact.
+
+1. Run `scrapy savefixture` for the failing URL to capture a separate case.
+   If a processor raises on missing input, temporarily return null for
+   that field. Capture again. A failed extraction can prevent fixture creation.
+2. Check the raw response. Change only the affected selector and restore
+   the processor. A cleaned response can omit attributes used by selectors.
+3. Compare actual field values with the raw response and the old case.
+   Save verified values in `output.json`. Replay all variants per field.
+4. When both cases cover the same non-empty fields and parity passes,
+   remove the superseded fixture in the same PR. Keep distinct variants.
+   If a required field is missing, preserve both cases and report the gap.
+
+## Gotchas
+
+- A hand-written fixture hides transport changes. Capture through Scrapy.
 
 ## Verify
 
