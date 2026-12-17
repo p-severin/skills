@@ -89,3 +89,19 @@ Initialize `self.seen` per listing. Extend the item schema explicitly for
 a cursor that cannot be represented as a next link. For infinite scroll
 without an endpoint, bound browser actions by a record limit and stop
 when the last record ID stops changing.
+
+## Convert a captured request
+
+Remove cookies, credentials and personal data from Copy as cURL first.
+Scrapy 2.20 takes a positional command. The `scrapy genrequest --curl`
+form fails with an unknown option. Pass one quoted string:
+
+```bash
+uv run scrapy genrequest 'curl https://example.org/search -H "Content-Type: application/json" --data "{}"'
+```
+
+Check the generated method, URL, body and required headers. Remove browser
+headers supplied by the transport. Keep secrets in the environment.
+For fixture capture, use a project downloader middleware to replace only
+the matching savefixture GET with the verified request. Preserve callback
+and metadata with `request.replace`. Guard against replacing the POST again.

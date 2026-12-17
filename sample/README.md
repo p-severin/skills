@@ -17,3 +17,11 @@ uv run scrapy crawl mixed -s PLAYWRIGHT_BROWSER_PROVIDER=base.providers.Patchrig
 uv run scrapy crawl mixed -s PLAYWRIGHT_BROWSER_TYPE=firefox -s PLAYWRIGHT_BROWSER_PROVIDER=base.providers.CamoufoxBrowserProvider -s 'PLAYWRIGHT_LAUNCH_OPTIONS={"headless":true}'
 uv run scrapy crawl mixed -s PLAYWRIGHT_CDP_URL=http://127.0.0.1:9222
 ```
+
+To refresh the Algolia example, set DEMO_SEARCH_KEY to the search-only
+key in [Algolia’s public Vue demo](https://www.algolia.com/developers/web-instantsearch-vue).
+Run the following command. Never commit the key.
+
+```sh
+uv run scrapy savefixture base.pages.algolia.SearchPage 'https://b1g2gm9ng0-dsn.algolia.net/1/indexes/*/queries'
+```

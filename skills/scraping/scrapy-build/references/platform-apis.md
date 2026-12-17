@@ -132,3 +132,29 @@ The Store API is public and needs no key.
 ## No platform found
 
 Use HTML selectors on `WebPage`. Change the fetch method only with evidence.
+
+## Algolia
+
+Use the verified endpoint from discovery, including any site proxy.
+Send POST with JSON and the approved application ID and search-only key
+in `x-algolia-application-id` and `x-algolia-api-key`. Keep the index,
+query and filters from the capture. The first request maps to results[0].
+
+```json
+{"requests":[{"indexName":"demo_ecommerce","params":"query=&page=0&hitsPerPage=2"}]}
+```
+
+```python
+from web_poet import WebPage, Returns, field
+
+
+class SearchPage(WebPage, Returns[Results]):
+    @field
+    def names(self) -> list[str]:
+        result = json.loads(self.response.body)["results"][0]
+        return [hit["name"] for hit in result["hits"]]
+```
+
+Define Results with a names list. For pagination, stop before page
+`nbPages`. Keep separate result sets for batched queries.
+See [request capture](spider.md#convert-a-captured-request).

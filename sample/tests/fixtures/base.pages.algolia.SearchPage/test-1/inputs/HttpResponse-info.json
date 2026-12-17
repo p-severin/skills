@@ -1,0 +1,64 @@
+{
+  "_encoding": "utf-8",
+  "headers": [
+    [
+      "Server",
+      "nginx"
+    ],
+    [
+      "Date",
+      "Thu, 17 Dec 2026 14:22:34 GMT"
+    ],
+    [
+      "Content-Type",
+      "application/json; charset=UTF-8"
+    ],
+    [
+      "Connection",
+      "keep-alive"
+    ],
+    [
+      "X-Alg-PT",
+      "1"
+    ],
+    [
+      "Accept-Encoding",
+      "deflate, gzip"
+    ],
+    [
+      "Cache-Control",
+      "no-store"
+    ],
+    [
+      "Correlation-ID",
+      "B1G2GM-21hba-EVA5M9p3PhI"
+    ],
+    [
+      "Access-Control-Expose-Headers",
+      "Correlation-ID"
+    ],
+    [
+      "Access-Control-Allow-Origin",
+      "*"
+    ],
+    [
+      "Timing-Allow-Origin",
+      "*"
+    ],
+    [
+      "X-Content-Type-Options",
+      "nosniff"
+    ],
+    [
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    ],
+    [
+      "Content-Disposition",
+      "inline; filename=a.txt"
+    ]
+  ],
+  "status": 200,
+  "type": "HttpResponse",
+  "url": "https://b1g2gm9ng0-dsn.algolia.net/1/indexes/*/queries"
+}
