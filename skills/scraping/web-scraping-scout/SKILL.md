@@ -7,72 +7,99 @@ metadata:
 ---
 # Web Scraping Scout
 
-Use this first for a new or unclear target, or before redesigning a scraper. Probe with small requests. Do not build the final crawler or structured PoC here.
+## Goal
 
-Choose tools only from `../web-scraping-references/references/toolbox.md`.
-Local recommendations drift from the registry.
+Find where required fields live and measure access cost. Deliver a
+handoff or one-off script. Leave production crawlers to `scrapy-build`.
 
-## 1. Requirements
+## 1. Define the sample
 
-Get required fields, nice-to-haves, target volume (records/day), freshness, and markets. Without a field list, completeness cannot be judged — ask before deeper discovery.
+Collect the target, required fields, volume, freshness and markets.
+If the field list is missing, ask for it before testing. Without that
+list, a successful response cannot prove completeness.
 
-## 2. Rules and legal
+**Done when** each required field has a meaning and a coverage target.
 
-- Fetch `robots.txt`. Note `Disallow` for the paths you need and any `Crawl-delay`.
-- Skim ToS for scraping/API clauses. Prefer logged-out public data. Flag personal data (GDPR) and anything that needs the user's decision.
-- Load `../web-scraping-references/references/legal-ethics.md` before probing. Follow its approval rules.
+## 2. Check access
 
-## 3. Discovery
+Read `../web-scraping-references/references/legal-ethics.md` before probes.
+Check robots.txt, terms, personal data and payment requirements.
+If a CAPTCHA or access gate appears, stop and refer it to the user.
+Read `../web-scraping-references/references/anti-bot.md` to report evidence.
 
-   For blocks, read `../web-scraping-references/references/anti-bot.md`.
+**Done when** the report separates permitted tests from pending decisions.
 
+## 3. Discover sources
 
-- Record ETag and Last-Modified presence for each endpoint in the handoff.
-  Build needs these validators for conditional requests.
-- Fetch the URL and classify: status, redirects, login, bot-check, SPA shell, visible data.
-- Enumerate URLs: sitemaps (`Sitemap:` in robots, `/sitemap.xml`, indexes, news/product sitemaps). Count URLs and check `lastmod` freshness.
-- Map categories, filters, and search pagination. Find result caps and how to split queries under them. Note listing IDs and whether detail URLs can be built from them.
-- Follow `references/discovery.md` for API, pagination and auth detection.
-- Map each field with `../web-scraping-references/references/data-sources.md`.
+Map listing and detail URLs. Check sitemap dates, categories and caps.
+Read `references/discovery.md` when identifying endpoints, pagination or
+authentication. Trigger page changes, filters and scroll before ruling
+out a network source. The first page may be server-rendered.
 
-## 4. Extraction route
+**Done when** saved, redacted samples show the source and page variants.
 
-Use the shared tree above to choose a source for each required field.
+## 4. Map fields
 
-For each candidate, record: endpoint, required headers/cookies/tokens, pagination, page size, and whether it works without login.
+Read `../web-scraping-references/references/data-sources.md` when assigning
+a source to each field. Record payload paths, selectors, pagination,
+headers and authentication requirements. Never store credentials.
 
-## 5. Access test
+**Done when** every required field has a candidate source or a stated gap.
 
-For unverified transports, run `../web-scraping-references/scripts/probe_clients.py`
-with `uv run` and `--expect` on a representative URL. Record the first
-passing transport. Include `--browsers` only with approval.
+## 5. Test access
 
-- Probe each route from the intended network and region with the registry client.
-- Run a small, polite batch (tens of requests, with delays). Record status codes, block pages/challenges, latency, response size, and where blocking starts.
+Choose tools only from `../web-scraping-references/references/toolbox.md`
+when selecting clients or browsers. For each unverified domain run
+`../web-scraping-references/scripts/probe_clients.py` with `uv run` and
+`--expect` for known content. Use `--browsers` only with approval.
+Check ETag and Last-Modified on each endpoint for recurring crawls.
 
-## 6. Completeness check
+**Done when** a small, paced sample records the first passing transport
+or blocker, status codes, latency, bytes and cache validators.
 
-Take 20–50 records. Compare the cheap route field-by-field against the rendered detail page. Produce a table: field, % present per route, value mismatches. Fields missing from the cheap route decide whether you need a second request type (e.g. detail page) or a hybrid. Do this before optimizing cost.
+## 6. Check completeness
 
-## 7. Cost and load
+Compare 20 to 50 records per candidate against rendered values.
+For a smaller dataset, check every record and state its size.
+Record coverage and mismatches per field. Test an additional source
+when a required field is missing.
 
-For each route that passes completeness: requests per 1,000 records, average compressed bytes, expected GB per run via proxy, proxy cost, and run time at a safe concurrency. Compare only among complete routes.
+**Done when** each candidate has a field-by-field coverage table and
+a mismatch count. Document any remaining gaps.
 
-## 8. Report and route
+## 7. Estimate cost
 
-Write `recon/<target>/handoff.md` using
-`../web-scraping-references/references/handoff.md`. Save redacted evidence
-beside it. Before routing, check that every template heading appears
-exactly once and contains evidence or an explicit unknown.
+For complete routes, estimate requests per 1,000 records, compressed
+bytes per response, total traffic, runtime and paid costs. Label estimates
+and list assumptions so the operator can reproduce them.
 
-Route after the report:
+**Done when** the recommendation compares complete routes or explains
+why none qualify.
 
-- Recurring, production, or operational scraper: `scrapy-build`
-- Existing scraper broken, output empty, or run quality review: `web-scraping-ops`
-- For a single extract, read `references/one-off.md`.
+## 8. Deliver evidence
 
-If the requested interaction exceeds Scrapy's scope, follow
-`../web-scraping-references/references/lifecycle.md` before proceeding.
+Read `../web-scraping-references/references/lifecycle.md` when routing
+work. If interaction requirements exceed Scrapy's scope, stop and ask
+the user to choose a direction. For recurring runs, write `recon/<target>/handoff.md` from
+`../web-scraping-references/references/handoff.md`. Check every heading
+appears once with evidence or an explicit unknown. Save sanitized probe
+results, samples and network captures beside it.
+
+Read `references/one-off.md` for a single extract. Verify its JSONL output.
+Route existing failures to `web-scraping-ops`.
+
+**Done when** build can reuse the verified inputs, the one-off file passes
+checks, or the user has a concrete blocker and next decision.
+
+## Gotchas
+
+- Never optimize cost before checking completeness. Missing fields can
+  require extra requests.
+- Match the intended network region and IP type. A different exit can
+  invalidate access results.
+- Keep probes temporary. Scaffolding a project commits to an untested route.
+- Before filing work, search the tracker for duplicate issues and PRs.
+  Link existing work so the evidence stays together.
 
 ## Scrapling MCP
 
