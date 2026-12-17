@@ -5,6 +5,11 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(r"never register both\s+handlers", re.I | re.M),
+        set(),
+        "use the named browser handler",
+    ),
+    (
         re.compile(r"plain Scrapy downloader", re.I | re.M),
         {"scrapy-build/SKILL.md"},
         "keep the downloader prohibition in build hard rules",

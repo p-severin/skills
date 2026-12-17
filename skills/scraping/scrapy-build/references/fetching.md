@@ -70,19 +70,6 @@ if self.crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE"):
 Allow only the target request and the page object’s auxiliary requests. Never
 alter the page object's item.
 
-Choose the method per domain or request. Domain middlewares act only on hosts
-listed in a setting. Other requests use the TLS client. One JavaScript site must not force a browser on every domain.
-
-```python
-# base/middlewares.py
-from urllib.parse import urlparse
-
-
-def host_matches(url: str, domains: set[str]) -> bool:
-    host = urlparse(url).hostname or ""
-    return any(host == d or host.endswith(f".{d}") for d in domains)
-```
-
 ## HTTP clients (TLS impersonation)
 
 Use the handler and defaults in [project setup](project-setup.md).
@@ -103,43 +90,21 @@ the cause and test a browser or API. Save fixtures through Scrapy.
   domains. Why: a UA that does not match the TLS fingerprint exposes the bot.
 - Set `meta["http_client_profile"]` only when the default `chrome` profile
   fails. Profile names are client-specific (`firefox`, `Chrome137`).
-- Existing projects with `scrapy-impersonate` keep it. Never register both
-  handlers. Why: each one claims `DOWNLOAD_HANDLERS` for the same schemes.
-
 ## scrapy-playwright
 
-`uv add scrapy-playwright` plus the chosen backend.
+Use Scrapy 2.20 or newer. Install `scrapy-playwright` and the selected
+backend. Keep both scheme handlers. Copy `assets/browser.py` into
+`base/browser.py`. Register the browser by name. Route before robots
+policy checks and clear the copied selection for robots.txt and redirects
+out of the domain. Browser requests have a distinct request fingerprint.
 
 ```python
-TWISTED_REACTOR = "twisted.internet.asyncioreactor.AsyncioSelectorReactor"
-DOWNLOAD_HANDLERS = {
-    "http": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
-    "https": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
+DOWNLOAD_HANDLERS_BY_NAME = {
+    "browser": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
 }
 PLAYWRIGHT_DOMAINS = ["example.com"]
-DOWNLOADER_MIDDLEWARES = {"base.middlewares.PlaywrightRequestMiddleware": 543}
+DOWNLOADER_MIDDLEWARES = {"base.browser.BrowserMiddleware": 90}
 PLAYWRIGHT_MAX_PAGES_PER_CONTEXT = 8  # each browser page is heavy
-```
-
-```python
-class PlaywrightRequestMiddleware:
-    def __init__(self, domains: list[str]) -> None:
-        self.domains = set(domains)
-
-    @classmethod
-    def from_crawler(cls, crawler):
-        return cls(crawler.settings.getlist("PLAYWRIGHT_DOMAINS"))
-
-    def process_request(self, request):
-        if not host_matches(request.url, self.domains):
-            return
-        request.meta.setdefault("playwright", True)
-        # camoufox manages its own viewport; harmless for patchright
-        request.meta.setdefault("playwright_context_kwargs", {"no_viewport": True})
-        # camoufox's driver can crash on scripts that throw after `load`
-        request.meta.setdefault(
-            "playwright_page_goto_kwargs", {"wait_until": "domcontentloaded"}
-        )
 ```
 
 - Do not subclass `ScrapyPlaywrightDownloadHandler`.

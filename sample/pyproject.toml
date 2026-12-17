@@ -9,6 +9,7 @@ dependencies = [
     "impit>=0.15.4",
     "primp>=2.0.2",
     "scrapy>=2.20.0",
+    "scrapy-playwright>=0.0.48",
     "scrapy-poet>=0.28.0",
     "web-poet>=0.25.0",
     "wreq>=0.13.1",
