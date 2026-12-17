@@ -41,7 +41,7 @@ Run the steps in this order. Each step needs the output of the previous one.
 4. Generate the spider scaffold with `scrapy genspider`.
 5. Create `base/pages/__init__.py`. Write page object stubs with `pass`
    bodies, one file per domain.
-6. Probe each domain with `scripts/probe_clients.py`.
+6. Probe each domain with `../web-scraping-references/scripts/probe_clients.py`.
    For blocks, read `../web-scraping-references/references/anti-bot.md`.
    Configure the first
    passing client. For stores, check `references/platform-apis.md` first.

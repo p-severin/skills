@@ -31,6 +31,10 @@ Local recommendations drift from the registry.
 
 ## Diagnose and Fix
 
+For unverified transports, run `../web-scraping-references/scripts/probe_clients.py`
+with `uv run` and `--expect` on a representative URL. Record the first
+passing transport. Include `--browsers` only with approval.
+
    For blocks, read `../web-scraping-references/references/anti-bot.md`.
 
 

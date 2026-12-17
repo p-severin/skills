@@ -76,7 +76,7 @@ Use the handler and defaults in [project setup](project-setup.md).
 Probe representative URLs together. Require a known value in the response.
 
 ```bash
-uv run <skill-dir>/scripts/probe_clients.py <url> --expect "<text>"
+uv run <skill-dir>/../web-scraping-references/scripts/probe_clients.py <url> --expect "<text>"
 ```
 
 Install the first passing client. Set `HTTP_CLIENT_DOMAINS` to a hostname

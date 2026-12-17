@@ -41,6 +41,10 @@ For each candidate, record: endpoint, required headers/cookies/tokens, paginatio
 
 ## 5. Access test
 
+For unverified transports, run `../web-scraping-references/scripts/probe_clients.py`
+with `uv run` and `--expect` on a representative URL. Record the first
+passing transport. Include `--browsers` only with approval.
+
 - Probe each route from the intended network and region with the registry client.
 - Run a small, polite batch (tens of requests, with delays). Record status codes, block pages/challenges, latency, response size, and where blocking starts.
 
