@@ -42,5 +42,5 @@ Retention may be manual at first, but the policy must be explicit.
 
 Design briefs must name the primary output format and why it fits. Mention alternatives only when relevant.
 
-See [build storage recipes](../../scrapy-build/references/production.md#sqlite-output-opt-in)
+See [Build storage recipes](../../web-scraping-build/references/production.md#sqlite-output-opt-in)
 for Scrapy backends.

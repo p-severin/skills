@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+Keep automatic selection for audits, diagnosis and repairs.
+Route new behavior, replacement discovery and runtime faults to their owners.
+
 ## 1.1.1
 
 Remove reference to retired `web-scraping-pipeline-design` skill.

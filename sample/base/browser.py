@@ -1,1 +1,1 @@
-../../skills/scraping/scrapy-build/assets/browser.py
+../../skills/scraping/web-scraping-build/assets/browser.py

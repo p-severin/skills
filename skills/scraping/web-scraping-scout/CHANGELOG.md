@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+Own source and transport discovery, distinguish coverage from fill rate
+and hand verified inputs to Build.
+
 ## 1.0.4
 
 Update the client name to wreq with its current API, and point to the

@@ -1,7 +1,7 @@
 # Items and page objects
 
-For an existing project, preserve item classes, schemas, module paths, and exact
-normalized values. Apply the migration rules in `existing-projects.md`.
+Preserve existing behavior outside the requested change. For an approved
+migration, follow [the parity rules](existing-projects.md).
 
 ## Items for new projects
 

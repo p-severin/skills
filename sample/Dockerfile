@@ -1,1 +1,1 @@
-../skills/scraping/scrapy-deploy/assets/Dockerfile
+../skills/scraping/web-scraping-deploy/assets/Dockerfile

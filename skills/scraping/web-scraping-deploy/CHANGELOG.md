@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+Rename `scrapy-deploy` to `web-scraping-deploy`. Own runtime repairs
+and check monitors against the existing project thresholds.
+
 ## 1.0.3
 
 Remove reference to retired `web-scraping-pipeline-design` skill.

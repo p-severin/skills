@@ -15,3 +15,19 @@ controls. A server-rendered first page can hide later API requests.
   challenge pages, authorization headers and 401 or 403 responses.
   Follow [access rules](../../web-scraping-references/references/legal-ethics.md).
   Redact secrets, cookies and personal data from HAR files and examples.
+
+## Verify a store endpoint
+
+For a store, check [platform markers](../../web-scraping-references/references/data-sources.md)
+in the raw listing and compare product IDs with the rendered listing.
+Record the verified URL pattern, pagination, response shape and required
+access in the handoff. Redact token values.
+
+- For Shopify, check `/products.json?limit=250` for a `products` array.
+- For Ecwid, compare `ecwidStoreID`, the listing category and the
+  `app.ecwid.com/api/v3/{storeId}/products` request in the network log.
+- For WooCommerce, preserve the installation path when checking
+  `wp-json/wc/store/v1/products?per_page=100` for an array of products.
+
+A platform marker alone cannot prove access. If the response lacks the
+expected records, record the failure and follow the shared source tree.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0
+
+Rename `scrapy-build` and `scrapy-deploy` to `web-scraping-build` and
+`web-scraping-deploy`. Update installed names, pinned paths and saved
+commands together. Only `web-scraping-ops` allows automatic selection.
+The four workflows share a glossary and an ownership map.
+
 ## 7.2.0
 
 Add `explain` under learning for teaching a mechanism through a worked

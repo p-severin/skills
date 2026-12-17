@@ -31,7 +31,7 @@ Delete greetings, praise, restatements of the prompt, filler transitions, unrequ
 Question ("When should I use a plugin vs a skill?"):
 
 > Default to a skill — it loads only on demand.
-> - **Skill**: a procedure for one task (`scrapy-build`).
+> - **Skill**: a procedure for one task (`web-scraping-build`).
 > - **Plugin**: always-on rules (`plain-talk`), hooks, MCP, or a multi-skill bundle.
 
 Task report:

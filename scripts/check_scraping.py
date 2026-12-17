@@ -3,6 +3,24 @@
 import re
 from pathlib import Path
 
+SCRAPING_SKILLS = (
+    "web-scraping-scout",
+    "web-scraping-build",
+    "web-scraping-deploy",
+    "web-scraping-ops",
+    "web-scraping-references",
+)
+WORKFLOW_SECTIONS = (
+    "Goal",
+    "When to use",
+    "Inputs",
+    "Workflow",
+    "Outputs",
+    "Done when",
+    "Boundaries",
+    "Gotchas",
+    "References",
+)
 SCRAPING_RULES = (
     (
         re.compile(r"\bcrawlee\b", re.I | re.M),
@@ -23,7 +41,7 @@ SCRAPING_RULES = (
     ),
     (
         re.compile(r"\bTWISTED_REACTOR\b", re.I | re.M),
-        {"scrapy-build/references/existing-projects.md"},
+        {"web-scraping-build/references/existing-projects.md"},
         "use the Scrapy 2.20 default reactor",
     ),
     (
@@ -38,7 +56,7 @@ SCRAPING_RULES = (
         re.compile(r"\bselenium\b", re.I | re.M),
         {
             "web-scraping-references/references/toolbox.md",
-            "scrapy-build/references/existing-projects.md",
+            "web-scraping-build/references/existing-projects.md",
         },
         "migration only",
     ),
@@ -68,7 +86,7 @@ SCRAPING_RULES = (
     ),
     (
         re.compile(r"plain Scrapy downloader", re.I | re.M),
-        {"scrapy-build/SKILL.md"},
+        {"web-scraping-build/SKILL.md"},
         "keep the downloader prohibition in build hard rules",
     ),
     (
@@ -81,13 +99,16 @@ SCRAPING_RULES = (
             r"^\s*(?:class\s+\w*Pipeline\b|(?:async\s+)?def\s+process_item\b)",
             re.I | re.M,
         ),
-        {"scrapy-build/references/production.md", "scrapy-build/assets/quality.py"},
-        "keep item pipelines in scrapy-build",
+        {
+            "web-scraping-build/references/production.md",
+            "web-scraping-build/assets/quality.py",
+        },
+        "keep item pipelines in web-scraping-build",
     ),
     (
         re.compile(r"^\s*class\s+ClientDownloadHandler\b", re.MULTILINE),
-        {"scrapy-build/assets/client_handler.py"},
-        "reuse the client handler from scrapy-build/assets",
+        {"web-scraping-build/assets/client_handler.py"},
+        "reuse the client handler from web-scraping-build/assets",
     ),
 )
 
@@ -100,10 +121,19 @@ def check_scraping(root: Path, errors: list[str]) -> None:
         rel = path.relative_to(root).as_posix()
         text = path.read_text()
         if path.name == "SKILL.md" and path.parent.name != "web-scraping-references":
+            prose = re.sub(r"(?ms)^```.*?^```", "", text)
+            sections = tuple(re.findall(r"^## (.+)$", prose, re.MULTILINE))
+            if sections != WORKFLOW_SECTIONS:
+                errors.append(f"{rel}: expected workflow sections {WORKFLOW_SECTIONS}")
             if "../web-scraping-references/references/toolbox.md" not in text:
                 errors.append(f"{rel}: missing tool registry pointer")
+        if rel.startswith(
+            ("web-scraping-build/", "web-scraping-deploy/", "web-scraping-ops/")
+        ):
+            if "probe_clients.py" in text:
+                errors.append(f"{rel}: keep transport discovery in Scout")
         if rel.startswith("web-scraping-scout/") and re.search(
-            r"(?:import scrapy|from scrapy|scrapy\.Request)", text
+            r"\b(?:(?:from|import)\s+scrapy|scrapy\.Request)\b", text
         ):
             errors.append(f"{rel}: keep Scrapy code in build")
         for pattern, owners, reason in SCRAPING_RULES:

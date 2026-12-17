@@ -15,11 +15,17 @@ npx skills add p-severin/skills --skill <name> -g  # install for your user
 
 | Skill | When to use |
 | --- | --- |
-| [web-scraping-scout](skills/scraping/web-scraping-scout/SKILL.md) | Use when the user wants a site scouted before a scraper is built or redesigned, or the scrape request is still unclear. |
-| [web-scraping-ops](skills/scraping/web-scraping-ops/SKILL.md) | Use when a scraper already exists and the user wants a failing run diagnosed or a run audited before the data is trusted. |
-| [web-scraping-references](skills/scraping/web-scraping-references/SKILL.md) | Use when another scraping skill points at a shared reference, or when a scraping workflow needs one shared reference loaded. |
-| [scrapy-build](skills/scraping/scrapy-build/SKILL.md) | Use when the user wants a Scrapy project created, a domain or spider added, page objects written, or an existing project migrated to web-poet and savefixture. |
-| [scrapy-deploy](skills/scraping/scrapy-deploy/SKILL.md) | Use when the user wants an existing Scrapy project deployed or scheduled. |
+| [web-scraping-scout](skills/scraping/web-scraping-scout/SKILL.md) | Use when verifying sources, access and cost for a new target or replacement source, or extracting data once. |
+| [web-scraping-build](skills/scraping/web-scraping-build/SKILL.md) | Use when creating or migrating a Scrapy project, adding a domain or field, or implementing a verified replacement source. |
+| [web-scraping-deploy](skills/scraping/web-scraping-deploy/SKILL.md) | Use when deploying a tested Scrapy project or configuring and repairing its image, schedule, runtime secrets, monitoring or alerts. |
+| [web-scraping-ops](skills/scraping/web-scraping-ops/SKILL.md) | Use when auditing a scraper run, diagnosing an unexplained failure or restoring previously working scraper behavior. |
+| [web-scraping-references](skills/scraping/web-scraping-references/SKILL.md) | Use when looking up a shared scraping term, ownership rule, contract or tool. |
+
+Use the [workflow map](skills/scraping/web-scraping-references/references/lifecycle.md)
+to choose the owner and the [glossary](skills/scraping/web-scraping-references/references/glossary.md)
+for shared terms. Install the five skills together so relative links resolve.
+Agents can select Ops automatically. Invoke Scout, Build and Deploy
+explicitly. Each workflow reads shared references by path.
 
 ### Engineering
 

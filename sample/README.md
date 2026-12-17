@@ -30,7 +30,7 @@ Run `make image` here to build the mixed spider's default Chromium image.
 The tar stream resolves asset links and excludes the local environment.
 Run `docker run --rm scraping-sample crawl mixed -s DOWNLOAD_TIMEOUT=20`.
 When enabling additional local backends, include their build flags from
-[deployment](../skills/scraping/scrapy-deploy/SKILL.md).
+[deployment](../skills/scraping/web-scraping-deploy/SKILL.md).
 
 For revalidation, serve a freshly touched HTML fixture as index.html with
 `python3 -m http.server 18758 --bind 127.0.0.1` from a temporary directory.
