@@ -63,6 +63,9 @@ migration, and verification.
 
 ## Hard rules
 
+- Before access tests, follow the approval rules in
+  `../web-scraping-references/references/legal-ethics.md`.
+
 - Never fetch with the plain Scrapy downloader. Its TLS handshake can
   contradict the browser headers.
 

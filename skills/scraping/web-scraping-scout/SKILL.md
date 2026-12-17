@@ -20,7 +20,7 @@ Get required fields, nice-to-haves, target volume (records/day), freshness, and 
 
 - Fetch `robots.txt`. Note `Disallow` for the paths you need and any `Crawl-delay`.
 - Skim ToS for scraping/API clauses. Prefer logged-out public data. Flag personal data (GDPR) and anything that needs the user's decision.
-- Load `../web-scraping-references/references/legal-ethics.md` when risk is unclear.
+- Load `../web-scraping-references/references/legal-ethics.md` before probing. Follow its approval rules.
 
 ## 3. Discovery
 
@@ -48,7 +48,6 @@ For each candidate, record: endpoint, required headers/cookies/tokens, paginatio
 
 - Probe each route from the intended network and region with the registry client.
 - Run a small, polite batch (tens of requests, with delays). Record status codes, block pages/challenges, latency, response size, and where blocking starts.
-- Ask before login/session reuse, private cookies, captcha handling, proxy rotation, fingerprint/stealth escalation, paid APIs or paid proxies, high-rate crawling, or paywall access.
 
 ## 6. Completeness check
 
@@ -77,10 +76,6 @@ Route after the report:
 - Small one-off extract: write a minimal standalone Python script without scaffolding a Scrapy project
 
 Load shared workflow references only as needed: `../web-scraping-references/references/lifecycle.md`, `../web-scraping-references/references/framework-choice.md`, `../web-scraping-references/references/toolbox.md`.
-
-## Escalation
-
-Proceed without extra approval for normal HTTP requests, browser/network inspection, embedded JSON, XHR/API/GraphQL discovery, sitemap and pagination probing, and small sample requests.
 
 ## Scrapling MCP
 
