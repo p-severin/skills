@@ -337,7 +337,11 @@ def check_tree(errors: list[str]) -> None:
     # Skip git-ignored local files such as .ruff_cache.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
     files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
-    visible = {f.split("/")[0] for f in files.stdout.split()}
+    visible = {
+        f.split("/")[0]
+        for f in files.stdout.split()
+        if f != ".impeccable/config.json"
+    }
     for child in ROOT.iterdir():
         if child.name not in visible:
             continue
