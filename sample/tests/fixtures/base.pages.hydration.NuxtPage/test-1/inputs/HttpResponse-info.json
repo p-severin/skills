@@ -1,0 +1,12 @@
+{
+  "_encoding": "utf-8",
+  "headers": [
+    [
+      "content-type",
+      "text/html;charset=utf-8"
+    ]
+  ],
+  "status": 200,
+  "type": "HttpResponse",
+  "url": "https://nuxt.com/"
+}
