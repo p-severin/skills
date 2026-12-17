@@ -42,7 +42,7 @@ class QuotesAuthorPage(WebPage, Returns[Author]):
     def url(self) -> str:
         return str(self.response.url)
 
-    name = field(css_get(".author-title::text"), out=[str.strip])
+    name = field(css_get(".author-details h3::text"), out=[str.strip])
     born = field(css_get(".author-born-date::text"))
 
 
