@@ -13,6 +13,8 @@ Load only the file the workflow needs.
 
 ## References
 
+- For access failures, read `references/anti-bot.md` and use `scripts/block_markers.py`.
+
 - `references/lifecycle.md`: feasibility vs production, raw/parsed/curated/manifest/audit.
 - `references/framework-choice.md`: Scrapy, standalone, and browser/API decisions.
 - `references/storage-policy.md`: JSONL, Parquet, DuckDB, Postgres, retention and append-only runs.

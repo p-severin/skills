@@ -21,6 +21,9 @@ Get required fields, nice-to-haves, target volume (records/day), freshness, and 
 
 ## 3. Discovery
 
+   For blocks, read `../web-scraping-references/references/anti-bot.md`.
+
+
 - Fetch the URL and classify: status, redirects, login, bot-check, SPA shell, visible data.
 - Enumerate URLs: sitemaps (`Sitemap:` in robots, `/sitemap.xml`, indexes, news/product sitemaps). Count URLs and check `lastmod` freshness.
 - Map categories, filters, and search pagination. Find result caps and how to split queries under them. Note listing IDs and whether detail URLs can be built from them.
