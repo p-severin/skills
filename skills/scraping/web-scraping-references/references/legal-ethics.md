@@ -12,24 +12,23 @@ Surface:
 - rate-limit/cost concerns
 - official API or permission path when visible
 
-## Allowed Scout Actions Without Extra Approval
+## Allowed without extra approval
 
-- normal HTTP requests and lightweight browser/network inspection
+- TLS impersonation for ordinary HTTP requests. All HTTP clients use it by default.
+- lightweight browser and network inspection
 - embedded JSON, XHR, REST, and GraphQL discovery
 - pagination probing with small sample requests
 - public endpoint payload/header inspection
 - risk notes and recommendations
 
-## Ask Before Escalation
-
-Ask before:
+## Ask before escalation
 
 - login/session reuse
 - private browser profile or stored cookies
 - captcha handling
-- proxy rotation
-- fingerprint/stealth escalation
-- paid APIs or paid proxy services
+- proxies, including rotation
+- browser stealth and anti-detect browsers
+- paid APIs
 - high-rate crawling
 - paywall access
 

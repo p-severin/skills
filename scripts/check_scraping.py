@@ -5,6 +5,14 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(
+            r"^(?:#+\s+|[-*] )?(?:ask before\b|(?:proceed |allowed .*?)?without extra approval\b)",
+            re.I | re.M,
+        ),
+        {"web-scraping-references/references/legal-ethics.md"},
+        "link the shared approval rules",
+    ),
+    (
         re.compile(r"\bselenium\b", re.I | re.M),
         {
             "web-scraping-references/references/toolbox.md",
