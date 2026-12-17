@@ -17,10 +17,13 @@ Local recommendations drift from the registry.
 
 ## Inputs
 
-Collect these before you write code:
+0. Read `recon/<target>/handoff.md` first if present. Follow
+   `../web-scraping-references/references/handoff.md`. Reuse start URLs,
+   required fields, sample fixture URLs and verified transport per domain.
+   Ask only for missing decisions. Without a report, collect these inputs:
 
 - Start URLs for every domain.
-- For new projects, ask the user for record fields per domain.
+- Record fields per domain.
 - Project mode: new project or existing-project migration.
 - Fetch constraints: cost, browser, proxy, API, and deployment limits.
 - For new projects, Zyte API is off unless the user asks.
@@ -41,10 +44,9 @@ Run the steps in this order. Each step needs the output of the previous one.
 4. Generate the spider scaffold with `scrapy genspider`.
 5. Create `base/pages/__init__.py`. Write page object stubs with `pass`
    bodies, one file per domain.
-6. Probe each domain with `../web-scraping-references/scripts/probe_clients.py`.
+6. Probe only domains without verified transport using `../web-scraping-references/scripts/probe_clients.py`.
    For blocks, read `../web-scraping-references/references/anti-bot.md`.
-   Configure the first
-   passing client. For stores, check `references/platform-apis.md` first.
+   Configure the verified or first passing client. For stores, check `references/platform-apis.md` first.
    Save and clean one fixture per page object. Use detail links from the
    saved list response. Read `references/fixtures.md` and
    `references/fetching.md`.

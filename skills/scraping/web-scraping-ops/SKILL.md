@@ -54,4 +54,7 @@ passing transport. Include `--browsers` only with approval.
 
 Run project lint/type/test commands if present, replay the saved failure, then run the smallest live sample needed. Re-audit the new output before treating data as trusted.
 
-If the extraction method is dead, route back to `web-scraping-scout`.
+If the extraction method is dead, append failing evidence to
+`recon/<target>/handoff.md` per
+`../web-scraping-references/references/handoff.md`. Route the updated
+report back to `web-scraping-scout`.

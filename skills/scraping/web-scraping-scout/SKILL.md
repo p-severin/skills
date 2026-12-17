@@ -58,15 +58,10 @@ For each route that passes completeness: requests per 1,000 records, average com
 
 ## 8. Report and route
 
-Write a short report as a testable experiment (hypothesis, test plan, metrics, success threshold). Include the recommended route plus fallback, field-coverage table, access-test results, cost estimate, open risks, and decisions needed from the user. Save probe scripts, sample responses, and HAR files next to the report so the investigation can be repeated. Check existing issues/PRs for duplicates before filing it in the project's tracker.
-
-Handoff must include:
-
-- working source path: HTML, embedded JSON, REST/XHR, GraphQL, browser render, or blocker
-- endpoint URLs, payloads, required headers, selectors, pagination clues, sample records
-- what was tried and failed
-- risk notes and user decisions needed
-- recommended next skill
+Write `recon/<target>/handoff.md` using
+`../web-scraping-references/references/handoff.md`. Save redacted evidence
+beside it. Before routing, check that every template heading appears
+exactly once and contains evidence or an explicit unknown.
 
 Route after the report:
 
