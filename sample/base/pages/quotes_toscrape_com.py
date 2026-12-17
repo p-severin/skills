@@ -1,4 +1,6 @@
+import attrs
 from web_poet import (
+    HttpClient,
     Returns,
     WebPage,
     css_get,
@@ -42,3 +44,26 @@ class QuotesAuthorPage(WebPage, Returns[Author]):
 
     name = field(css_get(".author-title::text"), out=[str.strip])
     born = field(css_get(".author-born-date::text"))
+
+
+@attrs.define
+class AuthorLink:
+    url: str
+    name: str
+
+
+@attrs.define
+class FirstAuthorPage(WebPage, Returns[AuthorLink]):
+    http: HttpClient
+
+    @field
+    def url(self) -> str:
+        href = self.response.css("a[href*='/author/']::attr(href)").get()
+        if not href:
+            raise ValueError("Missing author link")
+        return str(self.response.urljoin(href)).rstrip("/") + "/"
+
+    @field
+    async def name(self) -> str:
+        detail = await self.http.get(self.url)
+        return detail.css(".author-title::text").get(default="").strip()

@@ -125,3 +125,34 @@ Before `savefixture`, write each class with `pass` field bodies:
 Why: `savefixture` imports the class, so the class must exist. `pass`
 returns `None`. `raise NotImplementedError` breaks fixture saving and
 crawls.
+
+## Auxiliary data for one item
+
+Inject `HttpClient` into the page object. Keep endpoint details out of the
+spider. Use the spider for links that produce separate records.
+
+```python
+import attrs
+from web_poet import HttpClient, Returns, WebPage, field
+
+from base.items import Book
+
+
+@attrs.define
+class BookWithPrice(WebPage, Returns[Book]):
+    http: HttpClient
+
+    @field
+    def url(self) -> str:
+        return str(self.response.url)
+
+    @field
+    async def price(self) -> str | None:
+        price = await self.http.get(self.response.urljoin("price"))
+        return price.css(".price::text").get()
+```
+
+Save the fixture through Scrapy. Check the numbered `HttpClient` request
+and response files under `inputs/`. Replay offline before accepting the item.
+Replay matches URL, method, headers and body. A timestamp or random token
+can break that match. Never commit credentials or session data.
