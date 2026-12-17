@@ -1,0 +1,20 @@
+{
+  "_encoding": "utf-8",
+  "headers": [
+    [
+      "Date",
+      "Thu, 17 Dec 2026 13:50:24 GMT"
+    ],
+    [
+      "Content-Type",
+      "text/html; charset=utf-8"
+    ],
+    [
+      "Strict-Transport-Security",
+      "max-age=0; includeSubDomains; preload"
+    ]
+  ],
+  "status": 200,
+  "type": "HttpResponse",
+  "url": "https://quotes.toscrape.com/"
+}

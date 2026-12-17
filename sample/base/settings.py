@@ -1,0 +1,10 @@
+SPIDER_MODULES = ["base.spiders"]
+ADDONS = {"scrapy_poet.Addon": 300}
+SCRAPY_POET_DISCOVER = ["base.pages"]
+SCRAPY_POET_TESTS_DIR = "tests/fixtures"
+ROBOTSTXT_OBEY = True
+CONCURRENT_REQUESTS = 2
+DOWNLOAD_DELAY = 0.5
+AUTOTHROTTLE_ENABLED = True
+AUTOTHROTTLE_START_DELAY = 1
+DOWNLOAD_HANDLERS = dict.fromkeys(("http", "https"), "base.handlers.ClientDownloadHandler")
