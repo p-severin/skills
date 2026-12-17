@@ -1,0 +1,42 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.FirstAuthorPage/test-1/inputs/HttpClient-0-HttpResponse.body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.FirstAuthorPage/test-1/inputs/HttpResponse-body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorListPage/test-1/inputs/HttpResponse-body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorListPage/test-2/inputs/HttpResponse-body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorPage/test-2/inputs/HttpResponse-body.html"
+        ],
+        "createdAt": "2026-12-17T14:50:52.160Z",
+        "reason": "Fixture review: web-poet replays these HTML responses without the linked stylesheets."
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.FirstAuthorPage/test-1/inputs/HttpClient-0-HttpResponse.body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorListPage/test-2/inputs/HttpResponse-body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorPage/test-2/inputs/HttpResponse-body.html"
+        ],
+        "createdAt": "2026-12-17T14:50:52.176Z",
+        "reason": "Fixture review: preserve the source heading levels for selector tests."
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.FirstAuthorPage/test-1/inputs/HttpResponse-body.html",
+          "sample/tests/fixtures/base.pages.quotes_toscrape_com.QuotesAuthorListPage/test-1/inputs/HttpResponse-body.html"
+        ],
+        "createdAt": "2026-12-17T14:50:52.190Z",
+        "reason": "Fixture review: the captured Quotes to Scrape tag cloud uses inline font sizes."
+      }
+    ]
+  }
+}
