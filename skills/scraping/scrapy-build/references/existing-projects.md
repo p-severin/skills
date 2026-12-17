@@ -126,3 +126,6 @@ response or old and new outputs differ. Do not remove the working path.
 Propose a TLS client for domains still using the built-in HTTP transport.
 Wait for migration approval. Before switching production traffic, prove
 exact fixture parity for each affected variant.
+
+Keep Selenium only in existing projects until the approved replacement
+passes the same fixture checks.

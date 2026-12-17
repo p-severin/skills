@@ -179,7 +179,7 @@ Check the [adaptive parsing guide](https://scrapling.readthedocs.io/en/latest/pa
 for current settings and storage configuration.
 
 For agent reconnaissance and MCP setup, read
-[`toolbox.md`](../../web-scraping-references/references/toolbox.md#scrapling-mcp).
+[scout setup](../SKILL.md#scrapling-mcp).
 
 ---
 

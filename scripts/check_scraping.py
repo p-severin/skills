@@ -5,6 +5,22 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(r"\bselenium\b", re.I | re.M),
+        {
+            "web-scraping-references/references/toolbox.md",
+            "scrapy-build/references/existing-projects.md",
+        },
+        "migration only",
+    ),
+    (
+        re.compile(
+            r"\b(?:pydoll|nodriver|zendriver|hrequests|scraply|rnet|fake[_-]useragent|http\.client)\b|impersonate\s*=\s*null|83%",
+            re.I | re.M,
+        ),
+        set(),
+        "use the verified tool registry",
+    ),
+    (
         re.compile(
             r"(?-i:\bBLOCK_MARKERS\b)|__cf_bm|cf_clearance|_abck|bm_sz|reese84|incap_ses_|_px3|_pxhd|aws-waf-token|[\x22\x27]datadome[\x22\x27]",
             re.I | re.M,
@@ -53,6 +69,9 @@ def check_scraping(root: Path, errors: list[str]) -> None:
             continue
         rel = path.relative_to(root).as_posix()
         text = path.read_text()
+        if path.name == "SKILL.md" and path.parent.name != "web-scraping-references":
+            if "../web-scraping-references/references/toolbox.md" not in text:
+                errors.append(f"{rel}: missing tool registry pointer")
         for pattern, owners, reason in SCRAPING_RULES:
             if rel not in owners and pattern.search(text):
                 errors.append(f"{path.relative_to(root.parent.parent)}: {reason}")

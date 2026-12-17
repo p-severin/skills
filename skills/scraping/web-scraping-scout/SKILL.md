@@ -9,6 +9,9 @@ metadata:
 
 Use this first for a new or unclear target, or before redesigning a scraper. Probe with small requests. Do not build the final crawler or structured PoC here.
 
+Choose tools only from `../web-scraping-references/references/toolbox.md`.
+Local recommendations drift from the registry.
+
 ## 1. Requirements
 
 Get required fields, nice-to-haves, target volume (records/day), freshness, and markets. Without a field list, completeness cannot be judged — ask before deeper discovery.
@@ -43,7 +46,7 @@ For each candidate, record: endpoint, required headers/cookies/tokens, paginatio
 
 ## 5. Access test
 
-- Probe each route with `curl_cffi` from the intended IP type (datacenter vs residential, right country). Read `references/http-clients.md` if the client choice is unclear.
+- Probe each route from the intended network and region with the registry client.
 - Run a small, polite batch (tens of requests, with delays). Record status codes, block pages/challenges, latency, response size, and where blocking starts.
 - Ask before login/session reuse, private cookies, captcha handling, proxy rotation, fingerprint/stealth escalation, paid APIs or paid proxies, high-rate crawling, or paywall access.
 
@@ -78,3 +81,27 @@ Load shared workflow references only as needed: `../web-scraping-references/refe
 ## Escalation
 
 Proceed without extra approval for normal HTTP requests, browser/network inspection, embedded JSON, XHR/API/GraphQL discovery, sitemap and pagination probing, and small sample requests.
+
+## Scrapling MCP
+
+For HTTP samples, inspect the tool schema. Use `make_request` with
+`impersonate="chrome"`. Check raw responses for missing fields.
+Close recon sessions after sampling.
+
+When project-local MCP setup is requested in a uv repository:
+
+```bash
+uv add --dev "scrapling[ai]"
+```
+
+For browser fetchers, install browser dependencies with `uv run scrapling install`.
+Configure the agent's MCP client to launch `uv` with these arguments:
+
+```text
+["--directory", "<absolute-repo-path>", "run", "scrapling", "mcp"]
+```
+
+Use the client's supported configuration location and preserve existing servers.
+Verify MCP tool discovery and a small HTTP sample before reporting setup complete.
+Check the [official MCP guide](https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html)
+for current tools and installation requirements.

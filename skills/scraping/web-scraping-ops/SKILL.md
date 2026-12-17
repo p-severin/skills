@@ -8,6 +8,9 @@ metadata:
 
 Use when a scraper already exists: after a run, before trusting data, or when it is failing or producing bad data. Do not build a new scraper here.
 
+Choose tools only from `../web-scraping-references/references/toolbox.md`.
+Local recommendations drift from the registry.
+
 ## Choose Path
 
 - Output quality or data trust is the question: audit the run first, then debug only if the audit points to a fix.
@@ -40,7 +43,7 @@ Use when a scraper already exists: after a run, before trusting data, or when it
    - validation/schema drift: compare model, parsed output, and curated output
    - storage failure: `../web-scraping-references/references/storage-policy.md`
    - auth/login failure: `../web-scraping-scout/references/auth.md`
-   - anti-bot/browser/proxy failure: `../web-scraping-scout/references/browsers.md` or `../web-scraping-scout/references/proxy.md`
+   - browser or proxy failure: `../web-scraping-references/references/anti-bot.md`
 4. Fix the narrow cause; avoid rewriting from scratch unless the current method is dead.
 5. Add a regression check when practical: saved HTML/API fixture, replay test, sample output assertion, or smoke command.
 
