@@ -58,7 +58,7 @@ class ClientDownloadHandler:
         if key not in self.clients:
             self.clients[key] = CLIENTS[name][0](profile, proxy)
         headers = {
-            k: v for k, v in request.headers.to_unicode_dict().items() if k.lower() not in DROP_REQUEST
+            k: v for k, v in request.headers.to_tuple_list() if k.lower() not in DROP_REQUEST
         }
         timeout = float(request.meta.get("download_timeout", 180))
         try:

@@ -5,6 +5,11 @@ from pathlib import Path
 
 SCRAPING_RULES = (
     (
+        re.compile(r"\bTWISTED_REACTOR\b", re.I | re.M),
+        {"scrapy-build/references/existing-projects.md"},
+        "use the Scrapy 2.20 default reactor",
+    ),
+    (
         re.compile(
             r"^(?:#+\s+|[-*] )?(?:ask before\b|(?:proceed |allowed .*?)?without extra approval\b)",
             re.I | re.M,
