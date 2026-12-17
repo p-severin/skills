@@ -21,11 +21,4 @@
 - Production: manifest always, parsed always, curated always, audit always, raw sample and failures by default.
 - Full raw archival: only when justified by replay/debug value, compliance, or source volatility.
 
-## Handoff Notes
-
-Every phase should leave enough notes for the next skill:
-
-- working source path: HTML, embedded JSON, REST/XHR, GraphQL, browser render, or manual blocker
-- required headers, payloads, cookies/auth assumptions, pagination, rate limits
-- sample records and known failure examples
-- recommended next skill and why
+Use the [handoff contract](handoff.md) between workflows.

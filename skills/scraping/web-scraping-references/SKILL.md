@@ -13,6 +13,8 @@ Load only the file the workflow needs.
 
 ## References
 
+- At workflow boundaries, read `references/handoff.md`.
+
 - For transport selection, run `scripts/probe_clients.py` with `uv run`.
   Include approved browser tests with `--browsers`. CDP needs a dedicated
   endpoint in PLAYWRIGHT_CDP_URL. Use the same expected text on each URL.
