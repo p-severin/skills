@@ -1,21 +1,37 @@
-from web_poet import Returns, WebPage, field, handle_urls
+from web_poet import (
+    Returns,
+    WebPage,
+    css_get,
+    css_getall,
+    field,
+    handle_urls,
+    layout_switch,
+)
 
 from base.items import Author, AuthorList
 
 
+class Cards(WebPage):
+    item_urls = field(css_getall("a[href*='/author/']::attr(href)"))
+    next_page_url = field(css_get(".next a::attr(href)"))
+
+
+class Table(WebPage):
+    item_urls = field(css_getall("table a[href*='/author/']::attr(href)"))
+    next_page_url = field(css_get("table a[href*='/tableful/page/']::attr(href)"))
+
+
 @handle_urls("quotes.toscrape.com")
+@layout_switch()
 class QuotesAuthorListPage(WebPage, Returns[AuthorList]):
+    def get_layout(self) -> Cards | Table:
+        if self.response.css("table"):
+            return Table(self.response)
+        return Cards(self.response)
+
     @field
     def url(self) -> str:
         return str(self.response.url)
-
-    @field
-    def item_urls(self) -> list[str]:
-        return self.css("a[href*='/author/']::attr(href)").getall()
-
-    @field
-    def next_page_url(self) -> str | None:
-        return self.css(".next a::attr(href)").get()
 
 
 @handle_urls("quotes.toscrape.com")
@@ -24,10 +40,5 @@ class QuotesAuthorPage(WebPage, Returns[Author]):
     def url(self) -> str:
         return str(self.response.url)
 
-    @field
-    def name(self) -> str:
-        return self.css(".author-title::text").get(default="").strip()
-
-    @field
-    def born(self) -> str | None:
-        return self.css(".author-born-date::text").get()
+    name = field(css_get(".author-title::text"), out=[str.strip])
+    born = field(css_get(".author-born-date::text"))

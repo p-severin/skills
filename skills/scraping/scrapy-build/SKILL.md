@@ -67,8 +67,8 @@ migration, and verification.
   bad URLs, DNS failures, expired credentials, and configuration defects.
 - Write selectors against the raw `<Response>-body.html`, never the
   `-clean.html`. Why: clear-html drops `class`/`id` and renames tags.
-- Use `@field` and `Returns[Item]`. Never `@property` or `to_item()`.
-  Why: scrapy-poet builds items only from `@field` methods.
+- Use `Returns[Item]` with declarative selectors for simple fields and
+  `@field` for combined logic. Avoid properties and custom `to_item()` methods.
 - Type spider callbacks with items, never page objects. Why: the spider
   stays domain-agnostic, so a new domain needs no spider change.
 - In new projects, change fetch methods only when fixture responses or

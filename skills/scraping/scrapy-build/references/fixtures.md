@@ -41,7 +41,7 @@ The script writes next to the raw input:
 |---|---|
 | `<Response>-body.html` | Raw response. Write and check selectors here. |
 | `<Response>-body-clean.html` | Read to find content. Never select here. |
-| `<Response>-body.txt` | Read to fill `output.json`. |
+| `<Response>-body.txt` | Locate values for review. |
 
 `<Response>` is `HttpResponse`, or `BrowserResponse` for `BrowserPage`.
 The script skips JSON and XML bodies; read those raw. Why clean at all:
@@ -57,13 +57,12 @@ Page object: <fqn> in <file>. Fixture: <fixture dir>.
 Fields: <field list with meaning>.
 Other subagents edit other classes in the same file at the same time.
 Edit only your class, with targeted edits. Never rewrite the whole file.
-1. Read inputs/<Response>-body.txt. Write expected values to output.json.
-   URL fields are not in .txt: take them from the raw HTML links or from
-   inline <script> JSON.
-2. Find each field in -clean.html. Write CSS/XPath selectors and check
-   them against the raw inputs/<Response>-body.html.
-3. Put the selectors in your class. Keep @field and Returns[Item].
-4. Run `uv run pytest tests/fixtures/<fqn>` until all tests pass.
+1. Inspect the raw input and identify each expected value independently.
+2. Check selectors against the raw HTML. Keep Returns[Item].
+3. Use declarative fields for single selectors and @field for combined logic.
+4. Run uv run pytest --web-poet-field-mode=per-field tests/fixtures/<fqn>.
+   Verify actual results against the raw input before copying them into
+   output.json. Run the tests again.
 Code style: `str | None` not Optional; no trailing `return None`;
 `ClassVar` on mutable class attributes; wrap urljoin() in str().
 Do not fetch any page. Do not run `ruff --fix` or edit settings.
@@ -79,8 +78,8 @@ most token-heavy step. The main agent keeps the other steps.
 
 ## output.json
 
-- Values must equal what the selectors return, not a summary. Why: a
-  shortened description fails its test.
+- Copy verified values from a test run. Declarative selectors use frostwork.
+  Methods using self.css or self.xpath use parsel. Their results can differ.
 - A field that is truly absent on the page stays `null`.
 - After a field changes in the page object, update every fixture of that
   class.
