@@ -6,42 +6,55 @@ metadata:
 ---
 # Web Scraping Ops
 
-Use when a scraper already exists: after a run, before trusting data, or when it is failing or producing bad data. Do not build a new scraper here.
+## Goal
 
-Choose tools only from `../web-scraping-references/references/toolbox.md`.
-Local recommendations drift from the registry.
+Judge one run from its evidence. For an existing scraper, repair only
+the failed component and prove the repair on the same input.
+
+Choose tools only from `../web-scraping-references/references/toolbox.md`
+so diagnostics use the same tools as the crawl.
 
 ## Choose Path
 
-- Output quality or data trust is the question: audit the run first, then debug only if the audit points to a fix.
-- The scraper is failing to fetch or parse: diagnose from the smallest saved evidence. Prefer replay before live refetching.
-- Do not re-run large crawls unless the user asks.
+- If the user asks whether to trust output, audit only. Report the verdict
+  before proposing changes. A failed gate does not identify its cause.
+- If the scraper fails or the user requests a repair, reproduce the
+  failure and follow Diagnose and Fix.
+- If the original source no longer carries the required data, append the
+  failure to the handoff and route to scout. A selector cannot restore it.
 
 ## Audit a Run
 
-1. Locate run outputs: manifest, parsed, curated, audit, stats, raw samples, failures, logs.
+1. Match the manifest, stats, output and raw evidence by run ID and
+   schema version. Mixing stages changes record counts.
 2. Read `../web-scraping-references/references/quality-gates.md`.
-3. Report run metadata: run ID, scraper version, schema version, start/end time, duration, source scope, output paths.
-4. Check record counts, per-stage counts, status distribution, errors/failures, and approximate throughput.
-5. Compute fill rate, unique count, duplicates, and the delta against a previous run with `python scripts/run_metrics.py`. Pass the parsed or curated JSONL, `--id-field` when records have a stable key, `--fields` for the required fields, and `--previous` when a prior good run exists. Report the script's JSON. Do not recompute those four numbers by hand.
-6. Check type consistency, examples, suspicious constants, item schema and attrs validation, and sample good/bad records.
-7. When `--previous` was passed, report `delta.records`, each `delta.fill_rate` entry, and `delta.duplicate_extra`, plus new errors and schema drift.
-8. Pass `--stats stats.json --required '<QUALITY_REQUIRED_FIELDS as JSON>'`
-   to the same command. Report its verdict. Deltas provide context only. Include the evidence and the next action.
+   Use the project's QUALITY_REQUIRED_FIELDS. Run `scripts/run_metrics.py`
+   relative to this skill. Replace the sample paths and fields.
+
+   ```sh
+   python3 <skill-dir>/scripts/run_metrics.py records.jsonl --stats stats.json --required '{"name":null}' --id-field url
+   ```
+
+3. Compare stage totals, missing fields, duplicates, constants, status
+   counts and validation errors. Inspect representative good and bad records.
+   For web-poet, check the project’s attrs validators.
+4. If a previous good run exists, use `--previous` to explain deltas.
+   Keep the verdict independent of history. If evidence is missing, name
+   it and withhold the verdict until the inputs match.
+
+**Done when** the report names the run, verdict, supporting counts,
+affected fields and one next action.
 
 ## Diagnose and Fix
-
-For unverified transports, run `../web-scraping-references/scripts/probe_clients.py`
-with `uv run` and `--expect` on a representative URL. Record the first
-passing transport. Include `--browsers` only with approval.
-
-   For blocks, read `../web-scraping-references/references/anti-bot.md`.
-
 
 1. Reproduce on the smallest saved raw sample, failure payload, fixture, URL, or page that fails.
 2. Compare expected vs actual: status, response body, rendered DOM, network calls, manifest row, parsed row, curated row, audit finding.
 3. Classify the failure and load only the reference you need:
-   - fetch failure: status, timeout, retry exhaustion, DNS, TLS, proxy, rate limit
+   - fetch failure: check status, DNS, TLS, retries and rate limits.
+     If the transport is unverified, run
+     `../web-scraping-references/scripts/probe_clients.py` with `--expect`.
+     Follow `../web-scraping-references/references/legal-ethics.md` before
+     using `--browsers` or proxies.
    - selector drift: `../web-scraping-references/references/data-sources.md`
    - API, pagination or auth drift: `../web-scraping-scout/references/discovery.md`
    - validation/schema drift: compare model, parsed output, and curated output
@@ -67,15 +80,25 @@ Read `../scrapy-build/references/fixtures.md` and
    remove the superseded fixture in the same PR. Keep distinct variants.
    If a required field is missing, preserve both cases and report the gap.
 
-## Gotchas
-
-- A hand-written fixture hides transport changes. Capture through Scrapy.
-
 ## Verify
 
-Run project lint/type/test commands if present, replay the saved failure, then run the smallest live sample needed. Re-audit the new output before treating data as trusted.
+Run the project's lint, type and fixture checks. Replay the failing case.
+If replay cannot prove access, run a bounded live sample. Re-audit the
+new output before trusting it.
+
+**Done when** the fixture or regression test failed before the repair
+and passes now. Record the command and result.
 
 If the extraction method is dead, append failing evidence to
 `recon/<target>/handoff.md` per
 `../web-scraping-references/references/handoff.md`. Route the updated
 report back to `web-scraping-scout`.
+
+## Gotchas
+
+- Never start a full recrawl to diagnose a single failure. Replay first.
+- Keep raw samples unchanged. Edits destroy the evidence of a layout change.
+- Zero errors can accompany an empty run. Apply the gates in order.
+- Use `scripts/run_metrics.py` for fill rates. Manual counts can treat
+  zero and false as missing.
+- Hand-written fixtures hide transport changes. Capture through Scrapy.
