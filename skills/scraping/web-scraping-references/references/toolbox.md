@@ -18,8 +18,8 @@ Read [access order](anti-bot.md) before escalation.
 
 | Tool | Status | Verified version | Verified date | Why |
 |---|---|---|---|---|
-| patchright | default | 1.64.4 | 2026-12-17 | Use real Chrome with `channel="chrome"`. LAB111 exception: first by decision despite failing the strict referee. |
-| camoufox | fallback | 0.5.11 | 2026-12-17 | Firefox family. |
+| patchright | default | 1.64.4 | 2026-12-17 | Demo crawl passed in real Chrome with `channel="chrome"`. LAB111 exception: first by decision despite failing the strict referee. |
+| camoufox | fallback | 0.5.11 | 2026-12-17 | Firefox family. Demo crawl passed with Camoucat 0.5.12 via the Camoufox alias. |
 | CloakBrowser via CDP | fallback | 0.8.1 | 2026-12-17 | Closed binary. Requires a license key. Free tier allows one session. |
 
 ## Proxies

@@ -7,3 +7,13 @@ Run `uv run python transport.py` for live TLS and request count checks. Never co
 For a mixed crawl, run `uv run playwright install chromium` once, then
 `uv run scrapy crawl mixed`. Expect one JS quote, one book, two robots.txt
 requests and three TLS requests including both robots.txt downloads.
+
+For approved browser tests, run one command at a time. Install Chrome
+first and run `uv run camoufox fetch` before the Firefox test.
+For CDP, use a separate local Chrome profile listening on loopback.
+
+```sh
+uv run scrapy crawl mixed -s PLAYWRIGHT_BROWSER_PROVIDER=base.providers.PatchrightBrowserProvider -s 'PLAYWRIGHT_LAUNCH_OPTIONS={"channel":"chrome"}'
+uv run scrapy crawl mixed -s PLAYWRIGHT_BROWSER_TYPE=firefox -s PLAYWRIGHT_BROWSER_PROVIDER=base.providers.CamoufoxBrowserProvider -s 'PLAYWRIGHT_LAUNCH_OPTIONS={"headless":true}'
+uv run scrapy crawl mixed -s PLAYWRIGHT_CDP_URL=http://127.0.0.1:9222
+```

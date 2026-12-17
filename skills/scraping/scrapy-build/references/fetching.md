@@ -116,85 +116,44 @@ PLAYWRIGHT_MAX_PAGES_PER_CONTEXT = 8  # each browser page is heavy
   404 or 500 then looks like 200. Check that pages contain the expected
   content; do not trust the status code on browser-rendered domains.
 
-### Backend: patchright (default)
+### Browser configuration
 
-`uv add patchright && uv run patchright install chromium`
+Follow the [registry order](../../web-scraping-references/references/toolbox.md#browsers).
+Use one configuration per run. For local launches, copy `assets/providers.py`
+to `base/providers.py`. Keep the selected provider and its dependencies.
+
+#### Patchright
+
+Install with `uv add patchright`. If Google Chrome is absent, run
+`uv run patchright install chrome`. Use the Chrome TLS family.
 
 ```python
 PLAYWRIGHT_BROWSER_TYPE = "chromium"
+PLAYWRIGHT_LAUNCH_OPTIONS = {"channel": "chrome"}
 PLAYWRIGHT_BROWSER_PROVIDER = "base.providers.PatchrightBrowserProvider"
 ```
 
-### Backend: camoufox
+#### Camoufox
 
-`uv add camoufox && uv run camoufox fetch`
+Run `uv add camoufox && uv run camoufox fetch`. Use the Firefox TLS family.
 
 ```python
 PLAYWRIGHT_BROWSER_TYPE = "firefox"
 PLAYWRIGHT_BROWSER_PROVIDER = "base.providers.CamoufoxBrowserProvider"
 ```
 
-### base/providers.py
+#### Remote CDP
 
-Write only the provider class of the selected backend. Why: ty fails on
-imports of an uninstalled backend. Import the backend inside the methods,
-as below.
+Use the default provider. Omit local launch options and browser installs.
+Read `PLAYWRIGHT_CDP_URL` from the environment. Keep endpoint tokens
+out of logs. Check closed binary licenses, keys and concurrency limits
+in the registry. For local tests, launch a separate Chrome profile with
+`--remote-debugging-port=9222` on loopback only.
 
 ```python
-from contextlib import AsyncExitStack
+import os
 
-from scrapy_playwright.handler import PERSISTENT_CONTEXT_PATH_KEY, Config
-
-
-class PatchrightBrowserProvider:
-    def __init__(self, config: Config) -> None:
-        self.config = config
-        self.stack = AsyncExitStack()
-
-    async def start(self) -> None:
-        from patchright.async_api import async_playwright
-
-        pw = await self.stack.enter_async_context(async_playwright())
-        self.browser_type = pw.chromium
-
-    async def launch_browser(self):
-        return await self.browser_type.launch(**self.config.launch_options)
-
-    async def launch_persistent_context(self, context_kwargs: dict):
-        return await self.browser_type.launch_persistent_context(**context_kwargs)
-
-    async def close(self) -> None:
-        await self.stack.aclose()
-
-
-class CamoufoxBrowserProvider:
-    def __init__(self, config: Config) -> None:
-        self.config = config
-        self.stack = AsyncExitStack()
-
-    async def start(self) -> None:
-        pass
-
-    async def launch_browser(self):
-        from camoufox.async_api import AsyncCamoufox
-
-        return await self.stack.enter_async_context(
-            AsyncCamoufox(**self.config.launch_options)
-        )
-
-    async def launch_persistent_context(self, context_kwargs: dict):
-        from camoufox.async_api import AsyncCamoufox
-
-        return await self.stack.enter_async_context(
-            AsyncCamoufox(
-                persistent_context=True,
-                user_data_dir=context_kwargs[PERSISTENT_CONTEXT_PATH_KEY],
-                **self.config.launch_options,
-            )
-        )
-
-    async def close(self) -> None:
-        await self.stack.aclose()
+PLAYWRIGHT_CDP_URL = os.environ["PLAYWRIGHT_CDP_URL"]
 ```
 
 ## Custom methods

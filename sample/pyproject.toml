@@ -4,9 +4,11 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "attrs>=26.1.0",
+    "camoufox>=0.5.11",
     "clear-html>=0.5.0",
     "curl-cffi>=0.17.1",
     "impit>=0.15.4",
+    "patchright>=1.64.4",
     "primp>=2.0.2",
     "scrapy>=2.20.0",
     "scrapy-playwright>=0.0.48",
