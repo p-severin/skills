@@ -3,7 +3,7 @@
 
 skills-ref rejects the Claude Code field disable-model-invocation. The runtime
 only reads that field at the top of SKILL.md, so this check removes that one
-line in a temporary copy and runs skills-ref there. The real file keeps the
+line in a temporary copy and runs skills-ref there. Keep the
 field. Any other non-spec field still fails.
 """
 
@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 sys.dont_write_bytecode = True
+from check_scraping import check_scraping
 from check_plugins import check_plugins, check_readme_plugins
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -501,6 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     check_license(errors)
     check_ci(errors)
     check_portable_scripts(errors)
+    check_scraping(ROOT, errors)
     check_links(errors)
 
     if errors:
