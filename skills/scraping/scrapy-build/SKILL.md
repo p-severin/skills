@@ -32,19 +32,17 @@ Run the steps in this order. Each step needs the output of the previous one.
    `scripts/clean_fixture.py` from this skill into the project's `scripts/`.
    Read `references/project-setup.md`.
 2. Replace the `startproject` templates. Configure `settings.py` for
-   the plain Scrapy downloader only.
+   the TLS client handler on both HTTP and HTTPS.
 3. Write `items.py`: one record item and one list item per record type.
    Read `references/page-objects.md`.
 4. Generate the spider scaffold with `scrapy genspider`.
 5. Create `base/pages/__init__.py`. Write page object stubs with `pass`
    bodies, one file per domain.
-6. For sites that sell products, probe platform APIs first
-   (`references/platform-apis.md`). Save and clean one fixture per page
-   object. Take detail URLs from the saved list fixture: links or inline
-   script JSON. Change a domain's fetch method only after evidence diagnoses
-   a transport limitation. For a TLS block, pick the HTTP client with
-   `scripts/probe_clients.py`.
-   Read `references/fixtures.md` and `references/fetching.md`.
+6. Probe each domain with `scripts/probe_clients.py`. Configure the first
+   passing client. For stores, check `references/platform-apis.md` first.
+   Save and clean one fixture per page object. Use detail links from the
+   saved list response. Read `references/fixtures.md` and
+   `references/fetching.md`.
 7. Spawn one subagent per page object, in parallel. Each subagent picks
    each field's source and normalizer from `references/extraction.md`,
    writes `output.json`, writes selectors, and makes its fixture tests pass.
@@ -59,6 +57,9 @@ authoritative policy for inspection, approval, uv conversion, preservation,
 migration, and verification.
 
 ## Hard rules
+
+- Never fetch with the plain Scrapy downloader. Its TLS handshake can
+  contradict the browser headers.
 
 - Create fixture bodies only with `scrapy savefixture`. An integrated Scrapy
   transport may use an HTTP client, browser, API, or custom handler. Never

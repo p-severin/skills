@@ -1,8 +1,7 @@
 """Scrapy download handler for TLS-impersonating HTTP clients.
 
 Copy to `base/handlers.py`. Requires Scrapy >= 2.14. Install only the clients
-the project selects. A request with `meta["http_client"]` uses that client;
-every other request uses Scrapy's default HTTP handler.
+the project selects. Request metadata overrides domain and default settings.
 
     meta["http_client"] = "curl_cffi" | "wreq" | "impit" | "primp"
     meta["http_client_profile"] = "chrome"  # optional, client-specific name
@@ -17,9 +16,9 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 from typing import Any, cast, get_args
+from urllib.parse import urlsplit
 
 from scrapy import Request
-from scrapy.core.downloader.handlers.http11 import HTTP11DownloadHandler
 from scrapy.http import Headers, Response
 from scrapy.responsetypes import responsetypes
 
@@ -32,17 +31,27 @@ DROP_REQUEST = {"user-agent", "accept-encoding"}
 ResponseParts = tuple[int, list[tuple[str, str]], bytes]
 
 
-class ClientDownloadHandler(HTTP11DownloadHandler):
+class ClientDownloadHandler:
     lazy = False
 
     def __init__(self, crawler) -> None:
-        super().__init__(crawler)
+        self.stats = crawler.stats
+        self.default = crawler.settings.get("HTTP_CLIENT_DEFAULT", "curl_cffi")
+        self.domains = crawler.settings.getdict("HTTP_CLIENT_DOMAINS")
         self.clients: dict[tuple[str, str, str | None], Any] = {}
 
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler)
+
     async def download_request(self, request: Request) -> Response:
+        host = urlsplit(request.url).hostname or ""
         name = request.meta.get("http_client")
         if not name:
-            return await super().download_request(request)
+            while host and host not in self.domains:
+                host = host.partition(".")[2]
+            name = self.domains.get(host, self.default)
+        self.stats.inc_value(f"http_client/{name}")
         profile = profile_for(name, request.meta.get("http_client_profile") or "chrome")
         proxy = request.meta.get("proxy")
         key = (name, profile, proxy)
@@ -72,7 +81,7 @@ class ClientDownloadHandler(HTTP11DownloadHandler):
     async def close(self) -> None:
         for (name, _, _), client in self.clients.items():
             await CLIENTS[name][2](client)
-        await super().close()
+        self.clients.clear()
 
 
 # Each client: (create(profile, proxy), send(client, ...) -> ResponseParts, close(client))

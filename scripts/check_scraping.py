@@ -4,7 +4,24 @@ import re
 from pathlib import Path
 
 SCRAPING_RULES = (
-    (re.compile(r"^\s*(?:class\s+\w*Pipeline\b|(?:async\s+)?def\s+process_item\b)", re.I | re.M), {'scrapy-build/references/production.md', 'scrapy-build/assets/quality.py'}, "keep item pipelines in scrapy-build"),
+    (
+        re.compile(r"plain Scrapy downloader", re.I | re.M),
+        {"scrapy-build/SKILL.md"},
+        "keep the downloader prohibition in build hard rules",
+    ),
+    (
+        re.compile(r"HTTP11DownloadHandler|[\x22\x27]plain[\x22\x27]", re.I | re.M),
+        set(),
+        "use the client handler for both schemes",
+    ),
+    (
+        re.compile(
+            r"^\s*(?:class\s+\w*Pipeline\b|(?:async\s+)?def\s+process_item\b)",
+            re.I | re.M,
+        ),
+        {"scrapy-build/references/production.md", "scrapy-build/assets/quality.py"},
+        "keep item pipelines in scrapy-build",
+    ),
     (
         re.compile(r"^\s*class\s+ClientDownloadHandler\b", re.MULTILINE),
         {"scrapy-build/assets/client_handler.py"},
