@@ -129,3 +129,11 @@ exact fixture parity for each affected variant.
 
 Keep Selenium only in existing projects until the approved replacement
 passes the same fixture checks.
+
+## Scrapy 2.20 migration
+
+Remove custom `TWISTED_REACTOR` settings. Keep the default asyncio reactor.
+URL canonicalization changed. Request fingerprints in old `HTTPCACHE_DIR`
+and `JOBDIR` data may no longer match. Archive them before migration.
+Use fresh directories and budget for a full recrawl. Preserve old data
+until rollback and parity checks finish.
