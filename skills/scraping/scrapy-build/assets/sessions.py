@@ -36,6 +36,8 @@ class SessionMiddleware:
             raise ValueError("Mixed session hosts")
         key = f"{host}-{self.generation}"
         if request.meta.get("session_generation", self.generation) != self.generation:
+            if request.meta.get("http_only"):
+                raise ValueError("Browser session expired")
             request.headers.pop("Cookie", None)
             request.headers.pop("Proxy-Authorization", None)
             request.cookies = {}
@@ -75,3 +77,37 @@ class SessionMiddleware:
             if blocked:
                 self.rotate()
         return response
+
+
+async def session_request(response, url):
+    """Reuse an authorized browser session only on its original HTTPS origin."""
+    page = response.meta["playwright_page"]
+    try:
+        source = urlsplit(response.url)
+        target = urlsplit(url)
+        if source.scheme != "https" or (source.scheme, source.netloc) != (
+            target.scheme,
+            target.netloc,
+        ):
+            raise ValueError("Session handoff requires the same HTTPS origin")
+        cookies = await page.context.cookies([url])
+    finally:
+        await page.close()
+    session = {
+        key: response.meta[key]
+        for key in (
+            "cookiejar",
+            "proxy",
+            "http_client",
+            "http_client_profile",
+            "session_generation",
+        )
+    }
+    return response.follow(
+        url,
+        meta={**session, "http_only": True, "dont_redirect": True},
+        cookies=[
+            {key: cookie[key] for key in ("name", "value", "path", "secure")}
+            for cookie in cookies
+        ],
+    )
