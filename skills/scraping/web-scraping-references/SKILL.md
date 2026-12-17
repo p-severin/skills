@@ -13,6 +13,10 @@ Load only the file the workflow needs.
 
 ## References
 
+- For transport selection, run `scripts/probe_clients.py` with `uv run`.
+  Include approved browser tests with `--browsers`. CDP needs a dedicated
+  endpoint in PLAYWRIGHT_CDP_URL. Use the same expected text on each URL.
+
 - To locate field values, read `references/data-sources.md`.
 
 - For access failures, read `references/anti-bot.md` and use `scripts/block_markers.py`.
