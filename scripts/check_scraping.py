@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 SCRAPING_RULES = (
+    (re.compile(r"^\s*(?:class\s+\w*Pipeline\b|(?:async\s+)?def\s+process_item\b)", re.I | re.M), {'scrapy-build/references/production.md', 'scrapy-build/assets/quality.py'}, "keep item pipelines in scrapy-build"),
     (
         re.compile(r"^\s*class\s+ClientDownloadHandler\b", re.MULTILINE),
         {"scrapy-build/assets/client_handler.py"},
