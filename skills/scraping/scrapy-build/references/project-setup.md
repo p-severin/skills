@@ -31,7 +31,7 @@ belong to page objects and spiders, so the scaffold stays reusable.
 
 ```bash
 uv init --bare
-uv add 'scrapy>=2.20' 'scrapy-poet>=0.28' 'web-poet>=0.25' attrs clear-html
+uv add 'scrapy>=2.20' 'scrapy-poet>=0.28' 'web-poet>=0.25' attrs clear-html curl_cffi
 uv add --dev pytest ruff ty
 uv run scrapy startproject base .
 cp <skill-dir>/assets/client_handler.py base/handlers.py
@@ -75,6 +75,12 @@ ADDONS = {
 SCRAPY_POET_DISCOVER = ["base.pages"]
 SCRAPY_POET_TESTS_DIR = "tests/fixtures"
 ROBOTSTXT_OBEY = True
+HTTP_CLIENT_DEFAULT = "curl_cffi"
+HTTP_CLIENT_DOMAINS = {}
+USER_AGENT = None
+ROBOTSTXT_USER_AGENT = "Scrapy"  # robots policy matching needs a non-null agent
+DEFAULT_REQUEST_HEADERS = {}
+DOWNLOAD_HANDLERS = dict.fromkeys(("http", "https"), "base.handlers.ClientDownloadHandler")
 
 # Direct fetch (no Zyte API): stay polite, the site sees every request.
 CONCURRENT_REQUESTS_PER_DOMAIN = 8

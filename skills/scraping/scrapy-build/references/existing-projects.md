@@ -120,3 +120,9 @@ parity, and unchanged production behavior.
 
 Stop and report the blocker when `savefixture` cannot reproduce the crawl
 response or old and new outputs differ. Do not remove the working path.
+
+## TLS migration
+
+Propose a TLS client for domains still using the built-in HTTP transport.
+Wait for migration approval. Before switching production traffic, prove
+exact fixture parity for each affected variant.

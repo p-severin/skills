@@ -16,8 +16,6 @@ import argparse
 import asyncio
 import sys
 import time
-import urllib.error
-import urllib.request
 from datetime import timedelta
 
 from pathlib import Path
@@ -25,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-scraping-references/scripts"))
 from profiles import profile_for  # noqa: E402
 
-LADDER = ["plain", "curl_cffi", "wreq", "impit", "primp"]
+LADDER = ["curl_cffi", "wreq", "impit", "primp"]
 BLOCK_MARKERS = [
     "cf-chl", "challenge-platform", "just a moment", "attention required",
     "datadome", "captcha-delivery", "px-captcha", "_incapsula_", "akamai",
@@ -34,13 +32,6 @@ BLOCK_MARKERS = [
 
 
 async def fetch(name: str, url: str, timeout: float) -> tuple[int, bytes]:
-    if name == "plain":
-        req = urllib.request.Request(url, headers={"User-Agent": "Scrapy/2 (+https://scrapy.org)"})
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - scheme checked in main
-                return r.status, r.read()
-        except urllib.error.HTTPError as e:
-            return e.code, e.read()
     if name == "curl_cffi":
         from curl_cffi.requests import AsyncSession
 
