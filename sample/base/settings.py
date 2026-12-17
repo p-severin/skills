@@ -13,3 +13,4 @@ USER_AGENT = None
 ROBOTSTXT_USER_AGENT = "Scrapy"  # robots policy matching needs a non-null agent
 DEFAULT_REQUEST_HEADERS = {}
 DOWNLOAD_HANDLERS = dict.fromkeys(("http", "https"), "base.handlers.ClientDownloadHandler")
+DOWNLOADER_MIDDLEWARES = {"base.blocks.BlockMiddleware": 560}

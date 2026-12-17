@@ -230,3 +230,12 @@ class ParquetPipeline:
 ## Deploy
 
 Docker, cron, stats JSON, and alerts belong to `scrapy-deploy`.
+
+## Retry challenges and respect server delays
+
+Copy `assets/blocks.py` to `base/blocks.py` beside `block_markers.py`.
+Register `base.blocks.BlockMiddleware` at 560 in DOWNLOADER_MIDDLEWARES.
+On the response path it runs after decompression and before Scrapy retries.
+Keep the normal retry budget. Inspect `blocked/<vendor>` for rejected
+200 responses. Discard exhausted challenge pages. For 429 and 503, the
+middleware schedules a delayed retry using Retry-After seconds or HTTP dates.
