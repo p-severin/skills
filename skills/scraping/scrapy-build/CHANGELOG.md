@@ -6,7 +6,7 @@ Add a toolbox that the skill selects from per fixture evidence:
 
 - `assets/client_handler.py`: one Scrapy download handler for curl_cffi,
   wreq, impit, and primp, selected per domain with `meta["http_client"]`.
-- `scripts/probe_clients.py`: picks the first client that passes on a URL.
+- The client probe (now in shared references): picks the first client that passes on a URL.
 - `references/extraction.md`: a data-source decision tree (jmespath,
   chompjs, extruct, trafilatura), price-parser, dateparser, attrs
   validators, and a measured selectolax path.

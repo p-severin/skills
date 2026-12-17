@@ -49,13 +49,13 @@ raw pages are often 100-700 KB, and the clean files are 50-95% smaller.
 
 ## Subagent brief (step 7)
 
-Spawn one subagent per page object, all in parallel. Give each this brief:
+Use this brief for each page object. Follow step 7 for parallelism.
 
 ```
 Project root: <root>. Items: base/items.py (<item class>).
 Page object: <fqn> in <file>. Fixture: <fixture dir>.
 Fields: <field list with meaning>.
-Other subagents edit other classes in the same file at the same time.
+In parallel runs, other agents may edit classes in the same file.
 Edit only your class, with targeted edits. Never rewrite the whole file.
 1. Inspect the raw input and identify each expected value independently.
 2. Check selectors against the raw HTML. Keep Returns[Item].
@@ -69,12 +69,9 @@ Do not fetch any page. Do not run `ruff --fix` or edit settings.
 Report: fields that stay None and why, and the pytest result.
 ```
 
-After all subagents finish, the main agent runs `uv run ruff check --fix`
-and `uv run pytest` on the whole project. Why: a subagent cannot fix lint
-in a shared file without touching other classes.
-
-Why subagents: each page object is independent, and selector work is the
-most token-heavy step. The main agent keeps the other steps.
+After all page objects pass, run `uv run ruff check --fix` and
+`uv run pytest` on the project. Defer shared fixes until this point so
+formatting cannot overwrite concurrent edits.
 
 ## output.json
 

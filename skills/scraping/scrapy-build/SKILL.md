@@ -8,103 +8,88 @@ metadata:
 
 # Scrapy Build
 
-Scrapy is the default production implementation path. Use one explicit mode:
-create a new project, or migrate an existing project after the user approves
-the migration plan.
+## Goal
+
+Create a tested Scrapy project with web-poet page objects, or migrate an
+existing project after the user approves the plan. For an existing project,
+follow [the migration procedure](references/existing-projects.md) so
+production behavior and fixture parity survive the change.
 
 Choose tools only from `../web-scraping-references/references/toolbox.md`.
-Local recommendations drift from the registry.
-
-## Inputs
-
-0. Read `recon/<target>/handoff.md` first if present. Follow
-   `../web-scraping-references/references/handoff.md`. Reuse start URLs,
-   required fields, sample fixture URLs and verified transport per domain.
-   Ask only for missing decisions. Without a report, collect these inputs:
-
-- Start URLs for every domain.
-- Record fields per domain.
-- Project mode: new project or existing-project migration.
-- Fetch constraints: cost, browser, proxy, API, and deployment limits.
-- For new projects, Zyte API is off unless the user asks.
-- For recurring targets with validators in the handoff, read
-  `references/production.md` before enabling the HTTP cache.
-- For new projects, the production layer is off unless the user asks.
-  Read `references/fetching.md` and `references/production.md`.
+Before access tests, follow `../web-scraping-references/references/legal-ethics.md`.
 
 ## New project flow
 
-Run the steps in this order. Each step needs the output of the previous one.
+0. Read `recon/<target>/handoff.md` before asking for inputs. Use
+   `../web-scraping-references/references/handoff.md` to identify gaps.
+   Reuse fields, start URLs, fixture URLs and verified transports.
+   Ask only for missing decisions. Leave paid APIs and production outputs
+   off unless requested. **Done when** every domain has a start URL,
+   record fields and access constraints.
+1. Initialize the project, pytest and ignore rules. Copy
+   `scripts/clean_fixture.py` and the handler dependencies in the setup guide.
+   **Done when** the package imports and the lock resolves.
+2. Replace the generated templates. Configure both schemes for
+   `assets/client_handler.py`. **Done when** the settings load the handler,
+   page discovery, fixture directory and robots policy.
+3. Define record and list items in `items.py`. Keep crawl controls on list
+   items so the output schema stays stable. **Done when** each requested
+   field maps to a typed record attribute.
+4. Scaffold each record spider with `uv run scrapy genspider <name> <host>`.
+   **Done when** `uv run scrapy list` shows each expected spider once.
+5. Create `base/pages/__init__.py` and page stubs, one module per domain.
+   **Done when** each page type maps to a URL rule and return item.
+6. For domains without a verified transport only, run
+   `../web-scraping-references/scripts/probe_clients.py` with `uv run`.
+   Use the first passing transport. For stores, check platform APIs.
+   Capture with `uv run scrapy savefixture` so the project transport runs.
+   Take detail URLs from the saved list. **Done when** each page object
+   has a raw fixture and the cleaner processed each HTML response.
+7. For one domain or without subagents, process page objects sequentially.
+   Otherwise assign independent page objects in parallel with the fixture
+   brief. Choose sources per field. Verify values against raw input.
+   **Done when** all per-field tests pass for each layout.
+8. Implement callbacks and pagination. If the handoff verifies validators
+   for a recurring target, apply the production cache rules.
+   **Done when** the spider follows list links and emits record items.
+9. Run the following checks. **Done when** all checks pass, the sample
+   contains required values and record URLs are unique.
 
-1. Create the project, `.gitignore`, and pytest config. Copy
-   `scripts/clean_fixture.py` from this skill into the project's `scripts/`.
-   Read `references/project-setup.md`.
-2. Replace the `startproject` templates. Configure `settings.py` for
-   the TLS client handler on both HTTP and HTTPS.
-3. Write `items.py`: one record item and one list item per record type.
-   Read `references/page-objects.md`.
-4. Generate the spider scaffold with `scrapy genspider`.
-5. Create `base/pages/__init__.py`. Write page object stubs with `pass`
-   bodies, one file per domain.
-6. Probe only domains without verified transport using `../web-scraping-references/scripts/probe_clients.py`.
-   For blocks, read `../web-scraping-references/references/anti-bot.md`.
-   Configure the verified or first passing client. For stores, check `references/platform-apis.md` first.
-   Save and clean one fixture per page object. Use detail links from the
-   saved list response. Read `references/fixtures.md` and
-   `references/fetching.md`.
-7. Spawn one subagent per page object, in parallel. Each subagent picks
-   each field's source and normalizer from `references/extraction.md`,
-   writes `output.json`, writes selectors, and makes its fixture tests pass.
-   Then run `uv run ruff check --fix base/pages` and `uv run pytest`.
-8. Write the spider body. Read `references/spider.md`.
-9. Verify with `uv run`: Ruff, ty, pytest, and a sample crawl.
+```bash
+uv run ruff check
+uv run ty check
+uv run pytest
+uv run scrapy crawl <spider> -s CLOSESPIDER_ITEMCOUNT=20 -o "output/%(name)s/%(time)s.jsonl"
+```
 
-## Existing project flow
-
-Follow [existing-projects.md](references/existing-projects.md). It is the
-authoritative policy for inspection, approval, uv conversion, preservation,
-migration, and verification.
-
-## Hard rules
-
-- Before access tests, follow the approval rules in
-  `../web-scraping-references/references/legal-ethics.md`.
+## Gotchas
 
 - Never fetch with the plain Scrapy downloader. Its TLS handshake can
   contradict the browser headers.
-
-- Create fixture bodies only with `scrapy savefixture`. An integrated Scrapy
-  transport may use an HTTP client, browser, API, or custom handler. Never
-  populate fixtures with an ad hoc fetch command or download script.
-- Diagnose each failed `savefixture` attempt before changing transport. Exclude
-  bad URLs, DNS failures, expired credentials, and configuration defects.
-- Write selectors against the raw `<Response>-body.html`, never the
-  `-clean.html`. Why: clear-html drops `class`/`id` and renames tags.
-- Use `Returns[Item]` with declarative selectors for simple fields and
-  `@field` for combined logic. Avoid properties and custom `to_item()` methods.
-- Type spider callbacks with items, never page objects. Why: the spider
-  stays domain-agnostic, so a new domain needs no spider change.
-- In new projects, change fetch methods only when fixture responses or
-  integrated transport tests diagnose the limitation. Use as many methods as
-  needed. Prefer the cheapest reliable method for each request.
-- If a fixture contradicts what the user described, tell the user before
-  you choose a workaround. Example: the listing has no links to details.
-- Copy expected values into `output.json` exactly as selectors return them.
-  Why: a shortened value fails the test.
-- Append new `pyproject.toml` sections at the end of the file. Why: an
-  insert inside `[project]` duplicates a header and breaks the TOML.
+- If capture fails, exclude bad URLs, DNS, credentials and configuration
+  before changing transport. For blocks, read
+  `../web-scraping-references/references/anti-bot.md`.
+- Write selectors against raw input. Cleaning removes classes and IDs
+  from `-clean.html`. If a fixture contradicts the request, report it.
+- Use declarative fields or `@field` with `Returns[Item]`. A property
+  does not register a field. Do not override `to_item()`.
+- Type callbacks with items. Page object types couple spiders to domains.
+- Append new TOML sections at the end. Inserting a section inside
+  `[project]` changes which table owns subsequent keys.
+- Copy verified test values exactly into `output.json`. Shortening a
+  description breaks parity.
 
 ## References
 
-- `references/project-setup.md`: new-project layout and settings.
-- `references/existing-projects.md`: audit, approval, migration, parity.
-- `references/page-objects.md`: items, naming, `handle_urls`, stubs.
-- `references/spider.md`: async spider, `urls`, new domains.
-- `references/fixtures.md`: savefixture, cleaning, subagent brief.
-- `references/fetching.md`: fetch methods, HTTP clients, browser, Zyte API.
-- `references/platform-apis.md`: Shopify, Ecwid, and WooCommerce JSON APIs.
-- `references/extraction.md`: data source per field, parsers, normalizers.
-- `references/production.md`: sample/full mode, outputs, structlog, SQLite.
+- Read `references/project-setup.md` when scaffolding or configuring settings.
+- Read `references/existing-projects.md` when inspecting an existing project.
+- Read `references/page-objects.md` when defining items, fields or URL rules.
+- Read `references/spider.md` when writing callbacks or adding domains.
+- Read `references/fixtures.md` when capturing or reviewing fixtures.
+- Read `references/fetching.md` when configuring clients, browsers or APIs.
+- Read `references/platform-apis.md` when discovery identifies a platform.
+- Read `references/extraction.md` when selecting sources and normalizers.
+- Read `references/production.md` when enabling storage, caching or quality checks.
 
 ## Boundaries
 
