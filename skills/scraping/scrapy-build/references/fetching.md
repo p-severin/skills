@@ -213,7 +213,35 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 32.0
 ## Approved proxies
 
 Keep credentials in a secret store. Supply the proxy URL to the project
-as an environment variable. In a downloader middleware before Scrapy’s
-proxy middleware, set `request.meta["proxy"] = os.environ["PROXY_URL"]`
+as an environment variable. Disable Scrapy proxy rewriting with `HTTPPROXY_ENABLED = False`.
+In the project middleware set `request.meta["proxy"] = os.environ["PROXY_URL"]`
 only for approved hosts. Keep logs free of credentials. Test on a demo
 host and verify the exit region before increasing volume.
+
+## Sticky sessions
+
+Only for approved access. Copy `assets/sessions.py` to `base/sessions.py`.
+Register `base.sessions.SessionMiddleware` at 570, before cookie and proxy
+processing. On responses it sees decompressed challenges before the retry
+middleware. Keep the retry budget. Stop on denied access.
+
+Supply one host per spider and an ordered pool of approved sticky proxy URLs.
+Each URL must select a distinct provider session. Example syntax only:
+`http://user-session-42:password@proxy.example:8080`. Use the provider’s
+format and load credentials from secrets. Never log URLs with secrets.
+
+```python
+import os
+
+# Keep credentials in the client proxy URL, away from origin headers.
+HTTPPROXY_ENABLED = False
+HTTP_SESSIONS = [
+    dict(host="example.org", proxy=os.environ[key], client="curl_cffi", profile="chrome")
+    for key in ("SESSION_ONE", "SESSION_TWO")
+]
+```
+
+A block replaces the cookie jar, sticky proxy and fixed profile together.
+Late responses from an old session cannot invalidate its successor.
+`SESSION_MAX_REQUESTS` defaults to zero (no count limit). Set a positive
+count only for a provider with bounded sessions.

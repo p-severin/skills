@@ -26,7 +26,7 @@ from .profiles import profile_for
 
 # The client already decoded the body and set its own browser-matching headers.
 DROP_RESPONSE = {b"content-encoding", b"content-length", b"transfer-encoding"}
-DROP_REQUEST = {"user-agent", "accept-encoding"}
+DROP_REQUEST = {"user-agent", "accept-encoding", "proxy-authorization"}
 
 ResponseParts = tuple[int, list[tuple[str, str]], bytes]
 
