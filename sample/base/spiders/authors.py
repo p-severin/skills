@@ -10,6 +10,13 @@ class Authors(scrapy.Spider):
     allowed_domains = ("quotes.toscrape.com",)
     urls: ClassVar = ["https://quotes.toscrape.com/"]
 
+    @classmethod
+    def update_settings(cls, settings):
+        super().update_settings(settings)
+        settings.set(
+            "QUALITY_REQUIRED_FIELDS", {"name": None, "url": 1.0}, priority="spider"
+        )
+
     async def start(self):
         for url in self.urls:
             yield scrapy.Request(url, callback=self.parse)
