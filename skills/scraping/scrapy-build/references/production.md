@@ -152,6 +152,81 @@ class SQLitePipeline:
         return item
 ```
 
+## Other outputs
+
+For CSV, pass `-o "output/%(name)s/%(time)s.csv"` to the crawl.
+For S3, install boto3 and pass an S3 URI as another `-o` argument.
+Read bucket names and credentials from the environment. Keep feeds off
+during fixture capture.
+
+Register only the requested pipeline in `ITEM_PIPELINES`, for example
+`{"base.pipelines.SQLitePipeline": 300}`. Combine a feed with a database
+when the user needs both. The following alternatives use the SQLite
+lifecycle above. Install only the dependencies of the chosen backend.
+
+### Postgres
+
+Install psycopg2-binary. Provision books with a unique URL and the item
+columns before crawling. Keep DATABASE_URL out of source control.
+
+```python
+import os
+
+import psycopg2
+from psycopg2 import sql
+
+
+class PostgresPipeline(SQLitePipeline):
+    def open_spider(self):
+        if not self.savefixture:
+            self.db = psycopg2.connect(os.environ["DATABASE_URL"])
+
+    def process_item(self, item):
+        if self.savefixture or not isinstance(item, Book):
+            return item
+        query = sql.SQL("INSERT INTO books ({}) VALUES ({}) ON CONFLICT DO NOTHING").format(
+            sql.SQL(", ").join(map(sql.Identifier, self.names)),
+            sql.SQL(", ").join(sql.Placeholder() for _ in self.names),
+        )
+        with self.db.cursor() as cursor:
+            cursor.execute(query, attrs.astuple(item, recurse=False))
+        return item
+```
+
+### Parquet
+
+Install pyarrow. Set PARQUET_PATH to a unique path for this run.
+For large datasets, convert the completed JSONL feed in batches instead.
+
+```python
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+
+class ParquetPipeline:
+    @classmethod
+    def from_crawler(cls, crawler):
+        instance = cls()
+        instance.rows = []
+        instance.enabled = not crawler.settings.getbool("_SCRAPY_POET_SAVEFIXTURE")
+        instance.path = crawler.settings.get("PARQUET_PATH")
+        return instance
+
+    def process_item(self, item):
+        if self.enabled and isinstance(item, Book):
+            self.rows.append(attrs.asdict(item))
+        return item
+
+    def close_spider(self):
+        if self.rows:
+            path = Path(self.path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as output:
+                pq.write_table(pa.Table.from_pylist(self.rows), output)
+```
+
 ## Deploy
 
 Docker, cron, stats JSON, and alerts belong to `scrapy-deploy`.
