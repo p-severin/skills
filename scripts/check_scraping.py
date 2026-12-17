@@ -1,0 +1,24 @@
+"""Enforce ownership of scraping recipes and settings."""
+
+import re
+from pathlib import Path
+
+SCRAPING_RULES = (
+    (
+        re.compile(r"^\s*class\s+ClientDownloadHandler\b", re.MULTILINE),
+        {"scrapy-build/assets/client_handler.py"},
+        "reuse the client handler from scrapy-build/assets",
+    ),
+)
+
+
+def check_scraping(root: Path, errors: list[str]) -> None:
+    root = root / "skills/scraping"
+    for path in root.rglob("*"):
+        if not path.is_file() or path.name == "CHANGELOG.md":
+            continue
+        rel = path.relative_to(root).as_posix()
+        text = path.read_text()
+        for pattern, owners, reason in SCRAPING_RULES:
+            if rel not in owners and pattern.search(text):
+                errors.append(f"{path.relative_to(root.parent.parent)}: {reason}")
