@@ -50,6 +50,7 @@ GROUPS = {
         *(f"severin-principle-{name}" for name in PRINCIPLES),
         "show-change",
         "to-contract-tickets",
+        "write-pr",
     ),
     "learning": (
         "anki-flashcards",
@@ -343,7 +344,7 @@ def child_names(root: Path) -> tuple[list[str], list[str]]:
 
 
 def check_tree(errors: list[str]) -> None:
-    # Skip git-ignored local files such as .ruff_cache.
+    # Skip ignored files.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
     files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
     visible = {

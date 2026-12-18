@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.3.0
+
+Add `write-pr` to show the effect, cost and risk of a change before
+reviewers open the diff. The catalog has 31 skills and 1 plugin.
+
 ## 8.2.0
 
 Add five user-invoked Python principles for authorization, deep modules,
