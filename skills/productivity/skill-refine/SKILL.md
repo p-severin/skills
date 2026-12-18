@@ -3,7 +3,7 @@ name: skill-refine
 description: "Use when auditing, testing, or improving an existing agent skill from feedback, traces, or a no-skill baseline."
 disable-model-invocation: true
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Refine Skill
@@ -66,7 +66,7 @@ Apply approved edits cleanly:
 ### 5. Re-verify until clean
 
 1. Re-run `../skill-create/scripts/lint_skill.py <target-skill-dir>`.
-2. When working inside a repository with `scripts/check-repo.py`, read `../skill-create/references/repo-conventions.md`, update catalog/version files if required, and run `python3 scripts/check-repo.py`.
+2. When working inside a repository with `scripts/validate_catalog.py`, read `../skill-create/references/repo-conventions.md`, update catalog/version files if required, and run `python3 scripts/validate_catalog.py`.
 3. When changes addressed a real failure or Mode B test, re-run the failing prompt in a fresh subagent and verify the defect no longer reproduces without regressions.
 4. Repeat steps 3–5 until deterministic checks exit `0` and the user confirms the result meets `## Goal`.
 
@@ -101,4 +101,4 @@ Always use this markdown table when proposing edits:
 
 - Read `../skill-create/references/standards.md` before auditing or editing any skill.
 - Read `../skill-create/references/patterns.md` when introducing a deterministic script, checklist, plan-validate-execute flow, or router skill.
-- Read `../skill-create/references/repo-conventions.md` when refining a skill inside a repository with `scripts/check-repo.py`.
+- Read `../skill-create/references/repo-conventions.md` when refining a skill inside a repository with `scripts/validate_catalog.py`.

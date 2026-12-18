@@ -3,7 +3,7 @@ repos:
     hooks:
       - id: validate-skills
         name: validate skills
-        entry: python scripts/check-repo.py
+        entry: python scripts/validate_catalog.py
         language: python
         additional_dependencies:
           - pyyaml

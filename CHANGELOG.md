@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.3.0
+
+Rename `scripts/check-repo.py` to `scripts/validate_catalog.py`.
+Use the new path for validation and `--sync-codex`.
+
+Add `severin-principle-naming` for choosing Python names without changing
+behavior. Its examples cover operations, values and design problems that
+a rename cannot fix. The catalog has 31 skills and 1 plugin.
+
 ## 8.2.0
 
 Add five user-invoked Python principles for authorization, deep modules,

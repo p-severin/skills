@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+Use `scripts/validate_catalog.py` to detect and validate the catalog.
+
 ## 1.1.0
 
 Require a user-judged output example, runtime checkpoints for content
