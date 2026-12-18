@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.1.0
+
+Add six user-invoked Python principles under engineering: boundaries,
+control flow, domain modeling, error handling, idempotency and type safety.
+Each compares two implementations of the same operation. The catalog has
+25 skills and 1 plugin.
+
 ## 8.0.0
 
 Rename `scrapy-build` and `scrapy-deploy` to `web-scraping-build` and
