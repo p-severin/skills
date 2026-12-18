@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check repository layout, skill metadata, scripts and links."""
+"""Validate the skills catalog."""
 
 from __future__ import annotations
 
@@ -34,6 +34,12 @@ GROUPS = {
         "hook-setup",
         "issue-loop",
         "refine-md",
+        "severin-principle-boundaries",
+        "severin-principle-control-flow",
+        "severin-principle-domain-modeling",
+        "severin-principle-error-handling",
+        "severin-principle-idempotency",
+        "severin-principle-type-safety",
         "show-change",
         "to-contract-tickets",
     ),
@@ -136,7 +142,7 @@ def sync_codex() -> None:
                 openai_path.write_text(CODEX_USER_INVOKED)
         elif openai_path.is_file():
             openai_path.unlink()
-            if agents_dir.is_dir() and not any(agents_dir.iterdir()):
+            if not any(agents_dir.iterdir()):
                 agents_dir.rmdir()
 
 
@@ -196,7 +202,6 @@ def check_skill(skill: Path, errors: list[str]) -> str:
     changelog = skill / "CHANGELOG.md"
     if not changelog.is_file():
         errors.append(f"{skill.name}: missing CHANGELOG.md")
-        changelog_version = ""
     else:
         found = VERSION.search(changelog.read_text())
         changelog_version = found.group(1) if found else ""
@@ -291,14 +296,9 @@ PORTABILITY_BANS = (
 
 def portable_script_paths() -> list[Path]:
     paths = [path for path in ROOT.rglob("*.sh") if path.is_file() and ".git" not in path.parts and ".venv" not in path.parts]
-    for skill in skill_dirs():
-        scripts = skill / "scripts"
-        if scripts.is_dir():
-            paths.extend(path for path in scripts.rglob("*.py") if path.is_file())
-    for name in PLUGINS:
-        scripts = ROOT / "plugins" / name / "scripts"
-        if scripts.is_dir():
-            paths.extend(path for path in scripts.rglob("*.py") if path.is_file())
+    plugin_dirs = [ROOT / "plugins" / name for name in PLUGINS]
+    for root in skill_dirs() + plugin_dirs:
+        paths.extend(path for path in root.glob("scripts/**/*.py") if path.is_file())
     return paths
 
 
@@ -327,6 +327,13 @@ def check_ci(errors: list[str]) -> None:
         errors.append("workflow must not use a matrix")
 
 
+def child_names(root: Path) -> tuple[list[str], list[str]]:
+    dirs, files = [], []
+    for path in root.iterdir():
+        (dirs if path.is_dir() else files).append(path.name)
+    return sorted(dirs), sorted(files)
+
+
 def check_tree(errors: list[str]) -> None:
     # Skip git-ignored local files such as .ruff_cache.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
@@ -353,8 +360,7 @@ def check_tree(errors: list[str]) -> None:
     skills_root = ROOT / "skills"
     if not skills_root.is_dir():
         return
-    found_groups = sorted(path.name for path in skills_root.iterdir() if path.is_dir())
-    loose = sorted(path.name for path in skills_root.iterdir() if not path.is_dir())
+    found_groups, loose = child_names(skills_root)
     if loose:
         errors.append(f"unexpected files in skills/: {loose}")
     if found_groups != sorted(GROUPS):
@@ -363,8 +369,7 @@ def check_tree(errors: list[str]) -> None:
         group_dir = skills_root / group
         if not group_dir.is_dir():
             continue
-        found = sorted(path.name for path in group_dir.iterdir() if path.is_dir())
-        group_loose = sorted(path.name for path in group_dir.iterdir() if not path.is_dir())
+        found, group_loose = child_names(group_dir)
         if group_loose:
             errors.append(f"{group}: unexpected files {group_loose}")
         if found != sorted(names):
