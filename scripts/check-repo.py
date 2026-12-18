@@ -28,18 +28,26 @@ SPEC_FIELDS = {
 }
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
+PRINCIPLES = (
+    "authorization",
+    "boundaries",
+    "control-flow",
+    "deep-modules",
+    "dependency-management",
+    "domain-modeling",
+    "error-handling",
+    "functional-core",
+    "idempotency",
+    "simplicity",
+    "type-safety",
+)
 GROUPS = {
     "scraping": SCRAPING_SKILLS,
     "engineering": (
         "hook-setup",
         "issue-loop",
         "refine-md",
-        "severin-principle-boundaries",
-        "severin-principle-control-flow",
-        "severin-principle-domain-modeling",
-        "severin-principle-error-handling",
-        "severin-principle-idempotency",
-        "severin-principle-type-safety",
+        *(f"severin-principle-{name}" for name in PRINCIPLES),
         "show-change",
         "to-contract-tickets",
     ),
@@ -58,7 +66,7 @@ GROUPS = {
     ),
 }
 GROUP_OF = {name: group for group, names in GROUPS.items() for name in names}
-EXPECTED = [name for names in GROUPS.values() for name in names]
+EXPECTED = list(GROUP_OF)
 PLUGINS = ("plain-talk",)
 ROOT_DIRS = {
     ".agents",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.2.0
+
+Add five user-invoked Python principles for authorization, deep modules,
+dependency management, functional core and simplicity. Each pairs a
+Python example with a refactor and checks for the behavior that matters.
+The catalog has 30 skills and 1 plugin.
+
 ## 8.1.0
 
 Add six user-invoked Python principles under engineering: boundaries,
