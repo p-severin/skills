@@ -41,12 +41,18 @@ Finish these steps before judging any function.
    modules could both claim. For refunds, ask whether the refund module
    or the caller decides when to send a receipt. Continue after the
    owner confirms the purpose.
-6. Derive operations from the confirmed purpose, not from current
-   exports. Classify each export as inside, outside or duplicate.
-   A caller proves a need, not that this module must meet it.
-7. For each design, name the saved results it changes and who reads
+6. For each entry point, write the caller's ideal code before any
+   signature, and ask the owner to confirm it. A signature written
+   first pushes leftover work onto callers. Derive operations from
+   these calls, not from current exports. If a caller's code is longer
+   than today, the design moved complexity instead of hiding it.
+7. Classify each export as inside, outside or duplicate. A caller
+   proves a need, not that this module must meet it.
+8. For each design, name the saved results it changes and who reads
    them. Reject a design that forces a rerun of an earlier command.
-   Present the rest as candidates the owner can reject. Keep the
+   When this rejects the owner's answer, show the rerun on one example:
+   what changes, which saved file goes stale and which command must run
+   again. Present the rest as candidates the owner can reject. Keep the
    purpose fixed, so that options differ in design, not in goals.
 
 If the owner is unavailable, write the purpose as an assumption. Mark
