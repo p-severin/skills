@@ -3,7 +3,7 @@ name: severin-principle-api-design
 description: "Use when deciding how Python callers express a task and use the result of a function, class or module."
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Write the call and the next line first
@@ -19,10 +19,35 @@ Choose the Python call, its result and observable effects. Leave private
 mechanics to deep modules and import paths to module encapsulation.
 HTTP routes are out of scope.
 
+## Agree on the purpose with the owner
+
+Code shows what a module does today. Only its owner knows what it should
+own. Without that answer, every export with a caller looks justified.
+Finish these steps before judging any function.
+
+1. Read the module and its callers first. Ask the owner only about
+   intent, never about facts the code already answers.
+2. Ask one question per message. First ask which task an agent must
+   complete in this module without help. Then ask what it must not decide.
+3. Restate the purpose in one sentence. Test it on one input that two
+   modules could both claim. For refunds, ask whether the refund module
+   or the caller decides when to send a receipt. Continue after the
+   owner confirms the purpose.
+4. Derive operations from the confirmed purpose, not from current
+   exports. Classify each export as inside, outside or duplicate.
+   A caller proves a need, not that this module must meet it.
+5. Recommend a design only after the purpose is settled. Present it as
+   a candidate the owner can reject. Keep the purpose fixed while you
+   compare designs, so that options differ in design, not in goals.
+
+If the owner is unavailable, write the purpose as an assumption. Mark
+each conclusion that depends on it.
+
 ## Decision rules
 
 1. Before choosing a class or signature, name the caller's goal, inputs
-   and next decision. For an existing API, start with supported calls.
+   and next decision. For an existing API, treat supported calls as
+   evidence of needs, not as the design.
 2. Write the ideal call and its next use. Try a real variation and a
    failure. Mark assumptions if no callers exist yet. A hypothetical
    variation is a test of the design, not a reason to add an option.
@@ -71,6 +96,9 @@ things. For example, a preview with `limit=0` needs no rows, not all rows.
 Adding `*` to require keywords can break existing positional calls.
 
 ## Verify
+
+Quote the purpose the owner confirmed. List each export with its
+classification and the reason.
 
 Run each sketch and assert the next action, not just the return value.
 For refunds, use a fake provider. Check one submission per call, the

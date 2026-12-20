@@ -5,6 +5,7 @@
 Add two user-invoked Python principles for API design and module
 encapsulation. Update deep modules. The three skills use one refund
 example to distinguish calls, private changes and supported imports.
+API design first agrees on the module's purpose with its owner.
 The catalog has 32 skills and 1 plugin.
 
 ## 8.2.0
