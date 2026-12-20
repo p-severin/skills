@@ -3,7 +3,7 @@ name: explain
 description: "Use when you want to understand a mechanism well enough to predict what happens in a new case."
 disable-model-invocation: true
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Explain
@@ -68,7 +68,10 @@ prose to three sentences per section. The page carries the reasoning.
 Build the lesson in Lavish by default, even when the prompt only names
 a topic. Follow [the presentation guide](references/simulation.md).
 Honor an explicit format request. If Lavish is unavailable, state the
-limitation and give the same sequence in chat.
+limitation and give the same sequence in chat. For two scenarios on the
+same inputs, replace the code sections with
+[the comparison guide](references/comparison-lessons.md) and its
+[reference lesson](assets/comparison-lesson.html).
 
 **Ready when:** each new term answers a question raised by the example.
 If a step only names the mechanism the learner asked about, open that
@@ -110,6 +113,11 @@ ask which format they prefer.
 - Your previous example is not a learner preference. If the learner
   rejects its premise, discard it. Check the revision against their
   objections before showing it, including earlier ones that still apply.
+- In chat, say what a thing does before you name it. Leave out tools,
+  modes and terms that the question does not need. Each extra name is
+  one more thing the learner must place.
+- Every comment from the learner stays valid in later versions. Check
+  each revision against all earlier comments, not only the last one.
 - Do not turn a comparison into a recommendation unless asked. Teach when
   each outcome occurs, including the assumptions that make it possible.
 - A recovery policy is not a property of a tool. Separate what the tool
