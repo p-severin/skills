@@ -27,18 +27,27 @@ Finish these steps before judging any function.
 
 1. Read the module and its callers first. Ask the owner only about
    intent, never about facts the code already answers.
-2. Ask one question per message. First ask which task an agent must
-   complete in this module without help. Then ask what it must not decide.
-3. Restate the purpose in one sentence. Test it on one input that two
+2. Ask one question per message, in the owner's words. Name the
+   commands and tasks they run, never internal module names, because
+   the owner cannot judge code they do not know. First ask which entry
+   points they use. Code nobody runs proves no need.
+3. Ask which task an agent must complete in this module without help.
+   Then ask what it must not decide. If the owner does not know,
+   propose a purpose with evidence from the code and wait for
+   confirmation. A question without a candidate stalls the design.
+4. Ask which guarantees around the module must survive. For example,
+   each command saves its result and each stage can be evaluated alone.
+5. Restate the purpose in one sentence. Test it on one input that two
    modules could both claim. For refunds, ask whether the refund module
    or the caller decides when to send a receipt. Continue after the
    owner confirms the purpose.
-4. Derive operations from the confirmed purpose, not from current
+6. Derive operations from the confirmed purpose, not from current
    exports. Classify each export as inside, outside or duplicate.
    A caller proves a need, not that this module must meet it.
-5. Recommend a design only after the purpose is settled. Present it as
-   a candidate the owner can reject. Keep the purpose fixed while you
-   compare designs, so that options differ in design, not in goals.
+7. For each design, name the saved results it changes and who reads
+   them. Reject a design that forces a rerun of an earlier command.
+   Present the rest as candidates the owner can reject. Keep the
+   purpose fixed, so that options differ in design, not in goals.
 
 If the owner is unavailable, write the purpose as an assumption. Mark
 each conclusion that depends on it.
@@ -97,8 +106,13 @@ Adding `*` to require keywords can break existing positional calls.
 
 ## Verify
 
-Quote the purpose the owner confirmed. List each export with its
-classification and the reason.
+Quote the confirmed purpose and guarantees. Show the target public API
+as code: signatures and one comment line per behavior. For each removed
+export, show one caller's code today and after. The owner cannot accept
+a verdict they cannot picture.
+
+Define every name an example uses, or show where its value comes from.
+An undefined variable turns the example into a guess.
 
 Run each sketch and assert the next action, not just the return value.
 For refunds, use a fake provider. Check one submission per call, the
