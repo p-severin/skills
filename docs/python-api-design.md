@@ -1,8 +1,8 @@
 # What does a Python call promise?
 
-Proposed scope for `severin-principle-api-design`: once the operation
-is known, choose how Python callers express it and use its result.
-Write the call and the next line before implementing either design.
+Proposed scope for `severin-principle-api-design`: start with the
+caller's goal. Write the call and the next line before choosing a
+signature or [dividing the work into modules](python-module-design.md).
 What can the caller still do with the input? What can they do with the
 result? Apply this to a Python function, class or module used by other
 code, not to an HTTP endpoint or a private implementation detail.
@@ -146,7 +146,8 @@ an automatic sequence. The links below use the short form of each name.
 | Does this abstraction earn its place? | [simplicity][simple] |
 | Which mechanics should the module hide? | [deep-modules][deep] |
 | Who creates and closes the resource? | [dependency-management][deps] |
-| How does Python syntax express the choice, effect and result? | Proposed `api-design` |
+| How should a caller express the goal and use the result? | Proposed `api-design` |
+| Which imports may other modules rely on? | Proposed `module-encapsulation` |
 | Do the words predict the agreed behavior? | [naming][names] (PR #118) |
 | Can the checker reject a plausible mix-up? | [type-safety][types] |
 | Which states are legal? How do callers handle rejection? | [domain-modeling][domain] and [error-handling][errors], respectively |
