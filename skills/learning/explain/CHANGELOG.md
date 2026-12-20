@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+Add a comparison guide and a pinned reference lesson from a reviewed
+running-pace lesson. Title the question, show each calculation beside
+its result, give both scenarios the same total, cut text that repeats
+the picture, animate at constant pace and keep the layout still.
+Recheck every revision against all earlier comments.
+
 ## 1.4.0
 
 Write the thesis first and use one textbook example. Follow a fixed
