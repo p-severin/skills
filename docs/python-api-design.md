@@ -1,6 +1,6 @@
 # What does a Python call promise?
 
-Proposed scope for `severin-principle-api-design`: start with the
+[API design][api] starts with the
 caller's goal. Write the call and the next line before choosing a
 signature or [dividing the work into modules](python-module-design.md).
 What can the caller still do with the input? What can they do with the
@@ -79,10 +79,8 @@ combine the speakers' examples with current Python documentation.
 
 ## A second example: omission versus zero
 
-[Deep modules](../skills/engineering/severin-principle-deep-modules/SKILL.md)
-uses `read_amounts_cents(path)` to hide a supplier's CSV format. Both
-reports need every amount. Now suppose a preview needs at most two.
-The preview is hypothetical. The two reports already exist in the example.
+Suppose two reports use `read_amounts_cents(path)` to read a supplier's
+CSV file. Both need every amount. A new preview needs at most two.
 
 ```python
 read_amounts_cents(path)           # All amounts, as before
@@ -146,8 +144,8 @@ an automatic sequence. The links below use the short form of each name.
 | Does this abstraction earn its place? | [simplicity][simple] |
 | Which mechanics should the module hide? | [deep-modules][deep] |
 | Who creates and closes the resource? | [dependency-management][deps] |
-| How should a caller express the goal and use the result? | Proposed `api-design` |
-| Which imports may other modules rely on? | Proposed `module-encapsulation` |
+| How should a caller express the goal and use the result? | [api-design][api] |
+| Which imports may other modules rely on? | [module-encapsulation][imports-skill] |
 | Do the words predict the agreed behavior? | [naming][names] (PR #118) |
 | Can the checker reject a plausible mix-up? | [type-safety][types] |
 | Which states are legal? How do callers handle rejection? | [domain-modeling][domain] and [error-handling][errors], respectively |
@@ -189,6 +187,8 @@ the caller must make. If no safe default exists, require a choice.
 [davis]: https://youtu.be/dqDnB6jKzcE?t=1276
 [star]: https://youtu.be/dqDnB6jKzcE?t=1410
 [simple]: ../skills/engineering/severin-principle-simplicity/SKILL.md
+[api]: ../skills/engineering/severin-principle-api-design/SKILL.md
+[imports-skill]: ../skills/engineering/severin-principle-module-encapsulation/SKILL.md
 [deep]: ../skills/engineering/severin-principle-deep-modules/SKILL.md
 [names]: https://github.com/p-severin/skills/pull/118
 [types]: ../skills/engineering/severin-principle-type-safety/SKILL.md

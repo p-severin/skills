@@ -1,8 +1,7 @@
 # Design a Python module from the caller's side
 
-Proposal: add `severin-principle-api-design` and
-`severin-principle-module-encapsulation`. Refine the existing
-[deep-modules][deep] skill. Keep all three user-invoked.
+Three user-invoked skills apply to the same refund:
+[API design][api], [deep modules][deep] and [module encapsulation][encap].
 
 ```text
 1. api-design            Write the call and its next use.
@@ -18,7 +17,7 @@ If a caller bypasses a good interface, start at step 3. If the interface
 cannot express the caller's task, return to step 1 before banning the import.
 
 Each section ranks five sources by how directly they inform the decision.
-The proposed rules and refund examples are our synthesis. The talks link
+The rules and refund examples are our synthesis. The talks link
 to relevant passages in their English captions.
 
 ## 1. API design: what should a caller be able to write?
@@ -62,10 +61,8 @@ options, properties, mutation and one-shot iterators.
 
 ## 2. Deep modules: which change should stay local?
 
-Keep the existing skill's comparison of two callers and its private
-change test. For a new design, use the client sketches above. Replace
-"move the mechanics behind one operation" with "give each hidden
-decision one owner." A single module can support several operations.
+Compare existing callers or use the sketches above. Give each hidden
+decision one owner. A single module can support several operations.
 
 The refund amount belongs to the caller. Translating provider fields
 belongs inside payments. If both callers have to translate a provider's
@@ -155,7 +152,7 @@ at its root, but omitted it from `__all__`. Python ran all six variants.
 | `import shop.payments` then `shop.payments.send_refund` | Pass | Pass |
 | `importlib.import_module("shop.payments._provider").send_refund` | Pass | Pass |
 
-I then moved the helper import into `_refunds.py`, as in the proposed
+I then moved the helper import into `_refunds.py`, as in the example
 layout. The public import still worked. Python now raised `ImportError`
 for the accidental root import and `AttributeError` for the attribute
 lookup. Direct and dynamic imports of the private file still worked.
@@ -165,6 +162,8 @@ violations, choose one check that catches the observed mistake and run
 it in CI. If the tool has a separate export list, check it against the
 supported imports.
 
+[api]: ../skills/engineering/severin-principle-api-design/SKILL.md
+[encap]: ../skills/engineering/severin-principle-module-encapsulation/SKILL.md
 [deep]: ../skills/engineering/severin-principle-deep-modules/SKILL.md
 [errors]: ../skills/engineering/severin-principle-error-handling/SKILL.md
 [retry]: ../skills/engineering/severin-principle-idempotency/SKILL.md

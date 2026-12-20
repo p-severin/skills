@@ -14,8 +14,8 @@ from pathlib import Path
 import yaml
 
 sys.dont_write_bytecode = True
-from check_scraping import SCRAPING_SKILLS, check_scraping
-from check_plugins import check_plugins, check_readme_plugins
+from check_plugins import check_plugins, check_readme_plugins  # noqa: E402
+from check_scraping import SCRAPING_SKILLS, check_scraping  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_FIELDS = {
@@ -29,6 +29,7 @@ SPEC_FIELDS = {
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 PRINCIPLES = (
+    "api-design",
     "authorization",
     "boundaries",
     "control-flow",
@@ -38,6 +39,7 @@ PRINCIPLES = (
     "error-handling",
     "functional-core",
     "idempotency",
+    "module-encapsulation",
     "simplicity",
     "type-safety",
 )
@@ -95,10 +97,6 @@ VERSION = re.compile(r"^## (\d+\.\d+\.\d+)\s*$", re.MULTILINE)
 ROW = re.compile(
     r"^\| \[([a-z0-9-]+)\]\(skills/([a-z0-9-]+)/\1/SKILL\.md\) \| ([^|]+) \|$"
 )
-
-
-def token_count(text: str) -> int:
-    return len(TOKEN.findall(text))
 
 
 def skill_dirs() -> list[Path]:
@@ -228,7 +226,7 @@ def check_tokens(errors: list[str]) -> None:
             text = path.read_text(encoding="utf-8")
         except UnicodeError:
             continue
-        count = token_count(text)
+        count = len(TOKEN.findall(text))
         if count > 5000:
             errors.append(f"{path.relative_to(ROOT)}: about {count} tokens")
 
@@ -343,7 +341,7 @@ def child_names(root: Path) -> tuple[list[str], list[str]]:
 
 
 def check_tree(errors: list[str]) -> None:
-    # Skip git-ignored local files such as .ruff_cache.
+    # Skip ignored files.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
     files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
     visible = {
