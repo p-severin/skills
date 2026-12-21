@@ -2,7 +2,7 @@
 name: clarify-requirements
 description: "Use when the same requirement still allows different observable outcomes after checking the available sources."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Clarify requirements
@@ -13,106 +13,82 @@ Resolve competing interpretations before implementation. Return a short
 contract in chat that ties each rule to its source and shows the expected
 result for each example, or names the decision that blocks it.
 
-## 1. Recover the request
+## 1. State the intent
 
-Read the original request, corrections, approved decisions and relevant
-project constraints. Identify who needs what result, why, and what falls
-outside the task. Leave an unstated motive unknown.
+Read the request, corrections and agreed decisions. Check relevant project
+constraints yourself. Code shows what happens today, not what the user wants.
 
-Check facts in the repository before asking. Code shows current behavior.
-A draft, a generated example or an existing PR description cannot establish
-what the user wanted.
+In one sentence, say who wants what result and how they will recognize it.
+Use their words for the purpose. Leave an unstated motive unknown. Put this
+sentence in the first question or the summary so the user can correct it.
 
-**Done when:** you can state the supported outcome or name what remains
-ambiguous. If the sources settle it, return to the original task unless
-the user explicitly requested a map.
+**Done when:** you can state the intended result or point to a gap that
+changes it. If the sources already settle it, return to the original task
+unless the user requested a contract.
 
-## 2. Map rules to examples
+## 2. Decide whether to ask
 
-Give each rule an ID, a source the user can locate and a status:
-proposed, accepted, rejected or superseded. Accept a rule only if an
-explicit requirement or decision supports it. Record binding project
-constraints separately.
+For each actual ambiguity, compare two possible outcomes for the same
+input. Prefer a real example. Check both outcomes against earlier
+answers, scope and project constraints.
 
-Reuse a real case when available. Label invented cases as illustrations.
-For each uncertain rule, hold the input fixed and show where the outcomes
-differ. Vary one condition to find the boundary. Keep each extra example
-only if it tests a new distinction.
+- If an answer already settles the choice, use it. A correction replaces the
+  decisions it contradicts. Recheck affected examples, not the whole plan.
+- If the choice changes success, scope, cost, deadline or safety, ask about
+  that difference. If a constraint rules out the request, explain it and
+  propose the smallest feasible alternative.
+- Otherwise, choose a reversible default. Label visible assumptions so the
+  user can correct them without having to approve every detail.
 
-**Done when:** each rule has a case with an observable result or a named
-question. Each question changes at least one result.
+**Done when:** you have one unresolved choice that matters now, or none.
+Do not generate hypothetical cases just to find another question.
 
-## 3. Check the rules together
+## 3. Check your interpretation
 
-Apply every relevant rule to each case, including exceptions. Check both
-directions of a dependency. Compare the expected results with actual
-constraints such as permissions, data availability or CI triggers.
+If nothing blocks the result, go straight to the summary. Otherwise ask one
+question in the user's language. Use the interactive question tool when
+available. For several blocking decisions, follow `/step-by-step`. Start with
+the one that could eliminate the others. Recommend an interpretation and
+show its consequence. Use a small comparison as in `/show-me` if helpful.
 
-- Two results for one case: check whether a later decision explicitly
-  replaced the earlier one. Otherwise, surface the conflict.
-- No result: find the missing condition. Do not silently choose a default.
-- Infeasible result: show the conflicting constraint and the smallest
-  alternative. Keep the alternative proposed until the user accepts it.
+Illustration: "I understand you want a file people can download. Monday's
+export succeeded and Tuesday's failed. Should ‘Latest’ open Monday's file
+as I suggest, or show Tuesday's failure report?"
 
-**Done when:** each case has one supported, feasible result or a specific
-unresolved decision. Resolve factual gaps yourself or name missing evidence.
+Check the answer against the same example. If the user corrects your
+interpretation, update the sentence and any affected rules. If they defer
+or ask to move on, summarize without another question.
 
-## 4. Ask only what changes the outcome
+**Done when:** the user can recognize and correct the intended outcome.
+Stop once you know what counts as success. Return to step 2 only if a
+remaining conflict prevents a safe next step.
 
-If no decision remains, skip to step 5. Otherwise ask the question that
-settles the most dependent cases first, in the user's language.
-For multiple decisions, use `/step-by-step` when available. Ask one question
-per turn with the interactive question tool, or plain text if unavailable.
-Show the same case under each option. Recommend one and give the reason.
-If the difference is hard to see, use a small comparison as in `/show-me`.
+## 4. Return the contract in chat
 
-Illustration: Monday's export succeeded. Tuesday's failed.
-
-```text
-What should the "Latest export" link open?
-- Monday's file (recommended for downloading the last usable copy)
-- Tuesday's failure report (for diagnosing the last attempt)
-```
-
-Record the answer with its scope. Replay the same case, its boundary and
-all affected examples from step 3. Drop questions the answer settled.
-If the user defers a decision, leave it open rather than asking it again.
-
-**Done when:** every remaining unknown is explicitly deferred or depends on
-unavailable evidence. Otherwise continue with the next unresolved question.
-
-## 5. Return the contract in chat
-
-Use stable rule and example IDs so a later ticket can reuse the inputs
-and a PR can compare actual results with the original expectations.
-Show only active rules, relevant constraints and unresolved decisions.
+Lead with the intent. Keep rule and example IDs stable for later tickets
+and PRs. Cite the request, a specific answer or a named constraint. Omit
+empty sections. One example can cover several rules.
 
 ```text
-Goal: <who needs what result and why, if known>
-Scope: <included behavior and exclusions>
-Constraint [<source>]: <limit that affects the result, if any>
-R1 [accepted, <source>]: <condition -> behavior>
-  E1: <input and action> -> <expected result>
-Open: <case ID, input, competing results and missing decision or evidence, or none>
+Intent: <who wants what observable result>
+R1 [<source>]: <agreed behavior and its scope>
+E1 [R1]: <input and action> -> <expected result>
+Assumption: <reversible choice the user can correct>
+Blocked: <affected part, missing decision or evidence and consequence>
 Status: READY | BLOCKED
 ```
 
-Check every rule against its source and every example against all active
-rules. If a correction changes an answer, repeat steps 3 and 4.
-Use READY only when the outcome is clear, every active rule has a testable
-example and no unresolved decision or constraint can change the result.
-Otherwise use BLOCKED and name what would resolve it.
-
-**Done when:** the contract distinguishes expected results from observed
-ones and explains the status. Return to the caller without asking for
-a second sign-off. If BLOCKED, stop the affected work. If READY, resume
-only work the user already authorized.
+**Done when:** each rule has a source and a checkable example. Verify that
+all rules covering the same input predict compatible results. Use READY
+when the agreed outcome is clear and feasible. Use BLOCKED only for work
+that still requires a decision or evidence to define a safe outcome.
+Continue unaffected, previously authorized work without a second sign-off.
 
 ## Gotchas
 
-- An example tests a rule. Agreement on that case alone does not extend
-  the rule to other cases.
-- If the user corrects a premise, retire conclusions that depended on it.
-  Recheck their sources before carrying them forward.
-- READY describes requirements, not permission to act. This skill does
-  not edit files, publish tickets or start implementation.
+- A free-text answer can settle a question without matching an option. If
+  the user has said what success means, use it instead of asking for a date.
+- An assistant's example or PR description is not a user decision. Keep
+  illustrative cases labeled and assumptions separate from accepted rules.
+- READY describes requirements, not permission to act. This skill does not
+  edit files, publish tickets or start implementation.
