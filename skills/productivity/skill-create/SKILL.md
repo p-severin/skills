@@ -3,7 +3,7 @@ name: skill-create
 description: "Use when creating a new agent skill from notes, links, a real task, or project artifacts."
 disable-model-invocation: true
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Create Skill
@@ -44,7 +44,7 @@ Read `references/standards.md`. Resolve facts from the source material and works
 - **Verification**: define how the skill verifies its own output against `## Goal`. Prefer a deterministic validator script in `scripts/` whenever mechanical checks, schema validation, or repeatable transformations exist; otherwise define a checkable validation loop. Cover the core outcome of `## Goal`, not only its form; when that outcome needs judgment, the runtime checkpoints and the user review in step 5 cover it.
 - **Disclosure**: apply the branching test—keep inline only what every run needs; place branch-specific reference in `references/`, long templates in `assets/`, and deterministic logic in `scripts/`.
 - Read `references/patterns.md` when deciding whether to bundle a script, checklist, plan-validate-execute flow, or router skill.
-- Read `references/repo-conventions.md` when creating the skill inside a catalog repository that has `scripts/check-repo.py`.
+- Read `references/repo-conventions.md` when creating the skill inside a catalog repository that has `scripts/validate_catalog.py`.
 
 Skip questions whose answers are already explicit and unambiguous in the user's input. Never draft `SKILL.md` until the user confirms shared understanding of every open decision.
 
@@ -72,7 +72,7 @@ Run the mandatory pruning pass and deterministic validation loop:
    ```bash
    python3 scripts/lint_skill.py <path-to-new-skill>
    ```
-3. When inside this repository, update catalog files per `references/repo-conventions.md` and run `python3 scripts/check-repo.py`.
+3. When inside this repository, update catalog files per `references/repo-conventions.md` and run `python3 scripts/validate_catalog.py`.
 4. Fix every `ERROR` and resolve or explicitly justify every `WARN`, then re-run until clean.
 5. Ask the user to pick a real target for the skill's main use case, then run the skill on it. Show the result, fix each critique in the skill, and rerun until the user accepts it. A target you pick tends to be the easy case.
 
@@ -90,4 +90,4 @@ Run the mandatory pruning pass and deterministic validation loop:
 
 - Read `references/standards.md` before designing or drafting any skill.
 - Read `references/patterns.md` when choosing optional patterns (deterministic scripts, checklists, plan-validate-execute, router skills).
-- Read `references/repo-conventions.md` when creating a skill inside a repository with `scripts/check-repo.py`.
+- Read `references/repo-conventions.md` when creating a skill inside a repository with `scripts/validate_catalog.py`.

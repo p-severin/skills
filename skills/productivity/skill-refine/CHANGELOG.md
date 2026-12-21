@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+Use `scripts/validate_catalog.py` to detect and validate the catalog.
+
 ## 1.0.1
 
 Keep the skill user-invoked in Codex with `agents/openai.yaml`.
