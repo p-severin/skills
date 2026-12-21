@@ -14,8 +14,8 @@ from pathlib import Path
 import yaml
 
 sys.dont_write_bytecode = True
-from check_scraping import SCRAPING_SKILLS, check_scraping
-from check_plugins import check_plugins, check_readme_plugins
+from check_plugins import check_plugins, check_readme_plugins  # noqa: E402
+from check_scraping import SCRAPING_SKILLS, check_scraping  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_FIELDS = {
@@ -38,6 +38,7 @@ PRINCIPLES = (
     "error-handling",
     "functional-core",
     "idempotency",
+    "naming",
     "simplicity",
     "type-safety",
 )
@@ -194,12 +195,12 @@ def check_skill(skill: Path, errors: list[str]) -> str:
         errors.append(
             f"{skill.name}: user-invoked skill must set "
             "agents/openai.yaml policy.allow_implicit_invocation to false "
-            "(run python3 scripts/check-repo.py --sync-codex)"
+            "(run python3 scripts/validate_catalog.py --sync-codex)"
         )
     elif not user_invoked and allow_implicit is False:
         errors.append(
             f"{skill.name}: model-invoked skill must allow implicit Codex invocation "
-            "(run python3 scripts/check-repo.py --sync-codex)"
+            "(run python3 scripts/validate_catalog.py --sync-codex)"
         )
 
     metadata = meta.get("metadata")

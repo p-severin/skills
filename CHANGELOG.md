@@ -1,10 +1,19 @@
 # Changelog
 
-## 8.3.0
+## 8.4.0
 
 Add `clarify-requirements` under engineering. It uses examples to resolve
-ambiguous requirements before implementation. The catalog has 31 skills
+ambiguous requirements before implementation. The catalog has 32 skills
 and 1 plugin.
+
+## 8.3.0
+
+Rename `scripts/check-repo.py` to `scripts/validate_catalog.py`.
+Use the new path for validation and `--sync-codex`.
+
+Add `severin-principle-naming` for choosing Python names without changing
+behavior. Its examples cover operations, values and design problems that
+a rename cannot fix. The catalog has 31 skills and 1 plugin.
 
 ## 8.2.0
 
