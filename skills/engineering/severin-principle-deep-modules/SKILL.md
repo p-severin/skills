@@ -23,7 +23,10 @@ boundaries and provider construction to dependency management.
 
 1. Compare two callers or sketch their intended uses. With one caller,
    trace it end to end. Name a plausible private change, such as a new
-   provider format. List every place that would need an edit.
+   provider format. List every place that would need an edit and
+   every saved result it makes stale. Reject a placement that forces a
+   rerun of an earlier command. Show the rerun on one example: what
+   changes, which saved file goes stale and which command runs again.
 2. Keep caller decisions visible. Group the knowledge needed to handle
    the change, including required setup, call order and cleanup. One
    module can own that knowledge across several operations.

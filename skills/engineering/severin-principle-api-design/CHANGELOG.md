@@ -2,12 +2,10 @@
 
 ## 1.1.0
 
-Agree on the module's purpose with its owner before judging exports.
-Ask in the owner's words, propose a purpose when they do not know, and
-keep guarantees such as saved results per command. Derive operations
-from the owner-confirmed ideal caller code. Justify each input or drop
-it. Show the target API as code, each removed export's caller before
-and after, and what each caller must know today and after.
+Walk one ordered procedure: agree on the purpose with the owner, list
+each caller's facts and next action, run every input through a tree,
+then write the ideal call. Define ideal by a cost table of what callers
+must know, and compare two designs against today.
 
 ## 1.0.0
 

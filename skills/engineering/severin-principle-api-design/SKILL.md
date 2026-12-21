@@ -10,77 +10,81 @@ metadata:
 
 ## Goal
 
-Let callers express their intent with facts they have. Give them enough
-information to take the next action without guessing what happened.
+Let each caller write its task with facts it already has and act on
+the result without guessing what happened.
 
 ## Scope
 
-Choose the Python call, its result and observable effects. Leave private
-mechanics to deep modules and import paths to module encapsulation.
-HTTP routes are out of scope.
+Choose the Python call, its inputs, its result and observable effects.
+Leave private mechanics to deep modules and import paths to module
+encapsulation. HTTP routes are out of scope.
 
-## Agree on the purpose with the owner
+## Procedure
 
-Code shows what a module does today. Only its owner knows what it should
-own. Without that answer, every export with a caller looks justified.
-Finish these steps before judging any function.
+Walk these steps in order. Never write a signature before step 5,
+because a signature written first pushes leftover work onto callers.
 
-1. Read the module and its callers first. Ask the owner only about
-   intent, never about facts the code already answers.
-2. Ask one question per message, in the owner's words. Name the
-   commands and tasks they run, never internal module names, because
-   the owner cannot judge code they do not know. First ask which entry
-   points they use. Code nobody runs proves no need.
-3. Ask which task an agent must complete in this module without help.
-   Then ask what it must not decide. If the owner does not know,
-   propose a purpose with evidence from the code and wait for
-   confirmation. A question without a candidate stalls the design.
-4. Ask which guarantees around the module must survive. For example,
-   each command saves its result and each stage can be evaluated alone.
-5. Restate the purpose in one sentence. Test it on one input that two
-   modules could both claim. For refunds, ask whether the refund module
-   or the caller decides when to send a receipt. Continue after the
-   owner confirms the purpose.
-6. For each entry point, write the caller's ideal code before any
-   signature, and ask the owner to confirm it. A signature written
-   first pushes leftover work onto callers. Derive operations from
-   these calls, not from current exports. If a caller's code is longer
-   than today, the design moved complexity instead of hiding it.
-   Audit each current input before keeping it. Name the result it
-   changes and who needs that change. Drop an input without one. Give
-   an input an internal default when only the module can choose it
-   well, such as concurrency. Ask the owner only about the rest.
-7. Classify each export as inside, outside or duplicate. A caller
-   proves a need, not that this module must meet it.
-8. For each design, name the saved results it changes and who reads
-   them. Reject a design that forces a rerun of an earlier command.
-   When this rejects the owner's answer, show the rerun on one example:
-   what changes, which saved file goes stale and which command must run
-   again. Present the rest as candidates the owner can reject. Keep the
-   purpose fixed, so that options differ in design, not in goals.
+1. Read the module and its callers. Ask the owner only about intent,
+   never about facts the code answers. Ask one question per message in
+   the owner's words: commands and tasks they run, never internal
+   names. The owner cannot judge code they do not know.
+2. Agree on the purpose. Ask which entry points the owner uses; code
+   nobody runs proves no need. Ask what the module must do without help,
+   what it must not decide and which guarantees callers rely on. If the
+   owner does not know, propose a purpose with evidence and wait. Test
+   it on one input two modules could claim, such as who decides when a
+   refund sends a receipt.
+3. For each entry point, write three facts: the caller's goal, the
+   values it already has and its next action with the result. Treat
+   today's calls as evidence of needs, never as the design.
+4. Run every current and proposed input through the input tree below.
+   An input copied without its result is a guess.
+5. Write the ideal call and the lines that use its result. Ideal means
+   the caller passes only inputs that survived step 4, acts without a
+   second request, and must know the fewest items in the cost table.
+   Write a variation and a failure the caller really meets.
+6. Write a second design for the same calls. Fill the cost table for
+   today and both designs. Pick the design with fewer items. Reject any
+   item the design adds unless the owner confirms a reason.
+7. Check the result against the next action. If two outcomes need
+   different actions, the result must distinguish them.
+8. Match Python syntax to the effect, because syntax promises a cost.
+   Attributes promise cheap facts; calls signal I/O. Show whether a
+   collection can be iterated twice. Show cleanup on early exit for
+   resources the caller owns.
+9. For each current export, choose one: keep it if an ideal call uses
+   it, remove it if none does, merge it if another export does the same
+   job. Show one caller's code today and after for each removal.
 
-If the owner is unavailable, write the purpose as an assumption. Mark
-each conclusion that depends on it.
+If the owner is unavailable, write the purpose as an assumption and
+mark each conclusion that depends on it.
 
-## Decision rules
+## Input tree
 
-1. Before choosing a class or signature, name the caller's goal, inputs
-   and next decision. For an existing API, treat supported calls as
-   evidence of needs, not as the design.
-2. Write the ideal call and its next use. Try a real variation and a
-   failure. Mark assumptions if no callers exist yet. A hypothetical
-   variation is a test of the design, not a reason to add an option.
-3. Compare two ways to write those examples. Reject a design if a caller
-   must invent an input, guess a unit or make another request to learn
-   something the operation already knows.
-4. Require choices only the caller can make. Name ambiguous options with
-   keywords. Default an option only when omission has a safe meaning.
-   Keep extra work with the caller that needs the variation.
-5. Match Python syntax to the effect. Use attributes for cheap facts and
-   explicit calls for I/O. For collections, show whether the caller can
-   reuse the input and iterate the result twice. If order or duplicates
-   affect the next step, test an input that exposes the difference.
-   For caller-owned resources, show cleanup on early exit.
+```text
+Does the input change a result some caller needs?
+├── No → remove it
+└── Yes
+    ├── Only the module can pick a good value (e.g. concurrency)
+    │   └── internal default
+    ├── The caller knows the value and omission has one safe meaning
+    │   └── keyword argument with that default
+    ├── The caller knows the value, no safe default
+    │   └── required argument; keyword if callers could swap it
+    └── Unknown who needs it → ask the owner, with the caller as evidence
+```
+
+## Cost table
+
+Each row is something the caller must know. Count items per caller.
+
+| Caller must know | Today | Design A | Design B |
+|---|---|---|---|
+| arguments | | | |
+| objects to set up | | | |
+| calls in a required order | | | |
+| cleanup | | | |
+| result checks before the next action | | | |
 
 ## Avoid: a successful submission looks like a completed refund
 
@@ -104,27 +108,20 @@ refund = refund_payment("p2", amount_cents=700)
 reply_to_customer(refund.status, refund.reference)
 ```
 
-Both callers know the amount. Neither needs a flag to request a reference.
-Here each submission has a reference, even if the provider rejects it.
-Follow the project's error contract for how callers receive a rejection.
+Both callers know the amount. Neither needs a flag to request a
+reference. Follow the project's error contract for rejections.
 
 ## Gotchas
 
-A default of zero loses information when zero and omission mean different
-things. For example, a preview with `limit=0` needs no rows, not all rows.
-Adding `*` to require keywords can break existing positional calls.
+A default of zero loses information when zero and omission mean
+different things: a preview with `limit=0` needs no rows, not all rows.
+Adding `*` to require keywords breaks existing positional calls.
 
 ## Verify
 
 Quote the confirmed purpose and guarantees. Show the target public API
-as code: signatures and one comment line per behavior. For each removed
-export, show one caller's code today and after. The owner cannot accept
-a verdict they cannot picture.
-
-For each caller, compare today and after in a table: arguments, setup
-objects, calls in a required order, cleanup and result checks. Each one
-is something the caller must know. Reject a design that adds any of
-them without a reason the owner confirmed.
+as code: signatures and one comment line per behavior. Show the filled
+cost table. The owner cannot accept a verdict they cannot picture.
 
 Define every name an example uses, or show where its value comes from.
 An undefined variable turns the example into a guess.
@@ -135,4 +132,4 @@ exact amount and the reference. Only completion sends a receipt.
 
 For an existing API, replay supported positional and keyword calls.
 Compare results, exceptions and effects, including mutation. Report any
-incompatible call with its migration rather than silently changing it.
+incompatible call with its migration.
