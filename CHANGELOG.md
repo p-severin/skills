@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.4.0
+
+Add `system-design-review` for reviewing the design of a Python system.
+It collects import, complexity and Git co-change evidence, applies the
+`severin-principle-*` skills in priority order and validates the review
+before presenting it. The catalog has 32 skills and 1 plugin.
+
 ## 8.3.0
 
 Rename `scripts/check-repo.py` to `scripts/validate_catalog.py`.
