@@ -18,29 +18,13 @@ from check_plugins import check_plugins, check_readme_plugins  # noqa: E402
 from check_scraping import SCRAPING_SKILLS, check_scraping  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC_FIELDS = {
-    "name",
-    "description",
-    "license",
-    "allowed-tools",
-    "metadata",
-    "compatibility",
-}
+SPEC_FIELDS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 PRINCIPLES = (
-    "authorization",
-    "boundaries",
-    "control-flow",
-    "deep-modules",
-    "dependency-management",
-    "domain-modeling",
-    "error-handling",
-    "functional-core",
-    "idempotency",
-    "naming",
-    "simplicity",
-    "type-safety",
+    "authorization", "boundaries", "control-flow", "deep-modules", "dependency-management",
+    "domain-modeling", "error-handling", "functional-core", "idempotency", "naming",
+    "simplicity", "type-safety",
 )
 GROUPS = {
     "scraping": SCRAPING_SKILLS,
@@ -50,6 +34,7 @@ GROUPS = {
         "refine-md",
         *(f"severin-principle-{name}" for name in PRINCIPLES),
         "show-change",
+        "system-design-review",
         "to-contract-tickets",
     ),
     "learning": (
@@ -344,7 +329,6 @@ def child_names(root: Path) -> tuple[list[str], list[str]]:
 
 
 def check_tree(errors: list[str]) -> None:
-    # Skip ignored files.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
     files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
     visible = {
