@@ -44,6 +44,7 @@ PRINCIPLES = (
 GROUPS = {
     "scraping": SCRAPING_SKILLS,
     "engineering": (
+        "clarify-requirements",
         "hook-setup",
         "issue-loop",
         "refine-md",
@@ -343,7 +344,7 @@ def child_names(root: Path) -> tuple[list[str], list[str]]:
 
 
 def check_tree(errors: list[str]) -> None:
-    # Skip git-ignored local files such as .ruff_cache.
+    # Skip ignored files.
     git = ["git", "ls-files", "-co", "--exclude-standard"]
     files = subprocess.run(git, cwd=ROOT, capture_output=True, text=True, check=True)
     visible = {

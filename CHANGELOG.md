@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.3.0
+
+Add `clarify-requirements` under engineering. It uses examples to resolve
+ambiguous requirements before implementation. The catalog has 31 skills
+and 1 plugin.
+
 ## 8.2.0
 
 Add five user-invoked Python principles for authorization, deep modules,
