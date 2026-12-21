@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.4.0
+
+Add `write-ticket` to turn user decisions into independently verifiable
+tickets. The agent asks for approval of the breakdown before publishing.
+The catalog has 32 skills and 1 plugin.
+
 ## 8.3.0
 
 Rename `scripts/check-repo.py` to `scripts/validate_catalog.py`.
