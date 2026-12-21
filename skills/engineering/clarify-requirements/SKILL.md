@@ -71,15 +71,16 @@ empty sections. One example can cover several rules.
 
 ```text
 Intent: <who wants what observable result>
-R1 [<source>]: <agreed behavior and its scope>
+R1 [<source>]: When <agreed condition>, <expected behavior>
 E1 [R1]: <input and action> -> <expected result>
 Assumption: <reversible choice the user can correct>
 Blocked: <affected part, missing decision or evidence and consequence>
 Status: READY | BLOCKED
 ```
 
-**Done when:** each rule has a source and a checkable example. Verify that
-all rules covering the same input predict compatible results. Use READY
+**Done when:** each rule has a source and a checkable example. Compare its
+condition with the source. Narrow any rule that covers more than the user
+agreed to. Check that the rules give compatible results for each input. Use READY
 when the agreed outcome is clear and feasible. Use BLOCKED only for work
 that still requires a decision or evidence to define a safe outcome.
 Continue unaffected, previously authorized work without a second sign-off.
@@ -88,6 +89,8 @@ Continue unaffected, previously authorized work without a second sign-off.
 
 - A free-text answer can settle a question without matching an option. If
   the user has said what success means, use it instead of asking for a date.
+- A decision about one pair of inputs is not a policy for every pair.
+  Keep the original condition even when summarizing several answers.
 - An assistant's example or PR description is not a user decision. Keep
   illustrative cases labeled and assumptions separate from accepted rules.
 - READY describes requirements, not permission to act. This skill does not

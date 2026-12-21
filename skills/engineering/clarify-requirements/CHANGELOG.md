@@ -3,7 +3,8 @@
 ## 1.0.1
 
 State the intended outcome first. Reuse earlier answers and stop once the
-user can recognize success. Keep reversible assumptions separate from rules.
+user can recognize success. Preserve the conditions on each decision and
+keep reversible assumptions separate from rules.
 
 ## 1.0.0
 
