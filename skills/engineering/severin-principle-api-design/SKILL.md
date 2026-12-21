@@ -46,6 +46,10 @@ Finish these steps before judging any function.
    first pushes leftover work onto callers. Derive operations from
    these calls, not from current exports. If a caller's code is longer
    than today, the design moved complexity instead of hiding it.
+   Audit each current input before keeping it. Name the result it
+   changes and who needs that change. Drop an input without one. Give
+   an input an internal default when only the module can choose it
+   well, such as concurrency. Ask the owner only about the rest.
 7. Classify each export as inside, outside or duplicate. A caller
    proves a need, not that this module must meet it.
 8. For each design, name the saved results it changes and who reads
@@ -116,6 +120,11 @@ Quote the confirmed purpose and guarantees. Show the target public API
 as code: signatures and one comment line per behavior. For each removed
 export, show one caller's code today and after. The owner cannot accept
 a verdict they cannot picture.
+
+For each caller, compare today and after in a table: arguments, setup
+objects, calls in a required order, cleanup and result checks. Each one
+is something the caller must know. Reject a design that adds any of
+them without a reason the owner confirmed.
 
 Define every name an example uses, or show where its value comes from.
 An undefined variable turns the example into a guess.
