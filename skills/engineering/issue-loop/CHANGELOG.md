@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+Retry closing the issue after a merge. If it stays open, park the ticket
+instead of reporting `MERGED` and implementing the issue again.
+
 ## 1.0.3
 
 Check the PR's base branch before merging, not only after. A PR that
