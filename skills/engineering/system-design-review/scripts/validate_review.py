@@ -23,6 +23,7 @@ DECISION_TEXT = (
     "recommendation",
     "tradeoff",
 )
+PLAIN_TEXT = ("what_happens", "example", "consequence", "worth_fixing")
 
 
 def text(value: object) -> bool:
@@ -89,6 +90,11 @@ def check_decision(
     for field in DECISION_TEXT:
         if not text(decision.get(field)):
             errors.append(f"{prefix}.{field}: expected text")
+    if decision.get("kind") != "keep":
+        plain = mapping(decision.get("plain"), f"{prefix}.plain", errors)
+        for field in PLAIN_TEXT:
+            if not text(plain.get(field)):
+                errors.append(f"{prefix}.plain.{field}: expected text")
     observations = objects(decision.get("evidence"), f"{prefix}.evidence", errors)
     if not observations:
         errors.append(f"{prefix}.evidence: expected at least one observation")

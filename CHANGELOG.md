@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.4.1
+
+`system-design-review` explains each problem in plain language before
+proposing a design. The catalog has 32 skills and 1 plugin.
+
 ## 8.4.0
 
 Add `system-design-review` for reviewing the design of a Python system.

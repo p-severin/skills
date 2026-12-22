@@ -131,6 +131,8 @@ class ValidatorTest(unittest.TestCase):
             ].clear(),
             "no migration step": lambda r: r["migration"].clear(),
             "critique": lambda r: r["decisions"][0].pop("critique"),
+            "plain.example": lambda r: r["decisions"][0]["plain"].pop("example"),
+            "plain: expected an object": lambda r: r["decisions"][0].pop("plain"),
             "unavailable check": lambda r: r["limitations"].clear(),
             "revision": lambda r: r.update(revision="other"),
             "dependency cycle": lambda r: r["migration"][0].update(after=["M1"]),
@@ -144,6 +146,7 @@ class ValidatorTest(unittest.TestCase):
     def test_keep_only_review_needs_no_migration(self) -> None:
         review = copy.deepcopy(self.review)
         review["decisions"][0]["kind"] = "keep"
+        del review["decisions"][0]["plain"]
         review["migration"] = []
         self.assertEqual(self.errors(review), [])
 

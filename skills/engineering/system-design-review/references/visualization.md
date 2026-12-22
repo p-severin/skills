@@ -11,8 +11,34 @@ cd "$WORKSPACE" && npx -y lavish-axi report.html
 If Lavish is unavailable, open `report.html` directly and tell the user
 which fallback you used.
 
-Write explanations in the user's language. Keep code identifiers exact.
-Escape every string taken from source code before inserting it.
+Write explanations in the user's language. Escape every string taken from
+source code before inserting it.
+
+## Explain each problem
+
+Write the `plain` fields for someone who uses the system but has not read
+its code:
+
+| Field | Answers |
+|---|---|
+| `what_happens` | What does the system do today that it should not? |
+| `example` | Which concrete action shows it, step by step? |
+| `consequence` | Who pays, and how: wrong result, lost time, risky change? |
+| `worth_fixing` | Now, later (name the trigger) or never, and why? |
+
+Say what a component does instead of naming it. Identifiers, principle
+names and terms such as "invariant" or "fan-out" belong in `<details>`,
+because they only help a reader who already knows the problem.
+
+```text
+Avoid:  Four mechanisms enforce the schema invariant per session.
+Prefer: Every page view checks four times whether the database is up to
+        date. Checking once at startup is enough.
+```
+
+State the size of the cost honestly. When nothing is broken, say so
+first; when a cost is negligible, say that the problem is maintenance,
+not speed.
 
 ## Choose the navigation
 
@@ -48,30 +74,34 @@ Drop any chart that repeats a conclusion a simpler visual already shows.
 
 Show, in this order:
 
-1. the main recommendation in one sentence;
-2. current and proposed ownership side by side;
-3. the decisions, ranked by impact, each linking to its tab;
+1. whether anything is broken today, in one sentence;
+2. each problem, ranked by consequence, with its `what_happens` and
+   `worth_fixing`, linking to its tab;
+3. what is fine and should stay;
 4. every missing measurement that could change the conclusion.
 
 ## Decision tab
 
 ```html
 <article class="decision">
-  <span class="kind">restructure</span>
-  <h2>Payments owns refund state</h2>
+  <h2>Three screens disagree about the same refund</h2>
+  <p><!-- what_happens --></p>
+  <p><strong>Example:</strong> <!-- example --></p>
+  <p><strong>Consequence:</strong> <!-- consequence --></p>
+  <p><strong>Worth fixing?</strong> <!-- worth_fixing --></p>
   <div class="comparison">
-    <section><h3>Current</h3><!-- diagram --></section>
-    <section><h3>Proposed</h3><!-- diagram --></section>
+    <section><h3>Today</h3><!-- diagram of the example --></section>
+    <section><h3>After the fix</h3><!-- same example --></section>
   </div>
-  <p>Callers stop interpreting provider responses.</p>
   <details><summary>Evidence</summary></details>
   <details><summary>Alternatives and objections</summary></details>
   <details><summary>Migration and verification</summary></details>
 </article>
 ```
 
-Keep visible text to the headline and one sentence per decision. Put
-evidence, alternatives and migration behind `<details>`.
+The headline names the problem, not the solution. Limit each `plain`
+field to two sentences. Put the decision kind, evidence, alternatives and
+migration behind `<details>`.
 
 ## Check before handing over
 
