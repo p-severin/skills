@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.4.2
+
+`issue-loop` no longer overwrites commits that someone else pushed to a
+ticket branch. The catalog has 32 skills and 1 plugin.
+
 ## 8.4.1
 
 `system-design-review` explains each problem in plain language before
