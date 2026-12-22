@@ -27,6 +27,9 @@ however big the topic is, because the user skips long messages and asks for
 more when they need it. Count before you send. If the message is too long, drop
 the least useful point whole. Never drop the root cause or a serious risk.
 
+If the user asks for a full list or a longer answer in chat, give it whole.
+That request beats every limit here, because the limits exist to serve the user.
+
 Skip headings, because a message this short does not need them. Use a table
 only to compare 3 or more options on 2 or more attributes.
 

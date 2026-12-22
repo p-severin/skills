@@ -6,6 +6,8 @@
 - Explain how or why something works by tracing one real example in at most 5 steps. Before, an explanation got 3 bullets and often stayed abstract.
 - Put the condition before the action: "If the test fails, revert the change".
 - Give the 15-line limit in words too (about 120), and add the reason to rules that lacked one.
+- Count the lines of a finished answer in Claude Code, Codex and Pi. Above 20 lines, the plugin asks the agent once for a shorter version. Code blocks and tables do not count, and answers read by scripts or parent agents stay whole.
+- Let the user's request for a full list or a longer answer in chat beat the limits. Before, a model could refuse it.
 
 ## 1.5.0
 
