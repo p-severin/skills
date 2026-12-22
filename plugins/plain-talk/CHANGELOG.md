@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Cap designs, plans, reviews and comparisons at 15 lines. The old limit covered only simple answers, so long topics had none.
+- Write for someone who sees the topic for the first time: describe a thing by what it does, and never use made-up labels such as `P0`.
+- Remove em dashes from the rules and ask for one recommended next step at the end.
+- Repeat the reminder with each message in Pi and Antigravity too. All four harnesses that support it read `scripts/reminder.txt`.
+
 ## 1.4.0
 
 Switch `/plain-talk` from a global `~/.config/plain-talk/mode` file to per-session state: every session starts `on`, Pi keeps mode in memory with zero files, and Claude Code/Codex hooks + `statusline.sh` store ephemeral markers under `${TMPDIR:-/tmp}/plain-talk-<uid>/<session_id>`. Rewrite `skills/plain-talk/SKILL.md` as a decision tree covering all 6 harnesses, `(updated by hook)` rationale, and error branches.
