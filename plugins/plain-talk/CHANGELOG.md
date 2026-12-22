@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+Cleaning up old session markers no longer deletes other files when `PLAIN_TALK_STATE_DIR` points to a shared directory.
+
 ## 1.5.0
 
 - Cap designs, plans, reviews and comparisons at 15 lines. The old limit covered only simple answers, so long topics had none.

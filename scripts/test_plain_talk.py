@@ -1,6 +1,7 @@
 """Check that each plain-talk hook emits the shape its harness accepts."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -51,6 +52,16 @@ class PromptReminderTest(unittest.TestCase):
             self.assertEqual(context, REMINDER)
             send("/plain-talk off")
             self.assertEqual(send("hello"), {})
+
+    def test_cleanup_deletes_only_old_markers(self) -> None:
+        with tempfile.TemporaryDirectory() as state:
+            marker, notes = Path(state, "old-session"), Path(state, "notes.txt")
+            marker.write_text("off\n", encoding="utf-8")
+            notes.write_text("keep me\n", encoding="utf-8")
+            for path in (marker, notes):
+                os.utime(path, (0, 0))
+            run_hook("prompt_reminder.py", '{"session_id": "s1", "prompt": "/plain-talk off"}', state)
+            self.assertEqual({path.name for path in Path(state).iterdir()}, {"s1", "notes.txt"})
 
 
 if __name__ == "__main__":

@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.10.4
+
+`plain-talk` no longer deletes old files it did not create. The catalog has
+38 skills and 1 plugin.
+
 ## 8.10.3
 
 `issue-loop` no longer implements a merged ticket again when its issue could
