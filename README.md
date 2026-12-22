@@ -49,6 +49,7 @@ References explicitly. Each workflow reads shared references by path.
 | [show-change](skills/engineering/show-change/SKILL.md) | Use when proposing a change in code, UI, configuration, architecture, data, or process, or when a result is hard to picture. |
 | [system-design-review](skills/engineering/system-design-review/SKILL.md) | Use when evaluating a Python system's architecture and deciding what to keep, restructure or redesign. |
 | [to-contract-tickets](skills/engineering/to-contract-tickets/SKILL.md) | Use when the user wants a plan, spec, or conversation turned into tracker tickets whose interface, rules, and test names are fixed in a code contract before implementation. |
+| [write-pr](skills/engineering/write-pr/SKILL.md) | Use when writing or updating a pull request title and description for a reviewer deciding whether to merge. |
 
 ### Learning
 

@@ -37,6 +37,7 @@ GROUPS = {
         "show-change",
         "system-design-review",
         "to-contract-tickets",
+        "write-pr",
     ),
     "learning": (
         "anki-flashcards",
@@ -83,10 +84,6 @@ VERSION = re.compile(r"^## (\d+\.\d+\.\d+)\s*$", re.MULTILINE)
 ROW = re.compile(
     r"^\| \[([a-z0-9-]+)\]\(skills/([a-z0-9-]+)/\1/SKILL\.md\) \| ([^|]+) \|$"
 )
-
-
-def token_count(text: str) -> int:
-    return len(TOKEN.findall(text))
 
 
 def skill_dirs() -> list[Path]:
@@ -214,7 +211,7 @@ def check_tokens(errors: list[str]) -> None:
             text = path.read_text(encoding="utf-8")
         except UnicodeError:
             continue
-        count = token_count(text)
+        count = len(TOKEN.findall(text))
         if count > 5000:
             errors.append(f"{path.relative_to(ROOT)}: about {count} tokens")
 
