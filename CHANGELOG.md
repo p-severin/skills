@@ -1,10 +1,15 @@
 # Changelog
 
-## 8.8.0
+## 8.9.0
 
 Add `clarify-requirements` under engineering. It uses examples to resolve
-ambiguous requirements before implementation. The catalog has 33 skills
+ambiguous requirements before implementation. The catalog has 34 skills
 and 1 plugin.
+
+## 8.6.0
+
+Add `decision-review` for proposing global defaults from the past week of
+agent sessions. The catalog has 33 skills and 1 plugin.
 
 ## 8.5.0
 
