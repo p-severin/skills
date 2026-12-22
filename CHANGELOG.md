@@ -1,9 +1,14 @@
 # Changelog
 
-## 8.6.0
+## 8.7.0
 
 Add `write-pr` to show the effect, cost and risk of a change before
-reviewers open the diff. The catalog has 33 skills and 1 plugin.
+reviewers open the diff. The catalog has 34 skills and 1 plugin.
+
+## 8.6.0
+
+Add `decision-review` for proposing global defaults from the past week of
+agent sessions. The catalog has 33 skills and 1 plugin.
 
 ## 8.5.0
 
