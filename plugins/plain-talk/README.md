@@ -14,7 +14,7 @@ flowchart TD
   C --> U["Cursor"]
 ```
 
-`rules/AGENTS.md` is the single source of truth. `scripts/check-repo.py`
+`rules/AGENTS.md` is the single source of truth. `scripts/validate_catalog.py`
 checks that the Cursor copy matches it.
 
 ## Install

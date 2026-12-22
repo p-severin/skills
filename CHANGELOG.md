@@ -1,12 +1,48 @@
 # Changelog
 
-## 8.3.0
+## 8.5.0
 
 Add two user-invoked Python principles for API design and module
 encapsulation. Update deep modules. The three skills use one refund
 example to distinguish calls, private changes and supported imports.
 API design first agrees on the module's purpose with its owner.
-The catalog has 32 skills and 1 plugin.
+The catalog has 34 skills and 1 plugin.
+
+## 8.4.4
+
+`issue-loop` no longer merges a PR that targets the wrong branch. The
+catalog has 32 skills and 1 plugin.
+
+## 8.4.3
+
+`issue-loop` no longer merges on a `PASS` from a reviewer that timed out or
+failed. The catalog has 32 skills and 1 plugin.
+
+## 8.4.2
+
+`issue-loop` no longer overwrites commits that someone else pushed to a
+ticket branch. The catalog has 32 skills and 1 plugin.
+
+## 8.4.1
+
+`system-design-review` explains each problem in plain language before
+proposing a design. The catalog has 32 skills and 1 plugin.
+
+## 8.4.0
+
+Add `system-design-review` for reviewing the design of a Python system.
+It collects import, complexity and Git co-change evidence, applies the
+`severin-principle-*` skills in priority order and validates the review
+before presenting it. The catalog has 32 skills and 1 plugin.
+
+## 8.3.0
+
+Rename `scripts/check-repo.py` to `scripts/validate_catalog.py`.
+Use the new path for validation and `--sync-codex`.
+
+Add `severin-principle-naming` for choosing Python names without changing
+behavior. Its examples cover operations, values and design problems that
+a rename cannot fix. The catalog has 31 skills and 1 plugin.
 
 ## 8.2.0
 

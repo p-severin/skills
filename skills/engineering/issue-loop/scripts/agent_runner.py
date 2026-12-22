@@ -176,7 +176,7 @@ def invoke_agent(
     return rc, "".join(chunks)
 
 
-def parse_review_verdict(raw_output: str) -> dict[str, Any]:
+def parse_review_verdict(exit_code: int, raw_output: str) -> dict[str, Any]:
     matches = JSON_BLOCK_RE.findall(raw_output)
     candidates = list(reversed(matches))
     stripped = raw_output.strip()
@@ -188,6 +188,8 @@ def parse_review_verdict(raw_output: str) -> dict[str, Any]:
         except json.JSONDecodeError:
             continue
         if isinstance(data, dict) and data.get("verdict") in {"PASS", "REWORK", "NEEDS_HUMAN"}:
+            if exit_code != 0 and data["verdict"] == "PASS":
+                break
             return {
                 "verdict": data["verdict"],
                 "blocking_findings": list(data.get("blocking_findings") or []),
@@ -195,14 +197,18 @@ def parse_review_verdict(raw_output: str) -> dict[str, Any]:
                 "lint_candidates": list(data.get("lint_candidates") or []),
                 "summary": str(data.get("summary") or ""),
             }
+    if exit_code != 0:
+        rule = "review-incomplete"
+        detail = f"Reviewer exited {exit_code} before finishing. This finding needs no code change; the review runs again."
+    else:
+        rule = "review-format"
+        detail = "Reviewer did not return a valid JSON verdict block."
     return {
         "verdict": "REWORK",
-        "blocking_findings": [
-            {"file": "", "rule": "review-format", "detail": "Reviewer did not return a valid JSON verdict block."}
-        ],
+        "blocking_findings": [{"file": "", "rule": rule, "detail": detail}],
         "human_questions": [],
         "lint_candidates": [],
-        "summary": "Unparseable reviewer output",
+        "summary": detail,
     }
 
 

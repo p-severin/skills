@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Średnie tempo biegu: równy czas a równy dystans</title>
+<!-- Reference lesson: two scenarios on the same inputs, live sliders, one
+     animation. Approved by the learner after 20 rounds of review.
+     Copy it, then replace the title, the two scenarios and the math. -->
+<style>
+@font-face{font-family:Inter;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-024F}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#111110;--card:#191918;--line:#31312f;--muted:#b5b3ad;--text:#d6d5d1;--strong:#fafaf7;--fast:#99dfbc;--slow:#a9c8fc}
+body{background:var(--bg);color:var(--text);margin:0;font:16px/1.65 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:772px;padding:clamp(24px,8svh,88px) clamp(16px,4vw,36px) 28px}
+h1,h2,p{margin:0}
+h1{max-width:36ch;margin-inline:auto;text-align:center;text-wrap:balance;font-size:clamp(22px,3.8vw,28px);line-height:1.26;font-weight:550;letter-spacing:-.025em;color:var(--strong)}
+h2{color:var(--strong);font-size:17px;font-weight:550;line-height:24px;letter-spacing:-.015em}
+small{font-size:14px;font-weight:450;color:var(--muted)}
+.fast{color:var(--fast)}.slow{color:var(--slow)}
+.fixed{color:var(--strong);font-weight:600}
+.demo{background:var(--card);box-shadow:inset 0 0 0 1px #ffffff12,0 6px 20px #0002;border-radius:16px;margin-top:32px;font-size:14px;--pad:clamp(16px,3vw,24px)}
+.settings,.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings{padding:10px var(--pad);border-bottom:1px solid var(--line);font-size:15px}
+.sliders{flex:1;display:grid;gap:2px;min-width:0}
+.sliders label{display:grid;grid-template-columns:8.2em minmax(0,1fr);align-items:center;gap:12px;font-weight:500;white-space:nowrap}
+.sliders output{display:flex;align-items:center;gap:6px}
+.sliders output:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+input{width:100%;min-width:0;min-height:44px;margin:0;cursor:pointer;color:inherit;accent-color:currentColor}
+button{font:inherit;color:var(--strong);cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#reset{color:var(--muted);display:grid;place-items:center;width:44px;margin-right:-12px;border-radius:50%}
+#play{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:550;padding:0 15px;border-radius:11px;background:#ededeb;color:#171716;box-shadow:0 1px 3px #0003}
+#play svg{width:12px;height:12px;fill:currentColor}
+#play .lab{display:grid}
+#play .lab>*{grid-area:1/1}
+#play .lab>[aria-hidden]{visibility:hidden}
+#play:active,#reset:active{scale:.97}
+@media(prefers-reduced-motion:no-preference){#play,#reset{transition:scale .12s ease-out,background-color .12s}}
+@media(hover:hover){#play:hover{background:#fff}#reset:hover{background:#ffffff0d;color:#fff}}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.example{padding:var(--pad)}
+.example+.example{border-left:1px solid var(--line)}
+.distance{margin:18px 0}
+.ruler{position:relative;background:#30302e;border-radius:6px;margin-top:14px;height:8px}
+/* Gaps cut the ruler into 1 km cells on a shared 4 km scale. */
+.ruler:after{content:'';position:absolute;inset:0;background:linear-gradient(to right,transparent calc(100% - 2px),var(--card) 0) 0 0/25% 100%}
+.ruler i{display:block;background:currentColor;height:100%;border-radius:6px;transform-origin:left}
+.ruler svg{z-index:1;width:17px;height:19px;position:absolute;bottom:0;left:var(--at);translate:-50% -1px}
+.ruler svg[hidden]{display:none}
+.math{padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
+.answer{font-size:28px;line-height:36px;color:#fff;letter-spacing:-.03em;font-weight:550}
+@media(max-width:620px){
+ main{padding-block:26px 12px}
+ .sliders label{font-size:14px;grid-template-columns:7.4em minmax(0,1fr);gap:8px}
+ .settings{flex-wrap:wrap;gap:4px 8px;padding:8px var(--pad) 12px}
+ .sliders{flex-basis:100%}
+ .settings #play{flex:1;padding-inline:10px;gap:6px}
+ .comparison{grid-template-columns:1fr}
+ .example+.example{border:0;border-top:1px solid var(--line)}
+ .distance{margin:12px 0}
+ .example{padding:14px var(--pad)}
+ .math{padding:0;border:0}
+ .answer{font-size:21px;line-height:28px}
+ .answer small{font-size:13px}
+ .demo{margin-top:22px}
+ .ruler svg{width:15px;height:17px}
+ .cells{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+}
+</style>
+<main>
+<h1>Jak zmienia się średnie tempo, gdy dzielisz na pół czas zamiast dystansu?</h1>
+<div id="stage" class="demo">
+ <div class="settings"><div class="sliders">
+  <label class="fast"><output id="fastOut"></output><input id="pace" type="range" aria-label="Tempo zielonego odcinka" min="180" max="360" step="15" value="240"></label>
+  <label class="slow"><output id="slowOut"></output><input id="pace2" type="range" aria-label="Tempo niebieskiego odcinka" min="240" max="480" step="15" value="360"></label></div>
+  <!-- Every label sits in one grid cell, so the widest one fixes the width. -->
+  <button id="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path/></svg><span class="lab"><span></span><span aria-hidden="true">Pokaż bieg</span><span aria-hidden="true">Wznów</span><span aria-hidden="true">Pauza</span><span aria-hidden="true">Krok po kroku</span><span aria-hidden="true">Dalej</span></span></button>
+  <button id="reset" title="Przywróć 4:00 i 6:00" aria-label="Przywróć 4:00 i 6:00 min/km"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.2 7"/></svg></button></div>
+ <div class="comparison">
+ <div class="example"><h2>Równy dystans</h2>
+  <div class="distance fast"><div class="split"><span></span><span></span></div>
+   <div class="ruler" aria-hidden="true"><i></i><svg viewBox="0 0 34 40" aria-hidden="true"><circle cx="23" cy="5" r="4" fill="currentColor"/><path d="M5 17 L12 10 20 12 25 19 31 16 M20 12 14 23 23 27 26 37 M14 23 9 31 2 29" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div></div>
+  <div class="distance slow"><div class="split"><span></span><span></span></div>
+   <div class="ruler" aria-hidden="true"><i></i><svg viewBox="0 0 34 40" aria-hidden="true"><circle cx="23" cy="5" r="4" fill="currentColor"/><path d="M5 17 L12 10 20 12 25 19 31 16 M20 12 14 23 23 27 26 37 M14 23 9 31 2 29" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div></div>
+  <div class="cells"><div class="math"></div><div class="answer"><span></span> <small>min/km</small></div></div></div>
+ <div class="example"><h2>Równy czas</h2>
+  <div class="distance fast"><div class="split"><span></span><span></span></div>
+   <div class="ruler" aria-hidden="true"><i></i><svg viewBox="0 0 34 40" aria-hidden="true"><circle cx="23" cy="5" r="4" fill="currentColor"/><path d="M5 17 L12 10 20 12 25 19 31 16 M20 12 14 23 23 27 26 37 M14 23 9 31 2 29" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div></div>
+  <div class="distance slow"><div class="split"><span></span><span></span></div>
+   <div class="ruler" aria-hidden="true"><i></i><svg viewBox="0 0 34 40" aria-hidden="true"><circle cx="23" cy="5" r="4" fill="currentColor"/><path d="M5 17 L12 10 20 12 25 19 31 16 M20 12 14 23 23 27 26 37 M14 23 9 31 2 29" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div></div>
+  <div class="cells"><div class="math"></div><div class="answer"><span></span> <small>min/km</small></div></div></div>
+ </div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3-timer@3.0.1/dist/d3-timer.min.js"></script>
+<script>
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const el=s=>document.querySelector(s);
+const stage=el('#stage');
+const slider=el('#pace'),slider2=el('#pace2'),play=el('#play');
+const rows=[...stage.querySelectorAll('.distance')].map(r=>({
+  time:r.querySelector('span'),km:r.querySelector('span+span'),bar:r.querySelector('i'),person:r.querySelector('svg')
+}));
+const decimal=n=>Number(n.toFixed(2)).toLocaleString('pl-PL');
+const pace=t=>{const n=Math.round(t*10);return fmt(Math.floor(n/10))+(n%10?','+n%10:'')};
+let p,q,elapsed,timer;
+// Both runs last 24 min. Equal distance: each pace covers 1440/(p+q) km.
+const END=()=>Math.max(720,1440*Math.max(p,q)/(p+q));
+function draw(t){
+  elapsed=Math.min(END(),t);
+  rows.forEach(({time,km,bar,person},i)=>{
+    const seconds=i%2?q:p;
+    const duration=i<2?seconds*1440/(p+q):720;
+    const done=elapsed>=duration;
+    const now=Math.min(duration,elapsed);
+    const progress=now/seconds/4;
+    // Bold marks the quantity that is equal in this scenario.
+    time.classList.toggle('fixed',i>1);km.classList.toggle('fixed',i<2);
+    time.textContent=done&&duration%60===0?duration/60+' min':fmt(Math.floor(now))+' min';
+    km.textContent=decimal(now/seconds)+' km';
+    bar.style.transform='scaleX('+progress+')';
+    person.style.setProperty('--at',progress*100+'%');
+    person.toggleAttribute('hidden',done||reduce.matches);
+  });
+}
+const PLAY='M2 1L11 6L2 11Z',PAUSE='M2 1h3v10H2zM7 1h3v10H7z';
+// Keep only this motion mode's labels; the rest would widen the button.
+play.querySelectorAll('[aria-hidden]').forEach(s=>s.hidden=reduce.matches!==['Krok po kroku','Dalej'].includes(s.textContent));
+function setPlay(icon,label){
+  play.querySelector('path').setAttribute('d',icon);
+  play.querySelector('.lab span').textContent=label;
+}
+function stop(){
+  timer?.stop();timer=null;
+  const done=elapsed===END();
+  const label=reduce.matches?(done?'Krok po kroku':'Dalej'):(done?'Pokaż bieg':'Wznów');
+  setPlay(PLAY,label);
+}
+function update(){
+  p=+slider.value;q=+slider2.value;
+  draw(END());stop();
+  [[slider,'#fastOut',p],[slider2,'#slowOut',q]].forEach(([s,o,t])=>{el(o).textContent=fmt(t)+' min/km';s.setAttribute('aria-valuetext',fmt(t)+' min/km')});
+  const km=720/p+720/q;
+  stage.querySelectorAll('.example').forEach((box,i)=>{
+    box.querySelector('.math').textContent='24 min ÷ '+decimal(i?km:2880/(p+q))+' km';
+    box.querySelector('.answer span').textContent=pace(i?1440/km:(p+q)/2);
+  });
+}
+play.onclick=()=>{
+  if(timer){stop();return}
+  const start=elapsed===END()?0:elapsed;
+  // Reduced motion: jump between the moments when a segment finishes.
+  if(reduce.matches){draw([1440*p/(p+q),1440*q/(p+q),720].sort((a,b)=>a-b).find(t=>t>start));stop();return}
+  setPlay(PAUSE,'Pauza');
+  draw(start);
+  timer=d3.timer(ms=>{draw(start+ms*.12);if(elapsed===END())stop()});
+};
+slider.oninput=slider2.oninput=update;
+el('#reset').onclick=()=>{slider.value=240;slider2.value=360;update()};
+update();
+</script>
+</html>
