@@ -55,7 +55,7 @@ Both reviewers must end their response with one fenced `json` block:
 }
 ```
 
-Malformed or missing JSON is never treated as `PASS`; `parse_review_verdict()` converts it to `REWORK` with a `review-format` finding.
+Malformed or missing JSON is never treated as `PASS`; `parse_review_verdict()` converts it to `REWORK` with a `review-format` finding. A `PASS` from a reviewer that timed out or exited non-zero does not count either: it becomes `REWORK` with a `review-incomplete` finding, because the reviewer may have stopped before checking everything.
 
 ## 3. Parked Human-Handoff Comment Format
 

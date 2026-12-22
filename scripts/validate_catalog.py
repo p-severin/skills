@@ -18,29 +18,13 @@ from check_plugins import check_plugins, check_readme_plugins  # noqa: E402
 from check_scraping import SCRAPING_SKILLS, check_scraping  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC_FIELDS = {
-    "name",
-    "description",
-    "license",
-    "allowed-tools",
-    "metadata",
-    "compatibility",
-}
+SPEC_FIELDS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 PRINCIPLES = (
-    "authorization",
-    "boundaries",
-    "control-flow",
-    "deep-modules",
-    "dependency-management",
-    "domain-modeling",
-    "error-handling",
-    "functional-core",
-    "idempotency",
-    "naming",
-    "simplicity",
-    "type-safety",
+    "authorization", "boundaries", "control-flow", "deep-modules", "dependency-management",
+    "domain-modeling", "error-handling", "functional-core", "idempotency", "naming",
+    "simplicity", "type-safety",
 )
 GROUPS = {
     "scraping": SCRAPING_SKILLS,
@@ -50,6 +34,7 @@ GROUPS = {
         "refine-md",
         *(f"severin-principle-{name}" for name in PRINCIPLES),
         "show-change",
+        "system-design-review",
         "to-contract-tickets",
         "write-ticket",
     ),
@@ -97,10 +82,6 @@ VERSION = re.compile(r"^## (\d+\.\d+\.\d+)\s*$", re.MULTILINE)
 ROW = re.compile(
     r"^\| \[([a-z0-9-]+)\]\(skills/([a-z0-9-]+)/\1/SKILL\.md\) \| ([^|]+) \|$"
 )
-
-
-def token_count(text: str) -> int:
-    return len(TOKEN.findall(text))
 
 
 def skill_dirs() -> list[Path]:
@@ -230,7 +211,7 @@ def check_tokens(errors: list[str]) -> None:
             text = path.read_text(encoding="utf-8")
         except UnicodeError:
             continue
-        count = token_count(text)
+        count = len(TOKEN.findall(text))
         if count > 5000:
             errors.append(f"{path.relative_to(ROOT)}: about {count} tokens")
 

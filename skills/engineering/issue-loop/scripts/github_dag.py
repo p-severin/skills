@@ -420,11 +420,11 @@ def create_or_update_pr(
     return pr
 
 
-def _pr_head_sha(repo: str, pr_number: int) -> str:
-    proc = run_cmd(["gh", "pr", "view", str(pr_number), "--repo", repo, "--json", "headRefOid"], check=False)
+def _pr_field(repo: str, pr_number: int, field: str) -> str:
+    proc = run_cmd(["gh", "pr", "view", str(pr_number), "--repo", repo, "--json", field], check=False)
     if proc.returncode != 0 or not proc.stdout.strip():
         raise RuntimeError((proc.stderr or proc.stdout or f"gh pr view exit {proc.returncode}").strip())
-    return str(json.loads(proc.stdout).get("headRefOid") or "")
+    return str(json.loads(proc.stdout).get(field) or "")
 
 
 def _commit_checks(repo: str, head_sha: str) -> list[tuple[str, str]]:
@@ -462,7 +462,7 @@ def wait_for_ci(
 
     while True:
         try:
-            live_sha = _pr_head_sha(repo, pr_number)
+            live_sha = _pr_field(repo, pr_number, "headRefOid")
             if live_sha != head_sha:
                 if time.monotonic() < grace_deadline:
                     wait_step(grace_deadline)
@@ -496,6 +496,13 @@ def wait_for_ci(
 
 
 def squash_merge_pr(repo: str, pr_number: int, expected_sha: str, base: str) -> tuple[bool, str]:
+    # A reused PR keeps the base it was opened with, and a merge cannot be undone.
+    try:
+        actual_base = _pr_field(repo, pr_number, "baseRefName")
+    except RuntimeError as exc:
+        return (False, f"PR #{pr_number} not merged, base branch unknown: {exc}")
+    if actual_base != base:
+        return (False, f"PR #{pr_number} targets {actual_base}, expected {base}; not merged")
     proc = run_cmd(
         [
             "gh",

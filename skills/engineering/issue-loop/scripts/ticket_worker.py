@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -150,6 +151,16 @@ def _ff_from_origin(wt_dir: Path, branch: str) -> None:
         run_cmd(["git", "merge", "--ff-only", f"origin/{branch}"], cwd=wt_dir, check=False)
 
 
+def push_branch(wt_dir: Path, branch: str) -> subprocess.CompletedProcess[str]:
+    # _ff_from_origin refreshes the lease even when it cannot merge, so the lease
+    # alone would let this push overwrite commits the branch never contained.
+    return run_cmd(
+        ["git", "push", "--force-with-lease", "--force-if-includes", "-u", "origin", branch],
+        cwd=wt_dir,
+        check=False,
+    )
+
+
 def prepare_worktree(cfg: WorkerConfig, issue: IssueNode, checkpoint: dict[str, Any] | None) -> tuple[Path, str, bool]:
     branch = (checkpoint or {}).get("branch") or f"issue-{issue.number}-{slugify(issue.title)}"
     wt_dir = cfg.state_dir / "worktrees" / f"issue-{issue.number}"
@@ -252,11 +263,9 @@ def run_cold_review(
     with ThreadPoolExecutor(max_workers=2) as pool:
         f_std = pool.submit(invoke_agent, cfg, worktree, f"review-standards-r{round_idx}", issue.number, std_prompt, True, view)
         f_spec = pool.submit(invoke_agent, cfg, worktree, f"review-spec-r{round_idx}", issue.number, spec_prompt, True, view)
-        _, std_out = f_std.result()
-        _, spec_out = f_spec.result()
+        std = parse_review_verdict(*f_std.result())
+        spec = parse_review_verdict(*f_spec.result())
 
-    std = parse_review_verdict(std_out)
-    spec = parse_review_verdict(spec_out)
     findings = [
         {"axis": "standards", **f} for f in std["blocking_findings"] if isinstance(f, dict)
     ] + [
@@ -414,7 +423,7 @@ def process_ticket(
 
         outcome.head_sha = git_head_sha(wt_dir)
         enter("PUSH_AND_PR", branch)
-        push = run_cmd(["git", "push", "--force-with-lease", "-u", "origin", branch], cwd=wt_dir, check=False)
+        push = push_branch(wt_dir, branch)
         if push.returncode != 0:
             return _park(outcome, "FAILED", f"git push failed: {(push.stderr or push.stdout).strip()}", on_checkpoint, view)
 
