@@ -3,7 +3,7 @@ name: web-scraping-build
 description: "Use when creating or migrating a Scrapy project, adding a domain or field, or implementing a verified replacement source."
 disable-model-invocation: true
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Web Scraping Build

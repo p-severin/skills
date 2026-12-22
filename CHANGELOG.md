@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.10.1
+
+The `web-scraping-build` HTTP client template closes every client even when
+one fails to close. The catalog has 38 skills and 1 plugin.
+
 ## 8.10.0
 
 Add `write-ticket` to turn user decisions into independently verifiable
