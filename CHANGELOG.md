@@ -6,6 +6,11 @@
 explains how things work by tracing one real example. It also sends answers
 over 20 lines back to the agent once. The catalog has 38 skills and 1 plugin.
 
+## 8.10.3
+
+`issue-loop` no longer implements a merged ticket again when its issue could
+not be closed. The catalog has 38 skills and 1 plugin.
+
 ## 8.10.2
 
 `web-scraping-ops` withholds the verdict when the run stats and the exported

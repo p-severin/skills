@@ -535,23 +535,16 @@ def squash_merge_pr(repo: str, pr_number: int, expected_sha: str, base: str) -> 
     return (True, f"merged at {info.get('mergedAt')}")
 
 
-def ensure_issue_closed(repo: str, number: int, pr_url: str) -> None:
-    issue = fetch_issue_dict(repo, number)
-    if issue and str(issue.get("state", "")).lower() == "closed":
-        return
-    run_cmd(
-        [
-            "gh",
-            "issue",
-            "close",
-            str(number),
-            "--repo",
-            repo,
-            "--comment",
-            f"Closed automatically after PR merged: {pr_url}",
-        ],
-        check=False,
-    )
+def ensure_issue_closed(repo: str, number: int, pr_url: str) -> str:
+    """Return the last error if the issue stays open."""
+    close = ["gh", "issue", "close", str(number), "--repo", repo, "--comment", f"Merged in {pr_url}"]
+    for delay in (0, 2, 4):
+        time.sleep(delay)
+        # Also succeeds when the merge already closed it.
+        proc = run_cmd(close, check=False)
+        if proc.returncode == 0:
+            return ""
+    return proc.stderr or "failed"
 
 
 def post_parked_handoff(

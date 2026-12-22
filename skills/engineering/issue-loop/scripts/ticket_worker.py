@@ -474,9 +474,11 @@ def process_ticket(
             merged, merge_detail = squash_merge_pr(cfg.repo, outcome.pr_number, outcome.head_sha, cfg.default_branch)
             if not merged:
                 return _park(outcome, "FAILED", merge_detail, on_checkpoint, view)
-            ensure_issue_closed(cfg.repo, issue.number, outcome.pr_url)
-            outcome.status, outcome.state, outcome.summary = "MERGED", "CLEANUP", merge_detail
+            close_error = ensure_issue_closed(cfg.repo, issue.number, outcome.pr_url)
             cleanup_worktree(cfg, wt_dir, branch, delete_local_branch=True)
+            if close_error:
+                return _park(outcome, "FAILED", f"PR merged; close this issue by hand, do not retry: {close_error}", on_checkpoint, view)
+            outcome.status, outcome.state, outcome.summary = "MERGED", "CLEANUP", merge_detail
             on_checkpoint(outcome)
             if view is not None:
                 view.finish("MERGED", merge_detail)
