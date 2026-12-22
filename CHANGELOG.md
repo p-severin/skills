@@ -1,10 +1,37 @@
 # Changelog
 
-## 8.4.0
+## 8.5.0
 
 Add `clarify-requirements` under engineering. It uses examples to resolve
-ambiguous requirements before implementation. The catalog has 32 skills
+ambiguous requirements before implementation. The catalog has 33 skills
 and 1 plugin.
+
+## 8.4.4
+
+`issue-loop` no longer merges a PR that targets the wrong branch. The
+catalog has 32 skills and 1 plugin.
+
+## 8.4.3
+
+`issue-loop` no longer merges on a `PASS` from a reviewer that timed out or
+failed. The catalog has 32 skills and 1 plugin.
+
+## 8.4.2
+
+`issue-loop` no longer overwrites commits that someone else pushed to a
+ticket branch. The catalog has 32 skills and 1 plugin.
+
+## 8.4.1
+
+`system-design-review` explains each problem in plain language before
+proposing a design. The catalog has 32 skills and 1 plugin.
+
+## 8.4.0
+
+Add `system-design-review` for reviewing the design of a Python system.
+It collects import, complexity and Git co-change evidence, applies the
+`severin-principle-*` skills in priority order and validates the review
+before presenting it. The catalog has 32 skills and 1 plugin.
 
 ## 8.3.0
 

@@ -3,7 +3,7 @@ name: issue-loop
 description: "Use when draining a dependency graph of GitHub issues into verified, merged PRs across isolated worktrees and fresh CLI agent sessions."
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.0.3"
 ---
 
 # Issue Loop
@@ -58,8 +58,8 @@ Each ticket advances through one deterministic state machine (read `references/s
 3. `LOCAL_CHECKS`: runs the deterministic verification command (`--verify-cmd` or detected repo check) before review.
 4. `COLD_REVIEW`: runs two independent read-only fresh sessions in parallel—**Standards** (repo standards + 12 Fowler smells + minimalism/duplication/layout) and **Spec** (ticket requirements and scope-creep check). Reviewers never wrote the code and return strict JSON verdicts (`PASS` | `REWORK` | `NEEDS_HUMAN`) plus `lint_candidates`.
 5. `REWORK`: on check, review, or CI failure, spawns a fresh fixer session with only the exact findings (capped at `--max-rework`, default `2`).
-6. `PUSH_AND_PR` -> `WAIT_CI`: pushes with `--force-with-lease`, opens/updates a PR containing `Closes #<N>`, and waits for GitHub checks on that exact head SHA.
-7. `REBASE_CHECK` -> `MERGE` -> `CLEANUP` (serialized via `merge_lock`): fetches `origin/<default-branch>`, rebases and retests only when trunk touched overlapping files or introduced a conflict (capped at `--max-rebase`, default `2`), squash-merges with `--match-head-commit`, verifies the PR reads `MERGED` and the issue is closed, and removes the worktree.
+6. `PUSH_AND_PR` -> `WAIT_CI`: pushes with `--force-with-lease --force-if-includes` (parks the ticket as `FAILED` if the remote branch has commits the local branch never contained), opens/updates a PR containing `Closes #<N>`, and waits for GitHub checks on that exact head SHA.
+7. `REBASE_CHECK` -> `MERGE` -> `CLEANUP` (serialized via `merge_lock`): fetches `origin/<default-branch>`, rebases and retests only when trunk touched overlapping files or introduced a conflict (capped at `--max-rebase`, default `2`), confirms that the PR targets `<default-branch>`, squash-merges with `--match-head-commit`, verifies the PR reads `MERGED` and the issue is closed, and removes the worktree.
 
 - **Done when**: the orchestrator drains every unblocked wave, prints the `## Issue Loop Report` table, and exits `0` (all drained) or `1` (at least one ticket parked while independent tracks completed).
 
