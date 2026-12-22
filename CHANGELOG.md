@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.11.0
+
+`plain-talk` picks the shape of an answer from the kind of question and
+explains how things work by tracing one real example. The catalog has 38
+skills and 1 plugin.
+
 ## 8.10.0
 
 Add `write-ticket` to turn user decisions into independently verifiable

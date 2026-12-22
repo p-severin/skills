@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- Open the rules with a table that picks the answer's shape and limit from the kind of question.
+- Explain how or why something works by tracing one real example in at most 5 steps. Before, an explanation got 3 bullets and often stayed abstract.
+- Put the condition before the action: "If the test fails, revert the change".
+- Give the 15-line limit in words too (about 120), and add the reason to rules that lacked one.
+
 ## 1.5.0
 
 - Cap designs, plans, reviews and comparisons at 15 lines. The old limit covered only simple answers, so long topics had none.
