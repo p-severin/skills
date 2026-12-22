@@ -138,6 +138,7 @@ def _check_one_plugin(
         "rules/AGENTS.md",
         f"cursor-rules/{name}.mdc",
         "scripts/agy_reminder.py",
+        "scripts/length_check.py",
         "scripts/prompt_reminder.py",
         "scripts/reminder.txt",
         "scripts/session_start.py",

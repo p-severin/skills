@@ -11,14 +11,14 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/plain-talk/scripts"
 REMINDER = (SCRIPTS / "reminder.txt").read_text(encoding="utf-8").strip()
 
 
-def run_hook(script: str, stdin: str, state_dir: str = "") -> dict:
+def run_hook(script: str, stdin: str, state_dir: str = "", env: dict[str, str] | None = None) -> dict:
     result = subprocess.run(
         [sys.executable, "-B", str(SCRIPTS / script)],
         input=stdin,
         capture_output=True,
         text=True,
         check=True,
-        env={"PLAIN_TALK_STATE_DIR": state_dir},
+        env={"PLAIN_TALK_STATE_DIR": state_dir, **(env or {})},
     )
     return json.loads(result.stdout)
 
@@ -51,6 +51,48 @@ class PromptReminderTest(unittest.TestCase):
             self.assertEqual(context, REMINDER)
             send("/plain-talk off")
             self.assertEqual(send("hello"), {})
+
+
+
+LONG = "\n\n".join(f"Line {n}" for n in range(21))
+
+
+class LengthCheckTest(unittest.TestCase):
+    def check(self, text: str, state: str = "", **fields: object) -> str:
+        stdin = json.dumps({"last_assistant_message": text, **fields})
+        return run_hook("length_check.py", stdin, state).get("decision", "")
+
+    def test_returns_an_overlong_answer(self) -> None:
+        self.assertEqual(self.check(LONG), "block")
+
+    def test_accepts_twenty_lines(self) -> None:
+        self.assertEqual(self.check(LONG.replace("Line 20", "")), "")
+
+    def test_asks_only_once(self) -> None:
+        self.assertEqual(self.check(LONG, stop_hook_active=True), "")
+
+    def test_ignores_code_and_tables(self) -> None:
+        self.assertEqual(self.check("Done.\n```text\n" + LONG + "\n```\n" + "| a | b |\n" * 30), "")
+
+    def test_counts_a_long_line_as_the_reader_sees_it(self) -> None:
+        self.assertEqual(self.check("word " * 400), "block")
+
+    def test_respects_the_session_toggle(self) -> None:
+        with tempfile.TemporaryDirectory() as state:
+            run_hook("prompt_reminder.py", '{"session_id": "s1", "prompt": "/plain-talk off"}', state)
+            self.assertEqual(self.check(LONG, state, session_id="s1"), "")
+
+    def test_leaves_codex_exec_answers_whole(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            for source, expected in (("exec", ""), ("cli", "block")):
+                path = Path(folder) / source
+                path.write_text(json.dumps({"payload": {"source": source}}) + "\n", encoding="utf-8")
+                self.assertEqual(self.check(LONG, turn_id="t1", transcript_path=str(path)), expected)
+            self.assertEqual(self.check(LONG, turn_id="t1", transcript_path=None), "")
+
+    def test_leaves_claude_print_answers_whole(self) -> None:
+        env = {"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}
+        self.assertEqual(run_hook("length_check.py", json.dumps({"last_assistant_message": LONG}), env=env), {})
 
 
 if __name__ == "__main__":
