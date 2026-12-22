@@ -12,7 +12,7 @@ Report or toggle `plain-talk` mode (`on` or `off`) for the current session and c
 
 ## Decision Tree
 
-1. **Static-rule harness** (Antigravity, Cursor, Grok Build): skip any script (these harnesses load static rules and ignore session hooks) and reply in one line:
+1. **Static-rule harness** (Antigravity, Cursor, Grok Build): skip any script (these harnesses load static rules, which no script can switch off) and reply in one line:
    - Antigravity: `plain-talk: static rule - run \`agy plugin disable plain-talk\` (or \`enable\`).`
    - Cursor: `plain-talk: static rule - disable or uninstall \`plain-talk\` via \`/plugin\`.`
    - Grok Build: `plain-talk: static rule - remove or restore \`extra_rule_dirs\` in \`~/.grok/config.toml\`.`

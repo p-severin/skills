@@ -1,10 +1,16 @@
 # Changelog
 
-## 8.5.0
+## 8.8.0
 
 Add `clarify-requirements` under engineering. It uses examples to resolve
 ambiguous requirements before implementation. The catalog has 33 skills
 and 1 plugin.
+
+## 8.5.0
+
+`plain-talk` caps long answers at 15 lines, explains topics to a first-time
+reader and repeats its reminder in Pi and Antigravity. The catalog has 32
+skills and 1 plugin.
 
 ## 8.4.4
 

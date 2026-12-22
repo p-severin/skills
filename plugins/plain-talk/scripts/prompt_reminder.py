@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
-"""Handle per-session /plain-talk commands and emit a 1-line reminder on UserPromptSubmit."""
+"""Handle per-session /plain-talk commands and emit a short reminder on UserPromptSubmit."""
 
 from __future__ import annotations
 
 import json
 import re
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 from plain_talk_mode import current_mode, is_enabled, set_mode, toggle_mode
 
-REMINDER = (
-    "Plain talk active: lead with the answer, keep simple replies to ~5 lines "
-    "(1 sentence + up to 3 tight bullets), state root cause over symptoms, "
-    "omit headings/tables unless comparing 4+ items or asked for detail, "
-    "and wrap every line at under 80 characters."
-)
+REMINDER = Path(__file__).with_name("reminder.txt").read_text(encoding="utf-8").strip()
 
 CMD_RE = re.compile(
     r"^\s*/(?:plain-talk:)?plain-talk(?:\s+(on|off|toggle|status))?\s*$",
