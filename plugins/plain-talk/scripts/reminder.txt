@@ -1,0 +1,1 @@
+Plain talk active: lead with the answer. Limits: 1 sentence and up to 3 bullets for a question or report, 15 lines for a design, plan or review. No headings. Write as if the user sees the topic for the first time: say what a thing does, skip made-up labels. Break lines before 80 characters.

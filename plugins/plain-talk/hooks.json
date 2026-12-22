@@ -1,0 +1,11 @@
+{
+  "plain-talk-reminder": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/agy_reminder.py",
+        "timeout": 10
+      }
+    ]
+  }
+}
