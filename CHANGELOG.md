@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.8.0
+
+Add two user-invoked Python principles for API design and module
+encapsulation. Update deep modules. The three skills use one refund
+example to distinguish calls, private changes and supported imports.
+API design first agrees on the module's purpose with its owner.
+
+The list of skills moves from `scripts/validate_catalog.py` to
+`scripts/skill_catalog.py`. The catalog has 36 skills and 1 plugin.
+
 ## 8.7.0
 
 Add `write-pr` to show the effect, cost and risk of a change before

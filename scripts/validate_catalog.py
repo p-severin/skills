@@ -15,48 +15,14 @@ import yaml
 
 sys.dont_write_bytecode = True
 from check_plugins import check_plugins, check_readme_plugins  # noqa: E402
-from check_scraping import SCRAPING_SKILLS, check_scraping  # noqa: E402
+from check_scraping import check_scraping  # noqa: E402
+from skill_catalog import EXPECTED, GROUP_OF, GROUPS, PLUGINS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_FIELDS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
 SYNC_HINT = "(run python3 scripts/validate_catalog.py --sync-codex)"
-PRINCIPLES = (
-    "authorization", "boundaries", "control-flow", "deep-modules", "dependency-management",
-    "domain-modeling", "error-handling", "functional-core", "idempotency", "naming",
-    "simplicity", "type-safety",
-)
-GROUPS = {
-    "scraping": SCRAPING_SKILLS,
-    "engineering": (
-        "hook-setup",
-        "issue-loop",
-        "refine-md",
-        *(f"severin-principle-{name}" for name in PRINCIPLES),
-        "show-change",
-        "system-design-review",
-        "to-contract-tickets",
-        "write-pr",
-    ),
-    "learning": (
-        "anki-flashcards",
-        "create-flashcards",
-        "explain",
-        "kolbs-reflection",
-    ),
-    "productivity": (
-        "decision-review",
-        "obsidian-notes",
-        "show-value",
-        "skill-create",
-        "skill-refine",
-        "step-by-step",
-    ),
-}
-GROUP_OF = {name: group for group, names in GROUPS.items() for name in names}
-EXPECTED = list(GROUP_OF)
-PLUGINS = ("plain-talk",)
 ROOT_DIRS = {
     ".agents",
     ".claude-plugin",

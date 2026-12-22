@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+Register new skills in `scripts/skill_catalog.py`.
+
 ## 1.1.1
 
 Use `scripts/validate_catalog.py` to detect and validate the catalog.
