@@ -1,12 +1,17 @@
 # Changelog
 
-## 8.7.0
+## 8.8.0
 
 Add two user-invoked Python principles for API design and module
 encapsulation. Update deep modules. The three skills use one refund
 example to distinguish calls, private changes and supported imports.
 API design first agrees on the module's purpose with its owner.
-The catalog has 34 skills and 1 plugin.
+The catalog has 35 skills and 1 plugin.
+
+## 8.6.0
+
+Add `decision-review` for proposing global defaults from the past week of
+agent sessions. The catalog has 33 skills and 1 plugin.
 
 ## 8.5.0
 
