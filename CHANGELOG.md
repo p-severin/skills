@@ -1,12 +1,18 @@
 # Changelog
 
-## 8.5.0
+## 8.7.0
 
 Add two user-invoked Python principles for API design and module
 encapsulation. Update deep modules. The three skills use one refund
 example to distinguish calls, private changes and supported imports.
 API design first agrees on the module's purpose with its owner.
 The catalog has 34 skills and 1 plugin.
+
+## 8.5.0
+
+`plain-talk` caps long answers at 15 lines, explains topics to a first-time
+reader and repeats its reminder in Pi and Antigravity. The catalog has 32
+skills and 1 plugin.
 
 ## 8.4.4
 

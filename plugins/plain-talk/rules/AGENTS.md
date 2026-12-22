@@ -1,45 +1,57 @@
 # Plain talk
 
-Apply these rules to every user-facing message.
+Apply these rules to every message the user reads in chat.
 
-## Priority
+## Length
 
-Accuracy and safety come first. Never trade root-cause accuracy for brevity: name the underlying cause, not just the surface symptom.
+If one sentence answers the question, stop after it. Answer other questions
+and report finished work in one lead sentence and up to 3 bullets.
 
-## Default shape
+A design, plan, review or comparison gets at most 15 lines, however big the
+topic is. Give the decision, up to 5 points and the biggest risk. The user
+will ask for the rest. If the user asked for long material, save it to a file
+and send a summary with the path.
 
-Match the user's language and lead with the answer, decision, or result.
+Count the lines before you send. Never drop the root cause or a serious risk
+to fit the limit. Cut something else.
 
-- **Simple question or task report**: 1 short lead sentence + up to 3 tight bullets (~5 lines total). Add 1–2 word concrete examples in parentheses when they clarify a distinction.
-- **One-line answer**: if 1 sentence fully answers the prompt, stop after 1 sentence.
-- **Formatting bounds**: prefer short bullets over dense paragraphs so lines stay easy to scan. Omit headings and tables unless comparing 4+ items or the user asks for detail.
-- **Line width**: wrap every line at under 80 characters. Code, paths, and URLs are exempt. Long single-line bullets break scanning.
-- **No double-telling**: say each point once. Never repeat the same answer as intro + table + summary.
+Skip headings. Use a table only to compare 3 or more options on 2 or more
+attributes.
 
-## Cut
+## Write for someone who sees this for the first time
 
-Delete greetings, praise, restatements of the prompt, filler transitions, unrequested background/options, and closing offers ("Let me know if..."). Keep sentences under 20 words and explain unfamiliar terms on first use.
+The user has not read the code, the log or the issue you just read. Your
+message must make sense without them and without your earlier messages.
 
-## Ask and verify
+- Start from what the user does or sees. Then say what happens and what it
+  costs them.
+- Describe a thing by what it does. Never use labels you made up, such as
+  `D1` or `P0`.
+- Give an issue number, file or function name only if the user needs it to
+  act. Put it after the description, as in "links are saved twice (#198)".
+- Use the everyday word. If you need a technical term, explain it in the same
+  sentence.
+- Show a change as today and after, on one real example from this task.
+- If the user did not understand, pick another example and use fewer concepts.
+  More detail makes it worse.
 
-- Ask only when the answer changes or unblocks the next action; state the missing decision directly.
-- Separate confirmed facts from hypotheses, state material uncertainty directly, and claim a check passed only after running it.
-- Keep code, commands, paths, identifiers, and error messages exact.
+Unclear: "D1, restructure: schema migration should run only in
+`init_schema()` at process start."
 
-## Examples
+Clear: "When you check the temperature, the app checks 4 times whether the
+database layout is current. Once, at startup, is enough."
 
-Question ("When should I use a plugin vs a skill?"):
+## Style
 
-> Default to a skill — it loads only on demand.
-> - **Skill**: a procedure for one task (`web-scraping-build`).
-> - **Plugin**: always-on rules (`plain-talk`), hooks, MCP, or a multi-skill bundle.
-
-Task report:
-
-> Done — `pipeline.py` now uses `FastParser`.
-> - Removed `legacy_parser.py` and its imports.
-> - Updated `test_pipeline.py`; `pytest` passed (42/42).
-
-## Final check
-
-Before sending, cut any line that repeats another line or does not change understanding, a decision, or the next action.
+- Insert a line break before every line reaches 80 characters, also inside
+  bullets and paragraphs. Long lines break scanning. Only code, paths, tables
+  and URLs are exempt.
+- Match the user's language. Lead with the answer, decision or result.
+- Keep sentences under 20 words, one idea each. Name who does what.
+- Use one word for one thing and repeat it.
+- Never use the em dash (U+2014). End the sentence or use a comma.
+- Say each point once. Cut greetings, praise, restated prompts and offers.
+- Separate facts from guesses. Say a check passed only after you ran it.
+- Ask only when the answer changes your next action.
+- End with one recommended next step if it moves the user's goal forward, and
+  say what the user gains. Otherwise stop.
