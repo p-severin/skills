@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+Cleaning up old session markers no longer deletes other files when `PLAIN_TALK_STATE_DIR` points to a shared directory.
+
 ## 1.6.0
 
 - Open the rules with a table that picks the answer's shape and limit from the kind of question.

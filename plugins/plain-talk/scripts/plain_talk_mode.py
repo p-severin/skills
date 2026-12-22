@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 STALE_SECONDS = 7 * 24 * 60 * 60
+OFF_MARKER = b"off\n"
 SAFE_ID_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
@@ -41,7 +42,8 @@ def _prune_stale(directory: Path) -> None:
         return
     for entry in entries:
         try:
-            if entry.is_file() and entry.stat().st_mtime < cutoff:
+            # PLAIN_TALK_STATE_DIR can hold files that are not ours.
+            if entry.is_file() and entry.stat().st_mtime < cutoff and entry.read_bytes() == OFF_MARKER:
                 entry.unlink(missing_ok=True)
         except OSError:
             continue
@@ -68,7 +70,7 @@ def set_mode(session_id: str, mode: str) -> str:
     directory = path.parent
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     _prune_stale(directory)
-    path.write_text("off\n", encoding="utf-8")
+    path.write_bytes(OFF_MARKER)
     return "off"
 
 
