@@ -93,11 +93,15 @@ python3 plugins/plain-talk/scripts/plain_talk_mode.py --session <id> status  # o
 
 ## Per-Harness Mechanics
 
-| Harness | Mechanism | Files used |
-| --- | --- | --- |
-| Antigravity | Native plugin rule merge | `plugin.json`, `rules/AGENTS.md` |
-| Claude Code | `SessionStart` + 1-line `UserPromptSubmit` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
-| Codex | `SessionStart` + `UserPromptSubmit` hooks | `.codex-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
-| Cursor CLI / IDE | `alwaysApply: true` MDC rule | `.cursor-plugin/plugin.json`, `cursor-rules/plain-talk.mdc` |
-| Grok Build | `extra_rule_dirs` rule file (Grok ignores hook output) | `~/.grok/config.toml`, `rules/AGENTS.md` |
-| Pi | `before_agent_start` extension hook | `package.json`, `pi/index.ts` |
+Every harness loads the full rules. Four of them also repeat a short reminder,
+`scripts/reminder.txt`, with each message you send, because models drift from
+the rules in long sessions.
+
+| Harness | Rules | Reminder with each message | Files used |
+| --- | --- | --- | --- |
+| Antigravity | Native plugin rule merge | `PreInvocation` hook | `plugin.json`, `rules/AGENTS.md`, `hooks.json`, `scripts/agy_reminder.py` |
+| Claude Code | `SessionStart` hook | `UserPromptSubmit` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
+| Codex | `SessionStart` hook | `UserPromptSubmit` hook | `.codex-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
+| Cursor CLI / IDE | `alwaysApply: true` MDC rule | None: Cursor hooks cannot add text to a message | `.cursor-plugin/plugin.json`, `cursor-rules/plain-talk.mdc` |
+| Grok Build | `extra_rule_dirs` rule file | None: Grok ignores the output of this hook | `~/.grok/config.toml`, `rules/AGENTS.md` |
+| Pi | `before_agent_start` system prompt section | Hidden `before_agent_start` message | `package.json`, `pi/index.ts` |

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(realpathSync(fileURLToPath(import.meta.url)));
 const rules = readFileSync(resolve(here, "../rules/AGENTS.md"), "utf8").trim();
+const reminder = readFileSync(resolve(here, "../scripts/reminder.txt"), "utf8").trim();
 const STATUS_KEY = "plain-talk";
 
 type PiUI = {
@@ -17,6 +18,7 @@ type PiContext = {
 };
 
 type BeforeAgentStartEvent = {
+  messageType?: "user" | "custom";
   systemPrompt?: string;
   systemPromptOptions?: {
     sections?: Record<string, string>;
@@ -56,12 +58,17 @@ export default function plainTalk(pi: PiExtensionAPI) {
   pi.on("before_agent_start", (event, ctx) => {
     renderStatus(ctx, mode);
     if (mode === "off") return;
+    // Extensions can start runs too. Remind only after a message from the user.
+    const message =
+      event?.messageType === "custom"
+        ? undefined
+        : { customType: "plain-talk", content: reminder, display: false };
     if (event?.systemPromptOptions?.sections) {
       event.systemPromptOptions.sections.plain_talk = rules;
-      return;
+      return { message };
     }
     if (typeof event?.systemPrompt === "string") {
-      return { systemPrompt: `${event.systemPrompt}\n\n${rules}` };
+      return { message, systemPrompt: `${event.systemPrompt}\n\n${rules}` };
     }
   });
 
