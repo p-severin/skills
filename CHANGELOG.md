@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.4.4
+
+`issue-loop` no longer merges a PR that targets the wrong branch. The
+catalog has 32 skills and 1 plugin.
+
 ## 8.4.3
 
 `issue-loop` no longer merges on a `PASS` from a reviewer that timed out or
