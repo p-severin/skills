@@ -263,11 +263,9 @@ def run_cold_review(
     with ThreadPoolExecutor(max_workers=2) as pool:
         f_std = pool.submit(invoke_agent, cfg, worktree, f"review-standards-r{round_idx}", issue.number, std_prompt, True, view)
         f_spec = pool.submit(invoke_agent, cfg, worktree, f"review-spec-r{round_idx}", issue.number, spec_prompt, True, view)
-        _, std_out = f_std.result()
-        _, spec_out = f_spec.result()
+        std = parse_review_verdict(*f_std.result())
+        spec = parse_review_verdict(*f_spec.result())
 
-    std = parse_review_verdict(std_out)
-    spec = parse_review_verdict(spec_out)
     findings = [
         {"axis": "standards", **f} for f in std["blocking_findings"] if isinstance(f, dict)
     ] + [
