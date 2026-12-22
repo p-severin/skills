@@ -80,9 +80,14 @@ class ClientDownloadHandler:
         )
 
     async def close(self) -> None:
-        for (name, _, _), client in self.clients.items():
-            await CLIENTS[name][2](client)
+        results = await asyncio.gather(
+            *(CLIENTS[name][2](client) for (name, _, _), client in self.clients.items()),
+            return_exceptions=True,
+        )
         self.clients.clear()
+        errors = [result for result in results if isinstance(result, Exception)]
+        if errors:
+            raise ExceptionGroup("HTTP clients failed to close", errors)
 
 
 # Each client: (create(profile, proxy), send(client, ...) -> ResponseParts, close(client))
