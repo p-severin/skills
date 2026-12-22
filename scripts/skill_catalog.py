@@ -19,6 +19,7 @@ GROUPS = {
         "system-design-review",
         "to-contract-tickets",
         "write-pr",
+        "write-ticket",
     ),
     "learning": (
         "anki-flashcards",

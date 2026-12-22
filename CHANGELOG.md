@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.10.0
+
+Add `write-ticket` to turn user decisions into independently verifiable
+tickets. The agent asks for approval of the breakdown before publishing.
+The catalog has 38 skills and 1 plugin.
+
 ## 8.9.0
 
 Add `clarify-requirements` under engineering. It uses examples to resolve
