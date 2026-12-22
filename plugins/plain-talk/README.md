@@ -97,6 +97,13 @@ Every harness loads the full rules. Four of them also repeat a short reminder,
 `scripts/reminder.txt`, with each message you send, because models drift from
 the rules in long sessions.
 
+Models also miscount their own lines. In Claude Code, Codex and Pi,
+`scripts/length_check.py` counts the lines of each finished answer, without code
+blocks and tables. Above 20 lines it asks the agent once for a version of at most
+15. You see the long answer first and the short one below it. The check skips
+answers that a script or a parent agent reads, such as `claude -p` and
+`codex exec`. `/plain-talk off` turns it off for the session.
+
 | Harness | Rules | Reminder with each message | Files used |
 | --- | --- | --- | --- |
 | Antigravity | Native plugin rule merge | `PreInvocation` hook | `plugin.json`, `rules/AGENTS.md`, `hooks.json`, `scripts/agy_reminder.py` |

@@ -1,9 +1,15 @@
 # Changelog
 
-## 8.10.4
+## 8.11.1
 
 `plain-talk` no longer deletes old files it did not create. The catalog has
 38 skills and 1 plugin.
+
+## 8.11.0
+
+`plain-talk` picks the shape of an answer from the kind of question and
+explains how things work by tracing one real example. It also sends answers
+over 20 lines back to the agent once. The catalog has 38 skills and 1 plugin.
 
 ## 8.10.3
 
