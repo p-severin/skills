@@ -22,10 +22,10 @@ repos:
       - id: ruff-check
         name: ruff check (strict scripts)
         args: [--no-cache]
-        files: ^skills/engineering/system-design-review/scripts/
+        files: ^skills/(engineering/system-design-review|productivity/decision-review)/scripts/
       - id: ruff-format
         args: [--no-cache]
-        files: ^skills/engineering/system-design-review/scripts/
+        files: ^skills/(engineering/system-design-review|productivity/decision-review)/scripts/
   - repo: local
     hooks:
       - id: ty
@@ -36,4 +36,4 @@ repos:
           - skills/engineering/system-design-review/scripts
         language: python
         additional_dependencies: [ty==1.5.0, networkx==3.4.2, radon==6.0.1]
-        files: ^skills/engineering/system-design-review/scripts/.*\.py$
+        files: ^skills/(engineering/system-design-review|productivity/decision-review)/scripts/.*\.py$

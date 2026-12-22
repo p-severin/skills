@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.6.0
+
+Add `decision-review` for proposing global defaults from the past week of
+agent sessions. The catalog has 33 skills and 1 plugin.
+
 ## 8.5.0
 
 `plain-talk` caps long answers at 15 lines, explains topics to a first-time

@@ -63,6 +63,7 @@ References explicitly. Each workflow reads shared references by path.
 
 | Skill | When to use |
 | --- | --- |
+| [decision-review](skills/productivity/decision-review/SKILL.md) | Use when you want global defaults proposed from your objections, praise and decisions in the past week of Pi, Claude Code and Codex sessions. |
 | [obsidian-notes](skills/productivity/obsidian-notes/SKILL.md) | Use when the user wants notes found, created, edited, summarized, or organized in an Obsidian vault. |
 | [show-value](skills/productivity/show-value/SKILL.md) | Use when the user asks about practical value, gains, drawbacks, whether something is worth using, or which option to choose. |
 | [skill-create](skills/productivity/skill-create/SKILL.md) | Use when creating a new agent skill from notes, links, a real task, or project artifacts. |
