@@ -26,7 +26,7 @@ Load this reference only when creating or refining a skill inside this repositor
 
 When adding, renaming, or removing a skill:
 
-1. Register the skill name in `GROUPS` in `scripts/validate_catalog.py`.
+1. Register the skill name in `GROUPS` in `scripts/skill_catalog.py`.
 2. Add or update its row under the matching group table in `README.md`, copying `description` verbatim from `SKILL.md`.
 3. Add a new version entry at the top of the root `CHANGELOG.md` with the updated total skill count.
 4. Keep every file in the repository at or below 5,000 tokens and `SKILL.md` under 500 lines.
