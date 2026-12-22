@@ -31,6 +31,7 @@ References explicitly. Each workflow reads shared references by path.
 
 | Skill | When to use |
 | --- | --- |
+| [clarify-requirements](skills/engineering/clarify-requirements/SKILL.md) | Use when the same requirement still allows different observable outcomes after checking the available sources. |
 | [hook-setup](skills/engineering/hook-setup/SKILL.md) | Use when the user wants Python or JS/TS pre-commit hooks set up or repaired. |
 | [issue-loop](skills/engineering/issue-loop/SKILL.md) | Use when draining a dependency graph of GitHub issues into verified, merged PRs across isolated worktrees and fresh CLI agent sessions. |
 | [refine-md](skills/engineering/refine-md/SKILL.md) | Use when a README or other human-facing Markdown doc needs less text, verified commands, and visual structure that serves its purpose. |

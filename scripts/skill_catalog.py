@@ -10,6 +10,7 @@ PRINCIPLES = (
 GROUPS = {
     "scraping": SCRAPING_SKILLS,
     "engineering": (
+        "clarify-requirements",
         "hook-setup",
         "issue-loop",
         "refine-md",
