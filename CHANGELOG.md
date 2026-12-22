@@ -1,10 +1,15 @@
 # Changelog
 
-## 8.9.0
+## 8.10.0
 
 Add `write-ticket` to turn user decisions into independently verifiable
 tickets. The agent asks for approval of the breakdown before publishing.
-The catalog has 33 skills and 1 plugin.
+The catalog has 34 skills and 1 plugin.
+
+## 8.6.0
+
+Add `decision-review` for proposing global defaults from the past week of
+agent sessions. The catalog has 33 skills and 1 plugin.
 
 ## 8.5.0
 

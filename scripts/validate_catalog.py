@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC_FIELDS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
 ALLOWED_DIRS = {"references", "scripts", "assets", "agents"}
 CODEX_USER_INVOKED = "policy:\n  allow_implicit_invocation: false\n"
+SYNC_HINT = "(run python3 scripts/validate_catalog.py --sync-codex)"
 PRINCIPLES = (
     "authorization", "boundaries", "control-flow", "deep-modules", "dependency-management",
     "domain-modeling", "error-handling", "functional-core", "idempotency", "naming",
@@ -45,6 +46,7 @@ GROUPS = {
         "kolbs-reflection",
     ),
     "productivity": (
+        "decision-review",
         "obsidian-notes",
         "show-value",
         "skill-create",
@@ -175,13 +177,11 @@ def check_skill(skill: Path, errors: list[str]) -> str:
     if user_invoked and allow_implicit is not False:
         errors.append(
             f"{skill.name}: user-invoked skill must set "
-            "agents/openai.yaml policy.allow_implicit_invocation to false "
-            "(run python3 scripts/validate_catalog.py --sync-codex)"
+            f"agents/openai.yaml policy.allow_implicit_invocation to false {SYNC_HINT}"
         )
     elif not user_invoked and allow_implicit is False:
         errors.append(
-            f"{skill.name}: model-invoked skill must allow implicit Codex invocation "
-            "(run python3 scripts/validate_catalog.py --sync-codex)"
+            f"{skill.name}: model-invoked skill must allow implicit Codex invocation {SYNC_HINT}"
         )
 
     metadata = meta.get("metadata")
