@@ -31,24 +31,28 @@ References explicitly. Each workflow reads shared references by path.
 
 | Skill | When to use |
 | --- | --- |
+| [clarify-requirements](skills/engineering/clarify-requirements/SKILL.md) | Use when the same requirement still allows different observable outcomes after checking the available sources. |
 | [hook-setup](skills/engineering/hook-setup/SKILL.md) | Use when the user wants Python or JS/TS pre-commit hooks set up or repaired. |
 | [issue-loop](skills/engineering/issue-loop/SKILL.md) | Use when draining a dependency graph of GitHub issues into verified, merged PRs across isolated worktrees and fresh CLI agent sessions. |
 | [refine-md](skills/engineering/refine-md/SKILL.md) | Use when a README or other human-facing Markdown doc needs less text, verified commands, and visual structure that serves its purpose. |
+| [severin-principle-api-design](skills/engineering/severin-principle-api-design/SKILL.md) | Use when deciding how Python callers express a task and use the result of a function, class or module. |
 | [severin-principle-authorization](skills/engineering/severin-principle-authorization/SKILL.md) | Use when deciding whether an actor may perform an action on a specific resource in Python. |
 | [severin-principle-boundaries](skills/engineering/severin-principle-boundaries/SKILL.md) | Use when sharing Python business rules across HTTP, CLI or worker entry points. |
 | [severin-principle-control-flow](skills/engineering/severin-principle-control-flow/SKILL.md) | Use when simplifying Python branches and loops without changing which operations run or in what order. |
-| [severin-principle-deep-modules](skills/engineering/severin-principle-deep-modules/SKILL.md) | Use when Python callers must know file layouts, internal steps or call order to use a module. |
+| [severin-principle-deep-modules](skills/engineering/severin-principle-deep-modules/SKILL.md) | Use when deciding which implementation details a Python module should hide so callers survive a private change. |
 | [severin-principle-dependency-management](skills/engineering/severin-principle-dependency-management/SKILL.md) | Use when Python code constructs a concrete dependency that callers need to replace or share. |
 | [severin-principle-domain-modeling](skills/engineering/severin-principle-domain-modeling/SKILL.md) | Use when Python models allow contradictory business states or store facts that can drift apart. |
 | [severin-principle-error-handling](skills/engineering/severin-principle-error-handling/SKILL.md) | Use when defining Python error contracts, translating exceptions or checking callers with ty. |
 | [severin-principle-functional-core](skills/engineering/severin-principle-functional-core/SKILL.md) | Use when testing a Python business calculation requires a clock, database or external service. |
 | [severin-principle-idempotency](skills/engineering/severin-principle-idempotency/SKILL.md) | Use when a Python operation can repeat after a timeout, restart or partial write. |
+| [severin-principle-module-encapsulation](skills/engineering/severin-principle-module-encapsulation/SKILL.md) | Use when deciding which Python modules may depend on each other and which names callers may import. |
 | [severin-principle-naming](skills/engineering/severin-principle-naming/SKILL.md) | Use when choosing or changing Python names to express intent and observable behavior. |
 | [severin-principle-simplicity](skills/engineering/severin-principle-simplicity/SKILL.md) | Use when a Python class, wrapper or extension point adds steps without solving a current problem. |
 | [severin-principle-type-safety](skills/engineering/severin-principle-type-safety/SKILL.md) | Use when Python signatures let callers mix up values or lose type information that ty could check. |
 | [show-change](skills/engineering/show-change/SKILL.md) | Use when proposing a change in code, UI, configuration, architecture, data, or process, or when a result is hard to picture. |
 | [system-design-review](skills/engineering/system-design-review/SKILL.md) | Use when evaluating a Python system's architecture and deciding what to keep, restructure or redesign. |
 | [to-contract-tickets](skills/engineering/to-contract-tickets/SKILL.md) | Use when the user wants a plan, spec, or conversation turned into tracker tickets whose interface, rules, and test names are fixed in a code contract before implementation. |
+| [write-pr](skills/engineering/write-pr/SKILL.md) | Use when writing or updating a pull request title and description for a reviewer deciding whether to merge. |
 | [write-ticket](skills/engineering/write-ticket/SKILL.md) | Use when the user asks to draft, create or update issue tracker tickets from a request, conversation, plan or specification. |
 
 ### Learning

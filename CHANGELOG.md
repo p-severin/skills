@@ -4,7 +4,28 @@
 
 Add `write-ticket` to turn user decisions into independently verifiable
 tickets. The agent asks for approval of the breakdown before publishing.
-The catalog has 34 skills and 1 plugin.
+The catalog has 38 skills and 1 plugin.
+
+## 8.9.0
+
+Add `clarify-requirements` under engineering. It uses examples to resolve
+ambiguous requirements before implementation. The catalog has 37 skills
+and 1 plugin.
+
+## 8.8.0
+
+Add two user-invoked Python principles for API design and module
+encapsulation. Update deep modules. The three skills use one refund
+example to distinguish calls, private changes and supported imports.
+API design first agrees on the module's purpose with its owner.
+
+The list of skills moves from `scripts/validate_catalog.py` to
+`scripts/skill_catalog.py`. The catalog has 36 skills and 1 plugin.
+
+## 8.7.0
+
+Add `write-pr` to show the effect, cost and risk of a change before
+reviewers open the diff. The catalog has 34 skills and 1 plugin.
 
 ## 8.6.0
 
