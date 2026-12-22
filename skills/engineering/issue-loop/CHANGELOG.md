@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+Check the PR's base branch before merging, not only after. A PR that
+targets another branch parks the ticket and stays open.
+
 ## 1.0.2
 
 Reject a `PASS` from a reviewer that timed out or exited with an error.
