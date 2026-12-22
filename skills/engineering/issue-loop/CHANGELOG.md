@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+Reject a `PASS` from a reviewer that timed out or exited with an error.
+The review runs again, within the `--max-rework` limit.
+
 ## 1.0.1
 
 Stop a resumed ticket from overwriting commits that someone else pushed to
