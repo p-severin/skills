@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -148,6 +149,16 @@ def _ff_from_origin(wt_dir: Path, branch: str) -> None:
     )
     if fetch.returncode == 0:
         run_cmd(["git", "merge", "--ff-only", f"origin/{branch}"], cwd=wt_dir, check=False)
+
+
+def push_branch(wt_dir: Path, branch: str) -> subprocess.CompletedProcess[str]:
+    # _ff_from_origin refreshes the lease even when it cannot merge, so the lease
+    # alone would let this push overwrite commits the branch never contained.
+    return run_cmd(
+        ["git", "push", "--force-with-lease", "--force-if-includes", "-u", "origin", branch],
+        cwd=wt_dir,
+        check=False,
+    )
 
 
 def prepare_worktree(cfg: WorkerConfig, issue: IssueNode, checkpoint: dict[str, Any] | None) -> tuple[Path, str, bool]:
@@ -414,7 +425,7 @@ def process_ticket(
 
         outcome.head_sha = git_head_sha(wt_dir)
         enter("PUSH_AND_PR", branch)
-        push = run_cmd(["git", "push", "--force-with-lease", "-u", "origin", branch], cwd=wt_dir, check=False)
+        push = push_branch(wt_dir, branch)
         if push.returncode != 0:
             return _park(outcome, "FAILED", f"git push failed: {(push.stderr or push.stdout).strip()}", on_checkpoint, view)
 
