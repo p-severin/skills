@@ -3,7 +3,7 @@ name: system-design-review
 description: "Use when evaluating a Python system's architecture and deciding what to keep, restructure or redesign."
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Review the system design
@@ -175,11 +175,22 @@ python3 "$SKILL_DIR/scripts/validate_review.py" \
 Fix every reported error and run it again until it prints no errors.
 
 Read `references/visualization.md` and build the report. Lead with the
-decision that changes the most about the system and keep measurements
-one click away.
+problems, not the redesign: a reader who does not yet see the problem
+cannot judge the solution.
 
-Done when the user can see what to keep, what to change, why, and how to
-verify the result.
+Give the report's visible text, without the code or `review.json`, to a
+reader who has not seen the review. Ask what goes wrong, when, what it
+costs and whether to fix it now. Rewrite every part the reader gets wrong
+or cannot answer. You already know the code, so you cannot see which
+sentence depends on it. If no such reader is available, tell the user
+that the wording is untested.
+
+Close with a chat message that gives the same four answers for each
+problem, then the report link. Leave decision IDs, principle names and
+validator results in the report.
+
+Done when the reader answers all four questions correctly for every
+non-`keep` decision.
 
 ## Bundled scripts
 

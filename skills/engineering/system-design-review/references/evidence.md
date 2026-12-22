@@ -87,6 +87,12 @@ replace it with evidence from the reviewed system.
     {
       "id": "D1",
       "kind": "restructure",
+      "plain": {
+        "what_happens": "Three screens each decide on their own whether a refund succeeded.",
+        "example": "The provider answers 'pending'. The shop shows 'refunded', the admin panel shows 'failed'.",
+        "consequence": "Customers get wrong messages, and each new provider answer needs three fixes.",
+        "worth_fixing": "Now. Customers already see contradictory messages."
+      },
       "problem": "Three entry points implement the refund protocol.",
       "root_cause": "The payments module exposes provider steps.",
       "evidence": [
@@ -128,6 +134,8 @@ Rules the validator enforces:
 - `kind` is `keep`, `refine`, `restructure` or `redesign`. Record a
   `keep` decision when the current design wins. A review with only
   `keep` decisions has no migration steps.
+- Every non-`keep` decision has a `plain` explanation with all four
+  fields. Read `visualization.md` for how to write them.
 - Every non-`keep` decision has at least one migration step. Steps form
   a graph without cycles.
 - Every analyzer error and every `unavailable` check reason appears in
