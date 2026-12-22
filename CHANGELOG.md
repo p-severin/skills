@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.10.2
+
+`web-scraping-ops` withholds the verdict when the run stats and the exported
+records differ in count. The catalog has 38 skills and 1 plugin.
+
 ## 8.10.1
 
 The `web-scraping-build` HTTP client template closes every client even when

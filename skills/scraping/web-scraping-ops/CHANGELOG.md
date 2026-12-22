@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+`run_metrics.py` withholds the verdict and reports both counts when the stats
+and the records differ in count.
+
 ## 1.2.0
 
 Keep automatic selection for audits, diagnosis and repairs.

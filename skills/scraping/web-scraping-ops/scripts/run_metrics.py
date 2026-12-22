@@ -174,12 +174,17 @@ def main(argv: list[str]) -> int:
     }
     if args.stats:
         stats = json.loads(args.stats.read_text())
-        stats["item_scraped_count"] = current["records"]
+        # Scrapy omits the counter when a run scrapes nothing.
+        scraped = stats.get("item_scraped_count", 0)
         for key in args.required:
             stats[f"quality/fill_rate/{key}"] = current["fields"][key]["filled"] / max(
                 1, current["records"]
             )
-        payload["verdict"] = verdict(stats, args.required)
+        if scraped == current["records"]:
+            payload["verdict"] = verdict(stats, args.required)
+        else:
+            payload["verdict"] = None
+            payload["count_mismatch"] = {"stats": scraped, "records": current["records"]}
     json.dump(payload, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0
