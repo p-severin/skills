@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+The HTTP client template closes every client even when one fails to close,
+then reports all failures.
+
 ## 2.0.0
 
 Rename `scrapy-build` to `web-scraping-build`. Separate new behavior

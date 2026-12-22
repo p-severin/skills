@@ -2,7 +2,7 @@
 name: web-scraping-ops
 description: "Use when auditing a scraper run, diagnosing an unexplained failure or restoring previously working scraper behavior."
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Web Scraping Ops
@@ -44,6 +44,8 @@ previous run or agreed field definition. Ask when these disagree.
 4. If a previous good run exists, use `--previous` to explain deltas.
    Keep the verdict independent of history. If evidence is missing, name
    it and withhold the verdict until the inputs match.
+   The script returns a null `verdict` with `count_mismatch` when the stats
+   and the records differ in count. Find the cause before you judge the run.
 
 ### Diagnose a failure
 

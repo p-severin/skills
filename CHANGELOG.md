@@ -6,6 +6,16 @@
 explains how things work by tracing one real example. It also sends answers
 over 20 lines back to the agent once. The catalog has 38 skills and 1 plugin.
 
+## 8.10.2
+
+`web-scraping-ops` withholds the verdict when the run stats and the exported
+records differ in count. The catalog has 38 skills and 1 plugin.
+
+## 8.10.1
+
+The `web-scraping-build` HTTP client template closes every client even when
+one fails to close. The catalog has 38 skills and 1 plugin.
+
 ## 8.10.0
 
 Add `write-ticket` to turn user decisions into independently verifiable
