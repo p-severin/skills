@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.12.0
+
+`plain-talk` now also checks finished answer length in Antigravity on `Stop`
+and asks once for a shorter version above 20 prose lines. The catalog has 38
+skills and 1 plugin.
+
 ## 8.11.1
 
 `plain-talk` no longer deletes old files it did not create. The catalog has

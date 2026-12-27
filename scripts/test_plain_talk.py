@@ -106,5 +106,99 @@ class LengthCheckTest(unittest.TestCase):
         self.assertEqual(run_hook("length_check.py", json.dumps({"last_assistant_message": LONG}), env=env), {})
 
 
+class AntigravityLengthCheckTest(unittest.TestCase):
+    def check_transcript(
+        self,
+        entries: list[dict],
+        full_entries: list[dict] | None = None,
+        state: str = "",
+        **fields: object,
+    ) -> dict:
+        with tempfile.TemporaryDirectory() as folder:
+            transcript = Path(folder) / "transcript.jsonl"
+            transcript.write_text(
+                "".join(json.dumps(item) + "\n" for item in entries),
+                encoding="utf-8",
+            )
+            if full_entries is not None:
+                (Path(folder) / "transcript_full.jsonl").write_text(
+                    "".join(json.dumps(item) + "\n" for item in full_entries),
+                    encoding="utf-8",
+                )
+            payload = {
+                "conversationId": "c1",
+                "transcriptPath": str(transcript),
+                "terminationReason": "NO_TOOL_CALL",
+                "continuationActive": False,
+                **fields,
+            }
+            return run_hook("length_check.py", json.dumps(payload), state)
+
+    def test_continues_once_on_overlong_answer(self) -> None:
+        entries = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "explain"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+        ]
+        result = self.check_transcript(entries)
+        self.assertEqual(result.get("decision"), "continue")
+        self.assertIn("21 lines", result.get("reason", ""))
+        self.assertEqual(self.check_transcript(entries, continuationActive=True), {})
+
+    def test_accepts_short_answers_and_code_blocks(self) -> None:
+        short = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "hi"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": "Done.\n```text\n" + LONG + "\n```"},
+        ]
+        self.assertEqual(self.check_transcript(short), {})
+
+    def test_skips_non_normal_terminations_and_errors(self) -> None:
+        entries = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "explain"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+        ]
+        self.assertEqual(self.check_transcript(entries, terminationReason="USER_CANCELED"), {})
+        self.assertEqual(self.check_transcript(entries, error="tool failed"), {})
+
+    def test_leaves_subagent_transcripts_whole(self) -> None:
+        entries = [
+            {"step_index": 0, "type": "SYSTEM_MESSAGE", "source": "SYSTEM", "content": "research task"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+        ]
+        self.assertEqual(self.check_transcript(entries), {})
+
+    def test_reads_full_transcript_when_content_is_truncated(self) -> None:
+        compact = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "explain"},
+            {
+                "step_index": 1,
+                "type": "PLANNER_RESPONSE",
+                "source": "MODEL",
+                "content": "Line 0\n<truncated>",
+                "truncated_fields": ["content"],
+            },
+        ]
+        full = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "explain"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+        ]
+        self.assertEqual(self.check_transcript(compact, full_entries=full).get("decision"), "continue")
+
+    def test_ignores_previous_turn_when_current_turn_has_no_text(self) -> None:
+        entries = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "turn 1"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+            {"step_index": 2, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "turn 2"},
+        ]
+        self.assertEqual(self.check_transcript(entries), {})
+
+    def test_fails_open_when_transcript_is_missing(self) -> None:
+        payload = {
+            "conversationId": "c1",
+            "transcriptPath": "/nonexistent/transcript.jsonl",
+            "terminationReason": "NO_TOOL_CALL",
+        }
+        self.assertEqual(run_hook("length_check.py", json.dumps(payload)), {})
+
+
 if __name__ == "__main__":
     unittest.main()
