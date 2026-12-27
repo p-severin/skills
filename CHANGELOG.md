@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.12.1
+
+`plain-talk` now leaves subagent and non-interactive runs untouched in
+Antigravity (`PreInvocation`) and Pi (`before_agent_start`). The catalog has
+38 skills and 1 plugin.
+
 ## 8.12.0
 
 `plain-talk` now also checks finished answer length in Antigravity on `Stop`

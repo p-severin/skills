@@ -39,6 +39,31 @@ class AntigravityReminderTest(unittest.TestCase):
     def test_stays_silent_on_unreadable_input(self) -> None:
         self.assertEqual(run_hook("agy_reminder.py", "not json"), {})
 
+    def test_skips_subagent_transcripts(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            transcript = Path(folder) / "transcript.jsonl"
+            transcript.write_text(
+                json.dumps({"step_index": 0, "type": "SYSTEM_MESSAGE", "source": "SYSTEM", "content": "research"})
+                + "\n",
+                encoding="utf-8",
+            )
+            payload = {"invocationNum": 0, "transcriptPath": str(transcript), "lastUserInput": ""}
+            self.assertEqual(run_hook("agy_reminder.py", json.dumps(payload)), {})
+
+    def test_reminds_user_conversation_even_after_system_message(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            transcript = Path(folder) / "transcript.jsonl"
+            entries = [
+                {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "start"},
+                {"step_index": 1, "type": "SYSTEM_MESSAGE", "source": "SYSTEM", "content": "subagent done"},
+            ]
+            transcript.write_text("".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8")
+            payload = {"invocationNum": 0, "transcriptPath": str(transcript), "lastUserInput": ""}
+            self.assertEqual(run_hook("agy_reminder.py", json.dumps(payload)), self.expected)
+
+    def test_skips_when_last_user_input_is_empty_without_transcript(self) -> None:
+        self.assertEqual(run_hook("agy_reminder.py", '{"invocationNum": 0, "lastUserInput": ""}'), {})
+
 
 class PromptReminderTest(unittest.TestCase):
     def test_reminds_until_the_session_turns_it_off(self) -> None:
