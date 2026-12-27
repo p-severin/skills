@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.13.0
+
+`plain-talk` adds per-session `/plain-talk on|off|toggle|status` in
+Antigravity, skips length checks and reminders under `CI` or `PLAIN_TALK=off`
+(for scripted `agy -p`), and tests `pi/index.ts` in CI. The catalog has 38
+skills and 1 plugin.
+
 ## 8.12.1
 
 `plain-talk` now leaves subagent and non-interactive runs untouched in

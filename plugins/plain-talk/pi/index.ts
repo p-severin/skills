@@ -77,16 +77,20 @@ function lastAnswer(ctx: PiContext): string {
 // Claude Code and Codex run the same script as a Stop hook. An error means no objection.
 function reviewLength(text: string): Promise<string | undefined> {
   return new Promise((done) => {
-    const child = execFile("python3", [lengthCheck], { timeout: 10_000 }, (error, stdout) => {
-      if (error) return done(undefined);
-      try {
-        done(JSON.parse(stdout).reason);
-      } catch {
-        done(undefined);
-      }
-    });
-    child.stdin?.on("error", () => {});
-    child.stdin?.end(JSON.stringify({ last_assistant_message: text }));
+    try {
+      const child = execFile("python3", [lengthCheck], { timeout: 10_000 }, (error, stdout) => {
+        if (error) return done(undefined);
+        try {
+          done(JSON.parse(stdout).reason);
+        } catch {
+          done(undefined);
+        }
+      });
+      child.stdin?.on("error", () => {});
+      child.stdin?.end(JSON.stringify({ last_assistant_message: text }));
+    } catch {
+      done(undefined);
+    }
   });
 }
 

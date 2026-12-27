@@ -71,9 +71,8 @@ Then run `/plugin` in `cursor-agent`, open **Marketplace**, select
 
 | Harness | Toggle | Status display |
 | --- | --- | --- |
-| Claude Code, Codex | `/plain-talk on\|off\|toggle\|status` | Claude Code: set `statusLine` in `~/.claude/settings.json` to `plugins/plain-talk/scripts/statusline.sh` |
+| Claude Code, Codex, Antigravity | `/plain-talk on\|off\|toggle\|status` | Claude Code: set `statusLine` in `~/.claude/settings.json` to `plugins/plain-talk/scripts/statusline.sh` |
 | Pi | `/plain-talk on\|off\|toggle\|status` | Footer slot: `plain-talk: on` / `plain-talk: off` |
-| Antigravity | `agy plugin disable plain-talk` / `agy plugin enable plain-talk` | - |
 | Grok Build | Remove or restore the `extra_rule_dirs` entry | - |
 | Cursor CLI / IDE | Uninstall or reinstall the plugin | - |
 
@@ -81,9 +80,11 @@ Every session starts with `plain-talk` enabled (`on`). Toggling applies only to
 the current conversation:
 
 - **Pi**: kept in memory for the current session (zero state files).
-- **Claude Code / Codex**: ephemeral marker in
+- **Claude Code / Codex / Antigravity**: ephemeral marker in
   `${TMPDIR:-/tmp}/plain-talk-<uid>/<session_id>` (removed on `on` and pruned
-  automatically after 7 days or on reboot).
+  automatically after 7 days or on reboot). In Antigravity, turning the session
+  off injects a notice overriding the static `rules/AGENTS.md` and skips the
+  `Stop` length check.
 
 Inspect or toggle a specific session from the shell:
 
@@ -102,10 +103,12 @@ outside interactive `tui` mode (`rpc`, `json`, `print`).
 Models also miscount their own lines. In Antigravity, Claude Code, Codex and
 Pi, `scripts/length_check.py` counts the lines of each finished answer, without
 code blocks and tables. Above 20 lines it asks the agent once for a version of
-at most 15. You see the long answer first and the short one below it. The check
-skips answers read by a script or parent agent, such as `claude -p`,
-`codex exec`, and Antigravity subagents (whose transcripts have no
-`USER_EXPLICIT` prompt). `/plain-talk off` turns it off for the session.
+at most 15. You see the long answer first and the short one below it. The check skips answers read by a script or parent agent, such as `claude -p`,
+`codex exec`, Antigravity subagents (transcripts without `USER_EXPLICIT` or
+mismatched `ANTIGRAVITY_CONVERSATION_ID` / `ANTIGRAVITY_ROOT_CONVERSATION_ID`),
+and runs with `CI=true` or `PLAIN_TALK=off`. Antigravity hooks do not expose a
+dedicated `-p` flag, so local scripts using `agy -p` can pass
+`PLAIN_TALK=off agy -p "..."`. `/plain-talk off` turns it off for the session.
 
 | Harness | Rules | Reminder with each message | Files used |
 | --- | --- | --- | --- |

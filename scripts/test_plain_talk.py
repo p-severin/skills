@@ -64,6 +64,30 @@ class AntigravityReminderTest(unittest.TestCase):
     def test_skips_when_last_user_input_is_empty_without_transcript(self) -> None:
         self.assertEqual(run_hook("agy_reminder.py", '{"invocationNum": 0, "lastUserInput": ""}'), {})
 
+    def test_toggles_per_conversation_and_overrides_static_rules_when_off(self) -> None:
+        with tempfile.TemporaryDirectory() as state:
+
+            def send(prompt: str) -> dict:
+                payload = {"invocationNum": 0, "conversationId": "c1", "lastUserInput": prompt}
+                return run_hook("agy_reminder.py", json.dumps(payload), state)
+
+            self.assertEqual(send("hello"), self.expected)
+            off_reply = send("/plain-talk off")["injectSteps"][0]["systemMessage"]["systemMessage"]
+            self.assertIn("plain-talk mode is now off", off_reply)
+            after_off = send("hello")["injectSteps"][0]["systemMessage"]["systemMessage"]
+            self.assertIn("OFF for this session", after_off)
+            on_reply = send("/plain-talk on")["injectSteps"][0]["systemMessage"]["systemMessage"]
+            self.assertIn("plain-talk mode is now on", on_reply)
+            self.assertEqual(send("hello"), self.expected)
+
+    def test_skips_when_env_marks_subagent_or_opt_out(self) -> None:
+        child_env = {"ANTIGRAVITY_CONVERSATION_ID": "child", "ANTIGRAVITY_ROOT_CONVERSATION_ID": "root"}
+        self.assertEqual(run_hook("agy_reminder.py", '{"invocationNum": 0}', env=child_env), {})
+        ci_msg = run_hook("agy_reminder.py", '{"invocationNum": 0}', env={"CI": "true"})["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("OFF for this session", ci_msg)
+        opt_out = run_hook("agy_reminder.py", '{"invocationNum": 0}', env={"PLAIN_TALK": "off"})["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("OFF for this session", opt_out)
+
 
 class PromptReminderTest(unittest.TestCase):
     def test_reminds_until_the_session_turns_it_off(self) -> None:
@@ -223,6 +247,102 @@ class AntigravityLengthCheckTest(unittest.TestCase):
             "terminationReason": "NO_TOOL_CALL",
         }
         self.assertEqual(run_hook("length_check.py", json.dumps(payload)), {})
+
+    def test_respects_conversation_toggle_and_env_opt_out(self) -> None:
+        entries = [
+            {"step_index": 0, "type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "explain"},
+            {"step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "content": LONG},
+        ]
+        with tempfile.TemporaryDirectory() as state:
+            run_hook(
+                "agy_reminder.py",
+                json.dumps({"invocationNum": 0, "conversationId": "c1", "lastUserInput": "/plain-talk off"}),
+                state,
+            )
+            self.assertEqual(self.check_transcript(entries, state=state), {})
+        with tempfile.TemporaryDirectory() as folder:
+            transcript = Path(folder) / "transcript.jsonl"
+            transcript.write_text("".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8")
+            payload = json.dumps(
+                {
+                    "conversationId": "c1",
+                    "transcriptPath": str(transcript),
+                    "terminationReason": "NO_TOOL_CALL",
+                    "continuationActive": False,
+                }
+            )
+            self.assertEqual(run_hook("length_check.py", payload, env={"CI": "true"}), {})
+            self.assertEqual(run_hook("length_check.py", payload, env={"PLAIN_TALK": "off"}), {})
+            child_env = {"ANTIGRAVITY_CONVERSATION_ID": "child", "ANTIGRAVITY_ROOT_CONVERSATION_ID": "root"}
+            self.assertEqual(run_hook("length_check.py", payload, env=child_env), {})
+
+
+class PiExtensionTest(unittest.TestCase):
+    def test_pi_extension_modes_toggle_and_length_check(self) -> None:
+        pi_entry = Path(__file__).resolve().parents[1] / "plugins/plain-talk/pi/index.ts"
+        script = f"""
+import assert from "node:assert/strict";
+import plainTalk from {json.dumps(pi_entry.as_uri())};
+
+const handlers = {{}};
+const commands = {{}};
+plainTalk({{
+  on: (event, fn) => {{ handlers[event] = fn; }},
+  registerCommand: (name, spec) => {{ commands[name] = spec; }},
+}});
+
+const tuiEvent = {{ systemPromptOptions: {{ sections: {{}} }}, messageType: "user" }};
+const tuiRes = handlers.before_agent_start(tuiEvent, {{ mode: "tui" }});
+assert.ok(tuiEvent.systemPromptOptions.sections.plain_talk);
+assert.ok(tuiRes?.message?.content);
+
+const customEvent = {{ systemPromptOptions: {{ sections: {{}} }}, messageType: "custom" }};
+const customRes = handlers.before_agent_start(customEvent, {{ mode: "tui" }});
+assert.ok(customEvent.systemPromptOptions.sections.plain_talk);
+assert.equal(customRes?.message, undefined);
+
+for (const mode of ["rpc", "print", "json"]) {{
+  const ev = {{ systemPromptOptions: {{ sections: {{}} }}, messageType: "user" }};
+  const res = handlers.before_agent_start(ev, {{ mode }});
+  assert.equal(ev.systemPromptOptions.sections.plain_talk, undefined);
+  assert.equal(res, undefined);
+}}
+
+const longText = Array.from({{ length: 21 }}, (_, i) => `Line ${{i}}`).join("\\n\\n");
+const makeCtx = (mode) => ({{
+  mode,
+  sessionManager: {{
+    getBranch: () => [{{ type: "message", message: {{ role: "assistant", stopReason: "stop", content: longText }} }}],
+  }},
+}});
+
+const settleRpc = await handlers.agent_before_settle({{ entries: [] }}, makeCtx("rpc"));
+assert.equal(settleRpc, undefined);
+
+const settleFirst = await handlers.agent_before_settle({{ entries: [] }}, makeCtx("tui"));
+assert.equal(settleFirst?.continue, true);
+const settleSecond = await handlers.agent_before_settle({{ entries: [] }}, makeCtx("tui"));
+assert.equal(settleSecond, undefined);
+handlers.agent_settled();
+
+commands["plain-talk"].handler("off", {{}});
+const offEvent = {{ systemPromptOptions: {{ sections: {{}} }}, messageType: "user" }};
+assert.equal(handlers.before_agent_start(offEvent, {{ mode: "tui" }}), undefined);
+assert.equal(await handlers.agent_before_settle({{ entries: [] }}, makeCtx("tui")), undefined);
+
+commands["plain-talk"].handler("toggle", {{}});
+const onEvent = {{ systemPromptOptions: {{ sections: {{}} }}, messageType: "user" }};
+assert.ok(handlers.before_agent_start(onEvent, {{ mode: "tui" }})?.message?.content);
+"""
+        env = {k: v for k, v in os.environ.items() if k not in ("CI", "PLAIN_TALK")}
+        env["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{env.get('PATH', '')}"
+        result = subprocess.run(
+            ["node", "--input-type=module", "-e", script],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
 
 
 if __name__ == "__main__":

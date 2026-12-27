@@ -82,6 +82,22 @@ def is_enabled(session_id: str) -> bool:
     return current_mode(session_id) == "on"
 
 
+def is_env_disabled() -> bool:
+    """Return True when the environment opts out of plain-talk (CI or PLAIN_TALK=off)."""
+    plain_talk = os.environ.get("PLAIN_TALK", "").strip().lower()
+    if plain_talk in ("0", "false", "off", "no"):
+        return True
+    ci = os.environ.get("CI", "").strip().lower()
+    return ci not in ("", "0", "false", "no")
+
+
+def is_antigravity_child_env() -> bool:
+    """Return True when Antigravity env vars mark this process as a subagent."""
+    conv = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "").strip()
+    root = os.environ.get("ANTIGRAVITY_ROOT_CONVERSATION_ID", "").strip()
+    return bool(conv and root and conv != root)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) not in (2, 3) or args[0] != "--session" or not args[1].strip():

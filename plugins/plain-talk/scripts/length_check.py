@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from plain_talk_mode import is_enabled
+from plain_talk_mode import is_antigravity_child_env, is_enabled, is_env_disabled
 
 TARGET_LINES = 15
 # Between the target and this number, a second answer costs the reader more than it saves.
@@ -149,7 +149,7 @@ def _read_antigravity_last_message(transcript_path: str) -> str | None:
 
 
 def _review_antigravity(data: dict) -> dict:
-    if data.get("continuationActive") or data.get("error"):
+    if data.get("continuationActive") or data.get("error") or is_env_disabled() or is_antigravity_child_env():
         return {}
     termination = data.get("terminationReason")
     if isinstance(termination, str) and termination and termination != "NO_TOOL_CALL":
@@ -174,7 +174,7 @@ def review(data: dict) -> dict:
         return _review_antigravity(data)
     text = data.get("last_assistant_message")
     session_id = data.get("session_id")
-    if not isinstance(text, str) or data.get("stop_hook_active") or is_automated(data):
+    if not isinstance(text, str) or data.get("stop_hook_active") or is_automated(data) or is_env_disabled():
         return {}
     if isinstance(session_id, str) and session_id and not is_enabled(session_id):
         return {}
