@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Support per-session `/plain-talk on|off|toggle|status` in Antigravity via `PreInvocation` (`conversationId` markers), overriding the static plugin rules and disabling the `Stop` length check while off.
+- Respect `CI` and `PLAIN_TALK=off` environment opt-outs (for scripted `agy -p` and CI runs) plus `ANTIGRAVITY_CONVERSATION_ID != ANTIGRAVITY_ROOT_CONVERSATION_ID` subagent detection across Antigravity hooks and `length_check.py`.
+- Run automated Node 22 unit tests for `pi/index.ts` inside `scripts/test_plain_talk.py` and CI.
+
 ## 1.7.1
 
 Skip injecting plain-talk reminders in Antigravity subagent transcripts (no `USER_EXPLICIT` prompt) and skip injecting plain-talk rules and reminders in Pi outside interactive `tui` mode (`rpc`, `json`, `print`).
