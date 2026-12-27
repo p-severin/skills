@@ -95,7 +95,9 @@ python3 plugins/plain-talk/scripts/plain_talk_mode.py --session <id> status  # o
 
 Every harness loads the full rules. Four of them also repeat a short reminder,
 `scripts/reminder.txt`, with each message you send, because models drift from
-the rules in long sessions.
+the rules in long sessions. Antigravity skips the reminder in subagent
+transcripts (no `USER_EXPLICIT` prompt), and Pi skips both rules and reminders
+outside interactive `tui` mode (`rpc`, `json`, `print`).
 
 Models also miscount their own lines. In Antigravity, Claude Code, Codex and
 Pi, `scripts/length_check.py` counts the lines of each finished answer, without

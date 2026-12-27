@@ -101,7 +101,8 @@ export default function plainTalk(pi: PiExtensionAPI) {
 
   pi.on("before_agent_start", (event, ctx) => {
     renderStatus(ctx, mode);
-    if (mode === "off") return;
+    // Outside the terminal UI, a script or parent agent reads the answer and needs it uncut.
+    if (mode === "off" || (ctx?.mode && ctx.mode !== "tui")) return;
     // Extensions can start runs too. Remind only after a message from the user.
     const message =
       event?.messageType === "custom"

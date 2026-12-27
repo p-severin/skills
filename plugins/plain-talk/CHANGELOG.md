@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+Skip injecting plain-talk reminders in Antigravity subagent transcripts (no `USER_EXPLICIT` prompt) and skip injecting plain-talk rules and reminders in Pi outside interactive `tui` mode (`rpc`, `json`, `print`).
+
 ## 1.7.0
 
 Count the lines of a finished answer in Antigravity too via a `Stop` hook in `hooks.json`. Above 20 prose lines (without code blocks and tables), the hook asks the agent once for a shorter version using `transcript.jsonl` (falling back to `transcript_full.jsonl` when truncated) while leaving subagent transcripts whole.
