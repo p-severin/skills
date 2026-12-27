@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+Count the lines of a finished answer in Antigravity too via a `Stop` hook in `hooks.json`. Above 20 prose lines (without code blocks and tables), the hook asks the agent once for a shorter version using `transcript.jsonl` (falling back to `transcript_full.jsonl` when truncated) while leaving subagent transcripts whole.
+
 ## 1.6.1
 
 Cleaning up old session markers no longer deletes other files when `PLAIN_TALK_STATE_DIR` points to a shared directory.

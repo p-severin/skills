@@ -97,16 +97,17 @@ Every harness loads the full rules. Four of them also repeat a short reminder,
 `scripts/reminder.txt`, with each message you send, because models drift from
 the rules in long sessions.
 
-Models also miscount their own lines. In Claude Code, Codex and Pi,
-`scripts/length_check.py` counts the lines of each finished answer, without code
-blocks and tables. Above 20 lines it asks the agent once for a version of at most
-15. You see the long answer first and the short one below it. The check skips
-answers that a script or a parent agent reads, such as `claude -p` and
-`codex exec`. `/plain-talk off` turns it off for the session.
+Models also miscount their own lines. In Antigravity, Claude Code, Codex and
+Pi, `scripts/length_check.py` counts the lines of each finished answer, without
+code blocks and tables. Above 20 lines it asks the agent once for a version of
+at most 15. You see the long answer first and the short one below it. The check
+skips answers read by a script or parent agent, such as `claude -p`,
+`codex exec`, and Antigravity subagents (whose transcripts have no
+`USER_EXPLICIT` prompt). `/plain-talk off` turns it off for the session.
 
 | Harness | Rules | Reminder with each message | Files used |
 | --- | --- | --- | --- |
-| Antigravity | Native plugin rule merge | `PreInvocation` hook | `plugin.json`, `rules/AGENTS.md`, `hooks.json`, `scripts/agy_reminder.py` |
+| Antigravity | Native plugin rule merge | `PreInvocation` + `Stop` length check | `plugin.json`, `rules/AGENTS.md`, `hooks.json`, `scripts/agy_reminder.py`, `scripts/length_check.py` |
 | Claude Code | `SessionStart` hook | `UserPromptSubmit` hook | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Codex | `SessionStart` hook | `UserPromptSubmit` hook | `.codex-plugin/plugin.json`, `hooks/hooks.json`, `scripts/*.py` |
 | Cursor CLI / IDE | `alwaysApply: true` MDC rule | None: Cursor hooks cannot add text to a message | `.cursor-plugin/plugin.json`, `cursor-rules/plain-talk.mdc` |
