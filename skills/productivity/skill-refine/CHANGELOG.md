@@ -1,14 +1,16 @@
 # Changelog
 
-## 1.1.0
+## 2.0.0
 
-Show both complete outputs side by side and let the user pick. Before, the
-agent filled in a verdict table and could change the skill before the user saw
-any output.
+Improve a skill in a loop: agree on its goal, collect real uses and complaints
+from Pi, Claude Code and Codex, find the shared cause, make one change, and let
+the user compare old and new on another task.
 
-Run each variant 3 times, so one random output does not decide the result.
-Runs 2 and 3 open and close with a click on the page.
-After the pick, list what repeats across the runs, with quotes and counts.
+- `scripts/find_uses.py` lists the uses with the user's next messages.
+- `assets/comparison.html` shows complete outputs side by side. The user picks,
+  and the agent no longer fills in a verdict table.
+- A remark that would help in only one case goes to the notes, not to the skill.
+- Modes A and B are gone.
 
 ## 1.0.2
 

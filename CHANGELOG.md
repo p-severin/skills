@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.18.0
+
+`skill-refine` improves a skill in a loop: goal, real uses and complaints, shared
+cause, one change, and a comparison that the user judges. The catalog has 39 skills
+and 1 plugin.
+
 ## 8.17.0
 
 `draw-diagram` answers "how does it work" with a picture instead of messages.

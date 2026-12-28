@@ -3,7 +3,7 @@ name: decision-review
 description: Use when you want global defaults proposed from your objections, praise and decisions in the past week of Pi, Claude Code and Codex sessions.
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 ## Goal
@@ -117,7 +117,7 @@ exact wording and destination before applying the change.
 Use the approved wording and destination without rewriting them:
 
 - **Existing skill:** If the rule changes one skill's behavior, use
-  `/skill-refine` in Mode A. Read and follow `../skill-refine/SKILL.md`
+  `/skill-refine`. Read and follow `../skill-refine/SKILL.md`
   with the target skill, feedback, evidence and accepted before/after
   example. Leave all edits and verification to that workflow.
 - **New workflow:** If the process stands alone and no skill covers it,
