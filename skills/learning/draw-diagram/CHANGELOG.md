@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+Draw \`#\`, \`;\`, brackets and \`&\` as written. Before, "Close ticket #158" lost
+its number in a message, and a semicolon or a bracket could stop the drawing.
+
 ## 1.0.1
 
 Break long arrow labels, messages and participant names into rows. Before, they

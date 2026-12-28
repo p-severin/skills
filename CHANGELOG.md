@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.14.2
+
+\`draw-diagram\` no longer drops ticket numbers such as #158 from messages.
+
 ## 8.14.1
 
 `draw-diagram` breaks long labels into rows instead of rejecting the diagram.

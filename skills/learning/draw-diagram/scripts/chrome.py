@@ -150,6 +150,14 @@ def _library() -> Path:
     return bundle
 
 
+def _plain(text: str) -> str:
+    """Write the characters that Mermaid reads as syntax as their codes.
+
+    Without this, "Close ticket #158" loses its number and "Save; commit" fails.
+    """
+    return re.sub(r'[#;&<>()\[\]{}"]', lambda sign: f"#{ord(sign[0])};", text)
+
+
 def fit_rows(text: str, *, flowchart: bool) -> str:
     """Break labels into rows, so that nobody has to shorten them to fit the page.
 
@@ -158,11 +166,15 @@ def fit_rows(text: str, *, flowchart: bool) -> str:
     """
 
     def rows(label: str, width: int) -> str:
-        return wrap(label.strip(), 16, width).replace("\n", "<br/>")
+        return "<br/>".join(map(_plain, wrap(label.strip(), 16, width).split("\n")))
 
     if flowchart:
         text = re.sub(r'(?<=\[")[^"]+(?="\])', lambda box: rows(box[0], 240), text)
-        return re.sub(r"(?<=>\|)[^|]+(?=\|)", lambda label: rows(label[0], 130), text)
+        return re.sub(
+            r"(-->|==>)\|([^|]+)\|",
+            lambda label: f"{label[1]}|{rows(label[2], 130)}|",
+            text,
+        )
 
     order = re.findall(r"(?m)^\s*participant\s+(\w+)", text)
 
@@ -174,6 +186,11 @@ def fit_rows(text: str, *, flowchart: bool) -> str:
     text = re.sub(
         r"(?m)^(\s*participant\s+\w+\s+as\s+)(.+)$",
         lambda person: person[1] + rows(person[2], 130),
+        text,
+    )
+    text = re.sub(
+        r"(?m)^(\s*(?:alt|else|opt|loop)\s+)(\S.*)$",
+        lambda block: block[1] + _plain(block[2]),
         text,
     )
     return re.sub(r"(?m)^(\s*(\w+)\s*--?>>\s*(\w+)\s*:)(.+)$", message, text)
