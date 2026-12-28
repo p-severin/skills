@@ -24,6 +24,7 @@ GROUPS = {
     "learning": (
         "anki-flashcards",
         "create-flashcards",
+        "draw-diagram",
         "explain",
         "kolbs-reflection",
     ),
