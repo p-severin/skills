@@ -12,13 +12,15 @@ MAX_BOXES = 12
 MAX_BOX_CHARS = 50
 MAX_CONCEPT_WORDS = 3
 MAX_AREAS = 4
+NOTES = ("kind", "title", "note")
 KINDS = ("steps", "messages", "map")
+PICTURE = "picture"
 HEADERS = {
     "steps": ("flowchart TD", "flowchart LR"),
     "messages": ("sequenceDiagram",),
 }
 
-NOTE = re.compile(r"%%\s*(\w+):\s*(.+)")
+NOTE = re.compile(r"(?:%%|#)\s*(\w+):\s*(.+)")
 BOX = re.compile(r'(\w+)(?:\["([^"]+)"\])?')
 ARROW = re.compile(r"\s*(-->|==>)(?:\|([^|]+)\|)?\s*")
 FRAME = re.compile(r'subgraph\s+(\w+)\["([^"]+)"\]')
@@ -49,11 +51,21 @@ class Diagram:
 
 def read(path: Path) -> Diagram:
     diagram = Diagram(path, path.read_text(encoding="utf-8"))
+    if path.suffix == ".py":
+        for line in diagram.text.splitlines():
+            if (note := NOTE.fullmatch(line.strip())) and note[1] in NOTES:
+                setattr(diagram, note[1], note[2].strip())
+        if diagram.kind != PICTURE:
+            diagram.errors.append(
+                f"add '# kind: {PICTURE}', a .py source draws a picture"
+            )
+        _check_title(diagram)
+        return diagram
     header = frame = ""
     for number, raw in enumerate(diagram.text.splitlines(), 1):
         line = raw.strip()
         if note := NOTE.fullmatch(line):
-            if note[1] in ("kind", "title", "note"):
+            if note[1] in NOTES:
                 setattr(diagram, note[1], note[2].strip())
         elif not line or line.startswith("%%"):
             continue
@@ -113,6 +125,13 @@ def _message(diagram: Diagram, line: str) -> bool:
     return BLOCK.fullmatch(line) is not None
 
 
+def _check_title(diagram: Diagram) -> None:
+    if not diagram.title.endswith("?"):
+        diagram.errors.append(
+            "add 'title: ' in a comment with the one question the diagram answers, ending with '?'"
+        )
+
+
 def _check(diagram: Diagram, header: str) -> None:
     say = diagram.errors.append
     names = diagram.boxes | diagram.frames
@@ -124,10 +143,7 @@ def _check(diagram: Diagram, header: str) -> None:
             f"the first line after the comments must be {' or '.join(expected)}, found {header!r}"
         )
     diagram.down = header != "flowchart LR"
-    if not diagram.title.endswith("?"):
-        say(
-            "add '%% title: ' with the one question the diagram answers, ending with '?'"
-        )
+    _check_title(diagram)
     if not diagram.boxes:
         say("the diagram is empty. Add its boxes or participants")
     if len(diagram.boxes) > MAX_BOXES:

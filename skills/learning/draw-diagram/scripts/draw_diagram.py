@@ -5,18 +5,23 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import re
+import runpy
 import sys
 import tempfile
+import traceback
 import webbrowser
 from html import escape
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+import canvas  # noqa: E402
 import chrome  # noqa: E402
 import concept_map  # noqa: E402
 import road  # noqa: E402
+import scene  # noqa: E402
 import source  # noqa: E402
 
 # Wider pictures shrink on a laptop until 16 px text is hard to read.
@@ -28,6 +33,9 @@ h1{font-size:clamp(23px,3vw,30px);line-height:1.2;letter-spacing:-.03em;margin:0
 p{margin:0;color:#435b6c;max-width:70ch;text-wrap:pretty}
 figure{margin:20px 0 0;overflow-x:auto}
 svg{display:block;margin:auto;flex:none}
+button{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border:0;border-radius:22px;background:#e3edf5;color:#16293a;font-size:16px;cursor:pointer}
+.still circle{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){button{display:none}}
 """
 
 
@@ -35,10 +43,34 @@ def fingerprint(diagram: source.Diagram) -> str:
     return hashlib.sha256(diagram.text.encode()).hexdigest()[:12]
 
 
+def picture(diagram: source.Diagram, unique: str) -> str:
+    """Run a .py source, which draws on the scene s."""
+    s = scene.Scene(unique)
+    try:
+        runpy.run_path(str(diagram.path), {"s": s, "math": math})
+    except Exception as error:
+        rows = [
+            number
+            for frame, number in traceback.walk_tb(error.__traceback__)
+            if frame.f_code.co_filename == str(diagram.path)
+        ]
+        line = f"line {rows[-1]}: " if rows else ""
+        raise canvas.PictureError(f"{diagram.path}: {line}{error}") from error
+    if not s.items:
+        raise canvas.PictureError(f"{diagram.path}: the picture is empty")
+    if problems := s.check():
+        raise canvas.PictureError(
+            "\n".join(f"{diagram.path}: {problem}" for problem in problems)
+        )
+    return s.svg()
+
+
 def draw(diagram: source.Diagram) -> str:
     # Several diagrams share one page, so their ids must differ.
     unique = f"d{fingerprint(diagram)}"
-    if diagram.kind == "map":
+    if diagram.kind == source.PICTURE:
+        svg = picture(diagram, unique)
+    elif diagram.kind == "map":
         svg = concept_map.draw(diagram, unique, MAX_WIDTH)
     elif diagram.kind == "steps":
         thick = [
@@ -77,6 +109,12 @@ def page(diagrams: list[source.Diagram], pictures: list[str]) -> str:
         f'<figure tabindex="0" aria-label="{escape(d.title)}">{svg}</figure></section>'
         for d, svg in zip(diagrams, pictures, strict=True)
     )
+    if any("offset-path" in svg for svg in pictures):
+        # Motion next to text distracts, so the reader must be able to stop it.
+        sections += (
+            '<button aria-label="Pause motion" aria-pressed="false" onclick="this.setAttribute('
+            "'aria-pressed',document.body.classList.toggle('still'))\">&#10074;&#10074;</button>"
+        )
     return (
         '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         f"<title>{escape(diagrams[0].title)}</title><style>{STYLE}</style></head><body>{sections}</body></html>"
@@ -89,7 +127,7 @@ def main() -> int:
         "sources",
         nargs="+",
         type=Path,
-        help=".mmd files, shown on one page in this order",
+        help=".mmd or .py files, shown on one page in this order",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -128,8 +166,13 @@ def main() -> int:
         pictures = [draw(d) for d in diagrams]
         for d, svg in zip(diagrams, pictures, strict=True):
             if size(svg)[0] > MAX_WIDTH:
+                advice = (
+                    "Move the scenes closer or into two rows"
+                    if d.kind == source.PICTURE
+                    else "Split into diagrams with one question each, a shorter label may lose a condition"
+                )
                 problems.append(
-                    f"{d.path}: {size(svg)[0]} px wide, the limit is {MAX_WIDTH}. Split into diagrams with one question each, a shorter label may lose a condition"
+                    f"{d.path}: {size(svg)[0]} px wide, the limit is {MAX_WIDTH}. {advice}"
                 )
         if problems:
             print("\n".join(problems))
@@ -139,7 +182,12 @@ def main() -> int:
         html.write_text(page(diagrams, pictures), encoding="utf-8")
         height = sum(size(svg)[1] + 180 for svg in pictures)
         chrome.screenshot(html, folder / "preview.png", 1280, height)
-    except (chrome.SetupError, concept_map.LayoutError, OSError) as error:
+    except (
+        chrome.SetupError,
+        concept_map.LayoutError,
+        canvas.PictureError,
+        OSError,
+    ) as error:
         print(error)
         return 1
     print(f"page: {html}\npreview: {folder / 'preview.png'}")

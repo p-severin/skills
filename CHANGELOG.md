@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.15.0
+
+`draw-diagram` draws pictures of how something works, not only boxes and arrows.
+
 ## 8.14.4
 
 `draw-diagram` no longer leaves an empty band inside titled frames.
@@ -10,7 +14,7 @@
 
 ## 8.14.2
 
-\`draw-diagram\` no longer drops ticket numbers such as #158 from messages.
+`draw-diagram` no longer drops ticket numbers such as #158 from messages.
 
 ## 8.14.1
 
