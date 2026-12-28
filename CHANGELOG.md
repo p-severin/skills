@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.16.1
+
+`draw-diagram` reports every object that covers a text in a picture.
+
 ## 8.16.0
 
 `draw-diagram` lines up the labels in pictures and names objects that look alike.
