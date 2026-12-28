@@ -1,10 +1,12 @@
 """Check the rules and the concept map layout of draw-diagram."""
 
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
@@ -186,6 +188,32 @@ class Pictures(unittest.TestCase):
         svg = self.draw("s.arrow([(0, 0), (300, 0)], moving=True)")
         self.assertIn("prefers-reduced-motion:no-preference", svg)
         self.assertIn("offset-distance:50%", svg)
+
+
+class Browser(unittest.TestCase):
+    def run_as_root(self, stderr: str, code: int) -> tuple[list[str], str]:
+        done = subprocess.CompletedProcess([], code, stdout="", stderr=stderr)
+        with (
+            mock.patch.object(chrome, "_find", return_value="chrome"),
+            mock.patch.object(chrome.os, "geteuid", return_value=0, create=True),
+            mock.patch.object(chrome.subprocess, "run", return_value=done) as run,
+        ):
+            try:
+                chrome._run("page.html")
+                message = ""
+            except chrome.SetupError as error:
+                message = str(error)
+        return run.call_args.args[0], message
+
+    def test_keeps_the_protection_of_chrome_for_root(self) -> None:
+        command, _ = self.run_as_root("", 0)
+        self.assertEqual([part for part in command if "sandbox" in part], [])
+
+    def test_tells_root_to_use_a_normal_account(self) -> None:
+        refusal = "Running as root without --no-sandbox is not supported."
+        _, message = self.run_as_root(refusal, 1)
+        self.assertIn("normal user", message)
+        self.assertNotIn("sandbox", message)
 
 
 class Library(unittest.TestCase):

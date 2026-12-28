@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+Keep the protection of Chrome on for root. On Linux the script now asks you to
+run it as a normal user.
+
 ## 1.1.0
 
 Add pictures. A Python source draws layers, belts, locks and other objects, so
