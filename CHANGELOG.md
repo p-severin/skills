@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.14.3
+
+`draw-diagram` reports an empty source instead of drawing a blank picture.
+
 ## 8.14.2
 
 \`draw-diagram\` no longer drops ticket numbers such as #158 from messages.

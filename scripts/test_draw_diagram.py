@@ -41,6 +41,10 @@ class SourceRules(unittest.TestCase):
     def test_title_must_be_a_question(self) -> None:
         self.assert_error(read("steps", 'A["a"] --> B["b"]', title="Architecture"), "ending with '?'")
 
+    def test_reports_an_empty_diagram(self) -> None:
+        for kind in source.KINDS:
+            self.assert_error(read(kind), "the diagram is empty")
+
     def test_limits_boxes_to_twelve(self) -> None:
         boxes = [f'N{i}["n{i}"] --> N{i + 1}["n{i + 1}"]' for i in range(12)]
         self.assertEqual(read("steps", *boxes[:11]).errors, [])

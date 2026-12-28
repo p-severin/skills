@@ -128,6 +128,8 @@ def _check(diagram: Diagram, header: str) -> None:
         say(
             "add '%% title: ' with the one question the diagram answers, ending with '?'"
         )
+    if not diagram.boxes:
+        say("the diagram is empty. Add its boxes or participants")
     if len(diagram.boxes) > MAX_BOXES:
         say(
             f"{len(diagram.boxes)} boxes, the limit is {MAX_BOXES}. Split into diagrams with one question each"
