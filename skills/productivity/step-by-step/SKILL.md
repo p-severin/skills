@@ -63,36 +63,39 @@ What should we skip, add or start with?
 
 ### 3. Show one decision per turn as a picture
 
-Draw it with the `draw-diagram` skill, as a `picture`. The user compares two
-drawings in seconds, while the same content in sentences takes minutes.
+Write down the 2 or 3 things the user cares about in this decision, as questions:
+"Do you get to Mass?", "How long do you wait?". Pick those where the options give
+different results. Then draw the decision with the `draw-diagram` skill, as a
+`picture`. Start from a copy of [assets/decision.py](assets/decision.py):
 
-- The title is the question. Each option is one scene, side by side, with the same
-  real case in every scene, so the only thing that differs is the result.
-- Draw what happens to the person or thing in the case: the pin on the wrong
-  house, the Mass that is gone. Do not draw files, fields or tables.
-- The scene title is the option, named by its result: "Pin on the church".
-- Take the case from real data, a log or the product. If it is made up, say so in
-  the `note`.
+- Each option is a column and each question is a row. Every cell shows the result as
+  an object, with a tick for a gain or a cross for a loss and at most 5 words.
+- Draw what the user gets in the cell: the full map, the wrong door, 1 block against
+  29 blocks of cost. Do not draw how the option works, because a mechanism does not
+  show what they gain or lose. Leave out files, fields and tables.
+- Give every option at least one tick and one cross, also the recommended one. If an
+  option has only ticks, you left out its cost.
+- Use the same real case in every column, from real data, a log or the product. If it
+  is made up, say so in the `note`.
 
 Open the picture for the user. Then ask with the interactive question tool, or in
-chat if there is none. Pass 1 question per call and at most 50 words in total:
+chat if there is none. Pass 1 question per call and at most 30 words in total:
 
 ```text
 Decision 2/5: <question, at most 10 words>
 
-1. <result> (Recommended)
-   + <gain, at most 6 words>
-   - <loss, at most 6 words>
+1. <option, named by its result> (Recommended)
 2. ...
+
+I recommend 1, because <the row that matters most, at most 10 words>.
 ```
 
-Offer 2 or 3 options. Give each one a gain and a loss, also the recommended one. Do
-not describe the picture, repeat it or add background. If the user could not choose
-from the picture and these lines, the picture is wrong, so redraw it. More text does
-not repair it.
+Offer 2 or 3 options, numbered as in the picture, the recommended one first. Do not repeat the picture in words
+or add background. If the user could not choose from the picture, redraw it. More
+text does not repair it.
 
-If you cannot draw, send the same lines with one sentence above them: the real case
-and what goes wrong in it.
+If you cannot draw, put the real case in one sentence above the options, and under
+each option 1 line for its gain and 1 for its loss.
 
 Name a field, file or tool only if the user used the name first.
 
