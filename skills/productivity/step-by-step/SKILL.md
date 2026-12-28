@@ -2,72 +2,145 @@
 name: step-by-step
 description: "Use when a task has two or more open decisions, trade-offs, or recommendations to walk through with the user, or when the user asks to go step by step."
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Step-by-Step Decisions
 
 ## Goal
 
-Prevent walls of text by walking the user through two or more open decisions or recommendations one item at a time in plain language, using interactive choice prompts, until every item is resolved.
+Lead the user through their decisions like a guide on a trail: show the road, let
+them say what interests them, and make each choice clear at a glance. They see what
+every option gives and costs in under 15 seconds, without knowing the code.
 
 ## Workflow
 
-1. **Build and order the queue**
-   - Resolve factual lookups from the codebase or environment yourself before asking the user.
-   - List every remaining open decision or recommendation internally and place blocking decisions first (earlier choices often retire downstream questions and shorten the session).
-   - **Done when**: every queued item requires user choice and items are ordered from highest impact to lowest.
+### 1. Plan the route
 
-2. **Ask one decision per turn**
-   - Call the environment's interactive question tool (`AskUserQuestion`, `ask_question`, or equivalent) with **strictly 1 question per call**—batching multiple questions recreates the overload this skill prevents.
-   - When the environment has no interactive question tool, send 1 short numbered question in plain text and wait for the reply.
-   - Match the user's language and place all prompt content inside the tool call (with no separate chat preamble before it) within these bounds:
-     - **Progress**: state queue position (`Decision 2/5`, or `Decision 2/~5` when downstream items depend on earlier answers).
-     - **Explanation**: write 1–3 short sentences stating what is being decided and why it matters. Explain any unavoidable technical term in plain words on first use.
-     - **Options**: provide 2–4 concrete approaches, put the recommended choice first prefixed with `(Recommended)`, and give a 1-sentence reason why.
-   - **Done when**: the user selects an option, gives a custom answer, or skips the item.
-
-3. **Handle interruptions and prune the queue**
-   - If the user asks what a term or option means, answer in 1–3 plain sentences and re-ask the same decision without advancing the counter.
-   - If the user asks to accept all remaining recommendations, apply the recommended default to every remaining item and move to Step 4.
-   - After each answer, remove any queued item made moot by that choice and update the remaining count before asking the next item.
-   - Repeat Steps 2–3 until the queue is empty.
-   - **Done when**: zero unresolved items remain in the queue.
-
-4. **Verify and summarize**
-   - Check every criterion below before writing the summary:
-     - Every queued decision or recommendation is resolved or explicitly skipped by the user.
-     - Every turn asked strictly 1 question.
-     - Every prompt included a progress indicator, 1–3 plain-language sentences, and 2–4 options with `(Recommended)` first.
-   - If any decision was skipped silently or left ambiguous, return to Step 2 and resolve it first.
-   - Output the settled decisions using the summary template below (1 line per decision), then proceed with the task.
-   - **Done when**: every check passes, every settled decision appears in the summary, and execution continues.
-
-## Example
-
-One interactive step (the plain-text fallback uses the same fields):
+Look up facts yourself and ask only about choices. Collect every open choice in the
+task, then sort each one:
 
 ```text
-Decision 1/3: Where should we store user preferences?
-Right now settings reset on every reload. Storing them locally keeps setup instant; a database syncs across devices.
-
-- (Recommended) Browser local storage — zero backend changes and instant save on one device.
-- Database table — syncs across devices, but requires a new API endpoint and migration.
-- URL query parameters — shareable links, but cluttered URLs and no persistence across sessions.
+Did the user name this thing, or ask to go through it?     → decision
+Does it contradict something the user said or decided?     → decision
+Do the options differ in what someone sees, gets, pays,
+waits for or can undo?                                     → decision
+Are you unsure?                                            → decision
+None of these, only the code differs                       → small choice
 ```
 
-Final summary after the last decision:
+Join decisions that one principle settles. "Does a parish office count as a church?"
+settles the address, the map pin and the route, so it is 1 decision and not 3.
+
+Put a decision after the ones it depends on. Order the rest the way things happen in
+the user's process, so that each starts where the previous one ended.
+
+**Done when:** every open choice is a decision or a small choice.
+
+### 2. Show the route and wait
+
+Send at most 80 words, in the user's language:
 
 ```text
-Settled decisions:
-1. Preference storage: Browser local storage
-2. Theme default: Follow OS setting
-3. Reset control: Single button in Settings
+<What we are deciding, in 1 sentence.>
+
+1. <question, at most 8 words>
+2. ...
+
+I will do this myself unless you object:
+- <small choice and what I will do, at most 10 words>
+
+What should we skip, add or start with?
 ```
+
+- Show at most 5 decisions. If there are more, show the first 5 and say how many
+  come later.
+- Name every small choice, because the user cannot take back a decision they never
+  saw. If there are more than 5, write the full list to a file and give the number
+  and the path.
+
+**Done when:** the user has answered. A small choice they pick becomes a decision.
+
+### 3. Show one decision per turn on one page
+
+Copy [assets/decision.html](assets/decision.html) to a temporary folder and replace
+its content, top to bottom. The order matters: a user who sees options before the
+problem has to guess what they solve.
+
+1. **Problem.** The heading says what goes wrong, not what you ask. The text tells the
+   one real case behind it: who wants what, what we have and what is missing. The
+   drawing shows the same case, with the gap marked.
+2. **Question.** Ask about the result for a person: "What should someone looking for a
+   Mass see on the map?"
+3. **Options.** Draw what that person sees after the choice, such as the screen, the
+   message or the bill. Keep the scene the same in every option, so the difference
+   stands out. If two drawings look alike, the user cannot tell the options apart.
+4. **You gain, you lose.** Say what happens to the person, as a full sentence. "You
+   look up the address yourself" under a green tick left a user unsure whether that
+   was good or bad. Every option needs both, also the recommended one.
+
+Everything on the page is real: from the data, a log or the product. Leave out a number
+or place you would have to invent, because a caption that says "this is only an example"
+is one more thing to read. Write "about" next to an estimate.
+
+```bash
+python3 scripts/show_decision.py <copy>.html
+```
+
+The path is relative to this skill. Fix what the script reports, then open the preview
+image and look for text that leaves its box or covers something. Read only the page:
+can you say what the problem is and how the options differ? Then run it again with
+`--open` and ask with the interactive question tool, or in chat if there is none. Pass
+1 question per call and at most 30 words in total:
+
+```text
+Decision 2/5: <question>
+
+1. <option> (Recommended)
+2. ...
+
+I recommend 1, because <reason, at most 10 words>.
+```
+
+Do not repeat the page in words. If the user could not choose from it, the page is
+wrong, so redraw it.
+
+If you cannot show a page, send the problem in 2 sentences, and under each option 1
+line for its gain and 1 for its loss.
+
+Name a field, file or tool only if the user used the name first.
+
+**Done when:** the user has chosen, answered in their own words or skipped it.
+
+### 4. Follow the user
+
+- **They ask what something means:** the page failed. Show a simpler case and ask
+  again under the same number.
+- **They want to skip, go back or look closer:** do it. After going back, ask again
+  about every later decision that relied on the changed answer.
+- **They accept all the remaining recommendations:** apply them and go to step 5.
+- **Their answer removes or adds a decision or a small choice:** say so in one line
+  above the next question.
+
+Repeat steps 3 and 4 until no decision is left.
+
+### 5. Sum up
+
+```text
+You decided:
+1. <decision>: <choice>
+
+I decided:
+- <small choice>: <what I will do>
+```
+
+One line each. Add "Skipped:" if the user skipped any. Then continue with the task.
+
+**Done when:** every decision and every small choice is in the summary.
 
 ## Gotchas
 
-- **Multi-question tool arrays**: interactive question tools accept a `questions` array; pass an array of length 1 on every call so the user decides one item at a time.
-- **Jargon inside option labels**: simplifying the explanation while packing option labels with unexplained acronyms still breaks clarity; phrase option labels around concrete outcomes and keep labels short so tool UIs stay readable.
-- **Single-decision requests**: when the user invokes this skill with only 1 open decision, ask it directly with 2–4 options and omit the `1/1` counter.
-- **Silent assumptions**: include every choice that affects the outcome in the queue, and apply remaining recommendations automatically only after an explicit fast-forward from the user.
+- With only 1 decision, leave out the route and the counter, but still list the small
+  choices under the question.
+- Details feel necessary to you because you have read the code. The user asks when
+  they want one, and an unread wall of text costs them the whole decision.

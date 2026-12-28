@@ -1,0 +1,62 @@
+<!-- Copy this file and replace the content. The script adds the layout.
+Colors: #2f5d8f neutral, #c98a12 attention, #a83420 wrong, #2a7a55 right, #fff paper.
+Symbols: pin, person, house, page, coin, clock, alert, used as
+<use href="#pin" x="0" y="0" color="#2f5d8f"/>. -->
+<main lang="en">
+<section class="problem">
+<div>
+<h1>We know there is a Mass, but not exactly where</h1>
+<p>The parish in Czartajew lists a Mass at 10:30 in the chapel in Wyromiejki, without the address of the chapel. We know only the parish office, and it is in another village.</p>
+</div>
+<svg viewBox="0 0 520 250" role="img" aria-label="Map: the office has an address, the chapel does not">
+<path d="M-10 200C110 170 190 90 310 100S480 60 540 30" fill="none" stroke="#fff" stroke-width="15"/>
+<use href="#pin" x="95" y="112" color="#2f5d8f"/>
+<text x="110" y="205" text-anchor="middle">Office, Czartajew</text>
+<circle cx="400" cy="85" r="38" fill="none" stroke="#a83420" stroke-width="3" stroke-dasharray="7 7"/>
+<text x="400" y="96" text-anchor="middle" style="font-size:32px;fill:#a83420">?</text>
+<text x="400" y="152" text-anchor="middle">Chapel, Wyromiejki</text>
+<text x="400" y="173" text-anchor="middle" style="font-weight:400">Mass at 10:30</text>
+</svg>
+</section>
+
+<section class="choice">
+<h2>What should someone looking for a Mass see on the map?</h2>
+<div class="options">
+
+<article class="option recommended">
+<h3><span class="number">1</span><span>A pin that warns this is only the office<small>Recommended</small></span></h3>
+<svg viewBox="0 0 320 190" role="img" aria-label="Pin with a warning">
+<path d="M-10 150C70 120 120 60 200 70S300 40 340 20" fill="none" stroke="#fff" stroke-width="12"/>
+<use href="#pin" x="45" y="86" color="#c98a12"/>
+<rect x="88" y="78" width="214" height="54" rx="9" fill="#fff"/>
+<text x="102" y="100">Mass 10:30 in the chapel</text>
+<text x="102" y="121" style="font-weight:400">this is only the office</text>
+</svg>
+<p class="gain"><b>You gain</b>People know about the Mass and do not take the office for the chapel.</p>
+<p class="loss"><b>You lose</b>They must find the way to the chapel themselves.</p>
+</article>
+
+<article class="option">
+<h3><span class="number">2</span><span>An ordinary pin, like for a church</span></h3>
+<svg viewBox="0 0 320 190" role="img" aria-label="Ordinary pin">
+<path d="M-10 150C70 120 120 60 200 70S300 40 340 20" fill="none" stroke="#fff" stroke-width="12"/>
+<use href="#pin" x="45" y="86" color="#2f5d8f"/>
+<rect x="88" y="86" width="112" height="34" rx="9" fill="#fff"/>
+<text x="102" y="108">Mass 10:30</text>
+</svg>
+<p class="gain"><b>You gain</b>Every parish is on the map right away.</p>
+<p class="loss"><b>You lose</b>People go to the office at 10:30, but the Mass is elsewhere.</p>
+</article>
+
+<article class="option">
+<h3><span class="number">3</span><span>Nothing until we know the chapel's address</span></h3>
+<svg viewBox="0 0 320 190" role="img" aria-label="Map without a pin">
+<path d="M-10 150C70 120 120 60 200 70S300 40 340 20" fill="none" stroke="#fff" stroke-width="12"/>
+</svg>
+<p class="gain"><b>You gain</b>The map never leads to a wrong place.</p>
+<p class="loss"><b>You lose</b>Nobody learns that there is a Mass here at 10:30.</p>
+</article>
+
+</div>
+</section>
+</main>

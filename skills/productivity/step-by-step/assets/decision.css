@@ -1,0 +1,52 @@
+:root {
+  --ink: oklch(0.27 0.03 255);
+  --body: oklch(0.42 0.03 255);
+  --ground: oklch(0.975 0.004 255);
+  --edge: oklch(0.27 0.03 255 / 0.1);
+  --accent: oklch(0.45 0.11 255);
+  --gain: oklch(0.47 0.11 155);
+  --loss: oklch(0.5 0.16 28);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { display: grid; gap: 40px; max-width: 1160px; margin: 0 auto; padding: 40px 32px 56px; }
+h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 23px; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-size: 18px; line-height: 1.35; text-wrap: balance; }
+p { color: var(--body); text-wrap: pretty; }
+svg { display: block; width: 100%; height: auto; border-radius: 10px; background: oklch(0.945 0.008 255); }
+svg text { font: 600 15px system-ui, sans-serif; fill: var(--ink); }
+
+.problem { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.problem h1 + p { margin-top: 16px; font-size: 19px; }
+
+.choice { display: grid; gap: 20px; }
+.options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-rows: repeat(4, auto); gap: 0 20px; }
+.option {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--edge), 0 1px 2px oklch(0.27 0.03 255 / 0.05), 0 8px 24px oklch(0.27 0.03 255 / 0.05);
+}
+.option.recommended { box-shadow: 0 0 0 2px var(--accent), 0 8px 24px oklch(0.27 0.03 255 / 0.07); }
+.option h3 { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.option h3 .number { color: var(--accent); font-variant-numeric: tabular-nums; }
+.option h3 small { display: block; color: var(--accent); font-size: 14px; font-weight: 600; }
+.gain b, .loss b { display: block; font-size: 15px; }
+.gain b { color: var(--gain); }
+.loss b { color: var(--loss); }
+.gain, .loss { color: var(--ink); }
+@media (max-width: 760px) {
+  .problem { grid-template-columns: 1fr; }
+  .options { grid-auto-flow: row; grid-template-rows: none; gap: 20px; }
+  .option { grid-row: auto; grid-template-rows: none; }
+}
