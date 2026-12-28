@@ -38,7 +38,7 @@ def draw(diagram: source.Diagram) -> str:
     # Several diagrams share one page, so their ids must differ.
     unique = f"d{fingerprint(diagram)}"
     if diagram.kind == "map":
-        svg = concept_map.draw(diagram.boxes, diagram.links, unique)
+        svg = concept_map.draw(diagram.boxes, diagram.links, unique, MAX_WIDTH)
     else:
         svg = chrome.mermaid(diagram.text, unique, flowchart=diagram.kind == "steps")
     svg = re.sub(r'\srole="[^"]*"', "", svg, count=1)

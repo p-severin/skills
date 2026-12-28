@@ -1,5 +1,6 @@
 """Check the rules and the concept map layout of draw-diagram."""
 
+import re
 import sys
 import tempfile
 import unittest
@@ -67,16 +68,25 @@ class ConceptMap(unittest.TestCase):
     def test_keeps_eleven_concepts_apart(self) -> None:
         names = {"R": "Center"} | {f"N{i}": f"Concept {i}" for i in range(11)}
         links = [("R", "affects", f"N{i}") for i in range(11)]
-        self.assertIn("Concept 10", concept_map.draw(names, links, "x"))
+        self.assertIn("Concept 10", concept_map.draw(names, links, "x", 1200))
 
     def test_draws_an_arrow_between_the_only_two_branches(self) -> None:
         names = {"M": "Memory", "F": "Forgetting", "R": "Recall"}
         links = [("M", "fades through", "F"), ("M", "grows through", "R"), ("R", "slows down", "F")]
-        self.assertIn("slows down", concept_map.draw(names, links, "x"))
+        self.assertIn("slows down", concept_map.draw(names, links, "x", 1200))
+
+    def test_searches_for_an_arrangement_within_the_width(self) -> None:
+        names = {"N": "Learning", "C": "Goal", "W": "Connections", "P": "Recall", "O": "Preview of material"}
+        names |= {"T": "Notes", "L": "Gaps", "R": "Review", "F": "Flashcards"}
+        links = [("N", "prepares for", "C"), ("N", "builds", "W"), ("N", "is fixed through", "P"), ("C", "defines", "P")]
+        links += [("W", "are guessed in", "O"), ("W", "fill", "T"), ("P", "reveals", "L"), ("P", "schedules", "R")]
+        links += [("P", "for details uses", "F"), ("L", "point to weak", "W")]
+        width = re.search(r'width="(\d+)"', concept_map.draw(names, links, "x", 1200))
+        self.assertLessEqual(int(width[1]) if width else 9999, 1200)
 
     def test_explains_an_unreachable_concept(self) -> None:
         with self.assertRaisesRegex(concept_map.LayoutError, "Point arrows away"):
-            concept_map.draw({"A": "Center", "B": "Lost"}, [("B", "affects", "A")], "x")
+            concept_map.draw({"A": "Center", "B": "Lost"}, [("B", "affects", "A")], "x", 1200)
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from html import escape
-from itertools import combinations, islice, permutations
-from math import cos, sin, tau
+from itertools import combinations, islice, permutations, product
+from math import cos, dist, sin, tau
 
 Point = tuple[float, float]
 Rect = tuple[float, float, float, float]
@@ -22,7 +22,12 @@ class LayoutError(Exception):
     """No arrangement keeps every box and label apart."""
 
 
-def draw(names: dict[str, str], links: list[tuple[str, str, str]], unique: str) -> str:
+def draw(
+    names: dict[str, str],
+    links: list[tuple[str, str, str]],
+    unique: str,
+    max_width: int,
+) -> str:
     """Return SVG with the first name in the centre."""
     root = next(iter(names))
     children, depth = _tree(root, links)
@@ -34,19 +39,31 @@ def draw(names: dict[str, str], links: list[tuple[str, str, str]], unique: str) 
         raise LayoutError(
             f"{', '.join(deep)}: more than two arrows away from the centre. Split the map"
         )
-    for step in range(9):
-        # Two branches on a full circle face each other, so an arrow between them would
-        # cross the center. A narrower sweep moves them to one side.
-        for sweep in (tau, tau * 2 / 3, tau / 2):
-            for order in islice(permutations(children[root]), 120):
-                places = _place(
-                    root, children | {root: list(order)}, 1 + step / 10, sweep
-                )
-                if picture := _paint(names, links, depth, places, unique):
-                    return picture
+    orders = [
+        children | {root: list(order)}
+        for order in islice(permutations(children[root]), 120)
+    ]
+    # Surround the center when possible. Two branches on a full circle face each other,
+    # so an arrow between them would cross the center. A narrower sweep then moves them
+    # to one side.
+    for sweep in (tau, tau * 2 / 3, tau / 2):
+        for tall, wide in product((1, 1.2, 1.4, 1.7), (0.75, 0.9, 1, 1.2, 1.5)):
+            found = []
+            for tilt, order in product((0, tau / 16, -tau / 16), orders):
+                places = _place(root, order, (wide, tall), sweep, tilt)
+                picture = _paint(names, links, depth, places, unique, max_width)
+                if picture:
+                    found.append((_length(links, places), picture))
+            if found:
+                return min(found)[1]
     raise LayoutError(
-        "boxes or labels overlap in every arrangement. Shorten the labels or remove an arrow"
+        f"no arrangement within {max_width} px keeps boxes and labels apart. "
+        "Shorten the labels or remove an arrow"
     )
+
+
+def _length(links: list[tuple[str, str, str]], places: dict[str, Point]) -> float:
+    return sum(dist(places[a], places[b]) for a, _, b in links)
 
 
 def _tree(
@@ -65,7 +82,7 @@ def _tree(
 
 
 def _place(
-    root: str, children: dict[str, list[str]], scale: float, sweep: float
+    root: str, children: dict[str, list[str]], scale: Point, sweep: float, tilt: float
 ) -> dict[str, Point]:
     def leaves(name: str) -> int:
         return sum(map(leaves, children[name])) or 1
@@ -73,8 +90,8 @@ def _place(
     def walk(name: str, start: float, end: float, ring: int) -> None:
         angle = (start + end) / 2
         places[name] = (
-            RINGS[ring][0] * scale * cos(angle),
-            RINGS[ring][1] * scale * sin(angle),
+            RINGS[ring][0] * scale[0] * cos(angle),
+            RINGS[ring][1] * scale[1] * sin(angle),
         )
         share = (end - start) / leaves(name)
         for child in children[name]:
@@ -86,7 +103,7 @@ def _place(
     # The biggest branch points right, because a screen has the most room there.
     biggest = max(first, key=leaves)
     before = sum(leaves(name) for name in first[: first.index(biggest)])
-    turn = -sweep * (before + leaves(biggest) / 2) / leaves(root)
+    turn = tilt - sweep * (before + leaves(biggest) / 2) / leaves(root)
     walk(root, turn, turn + sweep, 0)
     return places
 
@@ -131,6 +148,7 @@ def _paint(
     depth: dict[str, int],
     places: dict[str, Point],
     unique: str,
+    max_width: int,
 ) -> str | None:
     boxes = {}
     for name, text in names.items():
@@ -147,6 +165,13 @@ def _paint(
         labels.append((text, middle, _around(middle, len(text) * 7.3 + 12, 24)))
 
     rects = [*boxes.values(), *(rect for _, _, rect in labels)]
+    left, top = min(r[0] for r in rects) - 12, min(r[1] for r in rects) - 12
+    width, height = (
+        max(r[2] for r in rects) + 12 - left,
+        max(r[3] for r in rects) + 12 - top,
+    )
+    if width > max_width:
+        return None
     if not all(_apart(a, b) for a, b in combinations(rects, 2)):
         return None
     for i, (a, b, start, end) in enumerate(lines):
@@ -155,11 +180,6 @@ def _paint(
         if any(_crosses(start, end, rect) for rect in others):
             return None
 
-    left, top = min(r[0] for r in rects) - 12, min(r[1] for r in rects) - 12
-    width, height = (
-        max(r[2] for r in rects) + 12 - left,
-        max(r[3] for r in rects) + 12 - top,
-    )
     head = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" '
         f'viewBox="{left:.0f} {top:.0f} {width:.0f} {height:.0f}" '

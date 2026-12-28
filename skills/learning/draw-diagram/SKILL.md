@@ -110,6 +110,7 @@ flowchart TD
 
 - Each box names one concept in 1 to 3 words. Each arrow carries a verb, so
   that box, arrow and box read as a sentence: "Recall slows down Forgetting".
+  "Has" and "is related to" explain nothing. Name what one does to the other.
 - Include at least one arrow between two branches. Without one the topic is
   a category tree, so go back to step 2.
 - Point arrows away from the center, at most two arrows deep.
