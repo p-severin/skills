@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.17.0
+
+`draw-diagram` answers "how does it work" with a picture instead of messages.
+
 ## 8.16.1
 
 `draw-diagram` reports every object that covers a text in a picture.

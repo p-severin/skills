@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+Answer "how does it work" with a picture. Draw messages only when the user asks
+who sends what to whom.
+
 ## 1.2.1
 
 Report a sheet, a roof or another free shape that covers a text in a picture.
