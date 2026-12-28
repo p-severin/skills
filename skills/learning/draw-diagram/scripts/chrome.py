@@ -90,10 +90,12 @@ def _run(*args: str) -> str:
             "--hide-scrollbars",
             f"--user-data-dir={profile}",
         ]
-        if hasattr(os, "geteuid") and os.geteuid() == 0:
-            command.append("--no-sandbox")
         done = subprocess.run(
             [*command, *args], capture_output=True, text=True, timeout=90, check=False
+        )
+    if "Running as root" in done.stderr and done.returncode:
+        raise SetupError(
+            "Chrome does not start as root. Run the script as a normal user"
         )
     if done.returncode:
         raise SetupError(f"Chrome failed: {done.stderr.strip()[-500:]}")

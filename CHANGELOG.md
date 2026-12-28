@@ -1,9 +1,18 @@
 # Changelog
 
+## 8.16.0
+
+`skill-refine` runs each variant 3 times, shows the complete outputs and lets
+the user pick before it lists what it noticed. The catalog has 39 skills and
+1 plugin.
+
+## 8.15.1
+
+`draw-diagram` no longer turns off the protection of Chrome when root runs it.
+
 ## 8.15.0
 
-`skill-refine` shows both outputs side by side and leaves the verdict to the
-user. The catalog has 39 skills and 1 plugin.
+`draw-diagram` draws pictures of how something works, not only boxes and arrows.
 
 ## 8.14.4
 
@@ -15,7 +24,7 @@ user. The catalog has 39 skills and 1 plugin.
 
 ## 8.14.2
 
-\`draw-diagram\` no longer drops ticket numbers such as #158 from messages.
+`draw-diagram` no longer drops ticket numbers such as #158 from messages.
 
 ## 8.14.1
 

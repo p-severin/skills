@@ -1,8 +1,8 @@
 ---
 name: draw-diagram
-description: "Use when the user asks for a diagram, flowchart, architecture drawing or mind map, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants."
+description: "Use when the user asks for a diagram, flowchart, architecture drawing, mind map or a picture of how something works, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants."
 metadata:
-  version: "1.0.4"
+  version: "1.1.1"
 ---
 
 # Draw Diagram
@@ -31,6 +31,8 @@ For general knowledge, plan a `note` that says the example is illustrative.
 
 ```text
 What does the question ask?
+├── What is it made of, how does it work inside,
+│   or why is one better than the other?          → picture
 ├── What happens next, or what do I do when...?     → steps
 ├── Who asks whom during one operation?             → messages
 ├── Which part passes what to which part?           → steps, parts as boxes,
@@ -38,6 +40,10 @@ What does the question ask?
 ├── How do ideas influence each other?              → map
 └── What belongs to which category?                 → no diagram, write a list
 ```
+
+For a picture, read [references/pictures.md](references/pictures.md) and use it
+in place of step 3. When a topic has both a mechanism and conditions, draw the
+picture first and add steps only if the user must decide something.
 
 The last branch matters: a catalog has no relationships between its items,
 so boxes only add noise around a list.
@@ -136,7 +142,7 @@ flowchart TD
 ### 4. Draw and fix
 
 ```bash
-python3 scripts/draw_diagram.py <name>.mmd [<name>.mmd ...]
+python3 scripts/draw_diagram.py <name>.mmd [<name>.py ...]
 ```
 
 The path is relative to this skill. The script checks the sources and prints
@@ -156,6 +162,9 @@ Open `preview.png`. The script cannot see whether the diagram is true.
 2. Follow each path from start to end and compare it with the source.
 3. Look for a label that could mean two things, an arrow that could belong
    to two boxes and an end that does not say who acts next.
+4. In a picture, cover the words. The objects alone must still show what is
+   bigger, on top, moving or gone. Look for objects that touch or blend into
+   each other, because the script checks only collisions with text.
 
 Fix the source and repeat step 4 after any mismatch.
 
@@ -165,8 +174,8 @@ Fix the source and repeat step 4 after any mismatch.
 
 ```text
 Will the diagram be reused in a document, README or slides?
-├── No  → keep the .mmd in a temporary folder and run with --open
-└── Yes → save the .mmd beside the document and run with --svg
+├── No  → keep the source in a temporary folder and run with --open
+└── Yes → save the source beside the document and run with --svg
 ```
 
 For a document, embed the SVG and link the source under it, because people
@@ -189,6 +198,8 @@ reader then knows what to look for.
 - The first run downloads Mermaid through `npm` and needs a network. Later
   runs work offline. Steps and messages need Chrome or Chromium, and every
   preview does too. Set `CHROME_PATH` when the script cannot find it.
+  On Linux, run the script as a normal user, because Chrome refuses to start as
+  root.
 - A comment such as "I did not understand this arrow" asks you to fix that
   arrow. Keep the layout and the other paths.
 - GitHub and Obsidian also draw a `mermaid` block, but with their own style,
