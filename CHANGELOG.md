@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.14.1
+
+`draw-diagram` breaks long labels into rows instead of rejecting the diagram.
+
 ## 8.14.0
 
 Add `draw-diagram`. It draws steps, messages between participants and concept

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+Break long arrow labels, messages and participant names into rows. Before, they
+widened the picture past the limit, and agents shortened them until a condition
+was lost.
+
 ## 1.0.0
 
 Draw steps, messages and concept maps from one short text source. The script
