@@ -61,41 +61,52 @@ What should we skip, add or start with?
 
 **Done when:** the user has answered. A small choice they pick becomes a decision.
 
-### 3. Show one decision per turn as a picture
+### 3. Show one decision per turn on one page
 
-Write down the 2 or 3 things the user cares about in this decision, as questions:
-"Do you get to Mass?", "How long do you wait?". Pick those where the options give
-different results. Then draw the decision with the `draw-diagram` skill, as a
-`picture`. Start from a copy of [assets/decision.py](assets/decision.py):
+Copy [assets/decision.html](assets/decision.html) to a temporary folder and replace
+its content, top to bottom. The order matters: a user who sees options before the
+problem has to guess what they solve.
 
-- Each option is a column and each question is a row. Every cell shows the result as
-  an object, with a tick for a gain or a cross for a loss and at most 5 words.
-- Draw what the user gets in the cell: the full map, the wrong door, 1 block against
-  29 blocks of cost. Do not draw how the option works, because a mechanism does not
-  show what they gain or lose. Leave out files, fields and tables.
-- Give every option at least one tick and one cross, also the recommended one. If an
-  option has only ticks, you left out its cost.
-- Use the same real case in every column, from real data, a log or the product. If it
-  is made up, say so in the `note`.
+1. **Problem.** The heading says what goes wrong, not what you ask. The text tells the
+   one real case behind it: who wants what, what we have and what is missing. The
+   drawing shows the same case, with the gap marked.
+2. **Question.** Ask about the result for a person: "What should someone looking for a
+   Mass see on the map?"
+3. **Options.** Draw what that person sees after the choice, such as the screen, the
+   message or the bill. Keep the scene the same in every option, so the difference
+   stands out. If two drawings look alike, the user cannot tell the options apart.
+4. **You gain, you lose.** Say what happens to the person, as a full sentence. "You
+   look up the address yourself" under a green tick left a user unsure whether that
+   was good or bad. Every option needs both, also the recommended one.
 
-Open the picture for the user. Then ask with the interactive question tool, or in
-chat if there is none. Pass 1 question per call and at most 30 words in total:
+Everything on the page is real: from the data, a log or the product. Leave out a number
+or place you would have to invent, because a caption that says "this is only an example"
+is one more thing to read. Write "about" next to an estimate.
 
-```text
-Decision 2/5: <question, at most 10 words>
-
-1. <option, named by its result> (Recommended)
-2. ...
-
-I recommend 1, because <the row that matters most, at most 10 words>.
+```bash
+python3 scripts/show_decision.py <copy>.html
 ```
 
-Offer 2 or 3 options, numbered as in the picture, the recommended one first. Do not repeat the picture in words
-or add background. If the user could not choose from the picture, redraw it. More
-text does not repair it.
+The path is relative to this skill. Fix what the script reports, then open the preview
+image and look for text that leaves its box or covers something. Read only the page:
+can you say what the problem is and how the options differ? Then run it again with
+`--open` and ask with the interactive question tool, or in chat if there is none. Pass
+1 question per call and at most 30 words in total:
 
-If you cannot draw, put the real case in one sentence above the options, and under
-each option 1 line for its gain and 1 for its loss.
+```text
+Decision 2/5: <question>
+
+1. <option> (Recommended)
+2. ...
+
+I recommend 1, because <reason, at most 10 words>.
+```
+
+Do not repeat the page in words. If the user could not choose from it, the page is
+wrong, so redraw it.
+
+If you cannot show a page, send the problem in 2 sentences, and under each option 1
+line for its gain and 1 for its loss.
 
 Name a field, file or tool only if the user used the name first.
 
@@ -103,7 +114,7 @@ Name a field, file or tool only if the user used the name first.
 
 ### 4. Follow the user
 
-- **They ask what something means:** the picture failed. Draw a simpler case and ask
+- **They ask what something means:** the page failed. Show a simpler case and ask
   again under the same number.
 - **They want to skip, go back or look closer:** do it. After going back, ask again
   about every later decision that relied on the changed answer.

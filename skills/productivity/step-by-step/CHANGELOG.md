@@ -5,9 +5,10 @@
 Lead the user through decisions like a guide, in pictures.
 
 - Show the route first, at most 5 decisions in 80 words, and let the user change it.
-- Draw each decision with `draw-diagram` from `assets/decision.py`: options are columns,
-  what the user cares about are rows, and each cell shows a gain or a loss. The text
-  beside it has at most 30 words.
+- Show each decision on one page: the problem with a real case, the question, then what a
+  person would see after each option, with a gain and a loss in a full sentence.
+- `scripts/show_decision.py` adds the layout and rejects a page that is too long or has a
+  part missing.
 - List small choices up front, so the agent decides nothing silently.
 
 ## 1.0.0

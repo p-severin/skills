@@ -2,7 +2,7 @@
 
 ## 8.17.1
 
-`step-by-step` shows the route first and draws each decision as a picture.
+`step-by-step` shows the route first and each decision on one page with drawings.
 
 ## 8.17.0
 
