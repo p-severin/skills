@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+Report a source without boxes. Before, steps gave a blank picture and success,
+and a map stopped with a Python traceback.
+
 ## 1.0.2
 
 Draw \`#\`, \`;\`, brackets and \`&\` as written. Before, "Close ticket #158" lost
