@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.17.1
+
+`step-by-step` shows the route first and each decision on one page with drawings.
+
 ## 8.17.0
 
 `draw-diagram` answers "how does it work" with a picture instead of messages.
