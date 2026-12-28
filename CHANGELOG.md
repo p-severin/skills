@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.18.0
+
+`skill-refine` improves a skill in a loop: goal, real uses and complaints, shared
+cause, one change, and a comparison that the user judges. The catalog has 39 skills
+and 1 plugin.
+
 ## 8.17.1
 
 `step-by-step` shows the route first and each decision on one page with drawings.
