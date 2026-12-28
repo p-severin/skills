@@ -33,12 +33,13 @@ python3 ../skill-create/scripts/lint_skill.py <target-skill-dir>
 ### 2. Gather behavioral evidence
 
 - **Mode A (Feedback / Audit)**: Record every user complaint and its stated reason. When an execution trace or session history is available, read the full trace—not just the final output—to spot wasted tool calls, hesitation, misapplied rules, or premature completion.
-- **Mode B (Baseline Value Test)**: Run two fresh, isolated subagents (or clean sequential contexts if subagents are unavailable) on the exact same real user prompt:
+- **Mode B (Baseline Value Test)**: Run each variant 3 times on the exact same real user prompt, every run in a fresh, isolated subagent (or a clean sequential context if subagents are unavailable). One run cannot separate the effect of the skill from chance:
   1. **Baseline run**: raw prompt with no skill loaded.
   2. **Skill run**: same prompt with the target skill loaded.
-  3. **User's pick**: show both outputs using `## Comparison Format` below, ask which one the user prefers and what bothers them in the other, then stop and wait. The user judges the outputs: never score them, name a winner, or give them to another agent to judge. An agent's verdict measures the agent's taste, and changes built on it get reverted. Read both execution traces only to explain the user's pick.
+  3. **User's pick**: show both outputs using `## Comparison Format` below, ask which one the user prefers and what bothers them in the other, then stop and wait. The user judges the outputs: never score them, name a winner, or give them to another agent to judge. An agent's verdict measures the agent's taste, and changes built on it get reverted.
+  4. **Observations after the pick**: read all 6 outputs and traces, then list what the user could have missed, such as invented facts or opinions, lost information, or failed steps. Give a quote and a count per variant ("3 of 3 with the skill, 0 of 3 without") and leave out "better" and "worse". Tell the user before the pick only that this list will follow, because naming a defect first steers the pick.
 
-- **Done when**: Mode A: every complaint and trace defect is documented as concrete evidence. Mode B: the user has seen both complete outputs for every prompt and named their pick and reason. Until then, edit nothing and open no PR.
+- **Done when**: Mode A: every complaint and trace defect is documented as concrete evidence. Mode B: the user has seen both complete outputs for every prompt and named their pick and reason, and has then received the observations. Until then, edit nothing and open no PR.
 
 ### 3. Diagnose value, goal, and root failure modes
 
@@ -82,11 +83,15 @@ Prompt: <exact prompt>
 <left column: Without the skill>   <right column: With the skill>
 <complete, unedited output>        <complete, unedited output>
 <run time, tokens>                 <run time, tokens>
+
+[collapsed] Runs 2 and 3, in the same two columns
 ```
 
+- Always show run 1 of each variant open. Picking the pair after reading the outputs would let the agent choose the winner.
+- In chat, give the file paths of runs 2 and 3, because chat cannot collapse text.
 - Show each output in the form the user would receive it: display an image, render a page, keep terminal text in a monospaced font. A summary of an output hides what the user has to judge.
 - Label the columns "Old" and "New" when comparing two versions of a skill.
-- In chat, write only where the page is and the question from step 2.
+- When you build a page, write in chat only its path, the question from step 2 and that the observations follow the pick.
 
 ## Review Format
 
