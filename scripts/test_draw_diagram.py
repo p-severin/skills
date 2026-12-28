@@ -130,6 +130,20 @@ class ConceptMap(unittest.TestCase):
             concept_map.draw(diagram, "x", 1200)
 
 
+class Library(unittest.TestCase):
+    RULE = '"elk.nodeSize.constraints":"[MINIMUM_SIZE]","elk.nodeSize.minimum":`(${w}, 0)`'
+
+    def test_removes_the_title_rule_and_nothing_else(self) -> None:
+        library = "a={...w>0?{%s}:{}}"
+        self.assertEqual(
+            chrome.without_title_minimum(library % self.RULE), library % ""
+        )
+
+    def test_reports_a_library_without_the_rule(self) -> None:
+        with self.assertRaises(chrome.SetupError):
+            chrome.without_title_minimum("a={}")
+
+
 class LabelRows(unittest.TestCase):
     def test_long_arrow_label_keeps_its_words_in_short_rows(self) -> None:
         label = "tests or CI failed, or the review found a blocking problem"

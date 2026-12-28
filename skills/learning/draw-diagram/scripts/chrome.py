@@ -100,13 +100,34 @@ def _run(*args: str) -> str:
     return done.stdout
 
 
+def without_title_minimum(library: str) -> str:
+    """Remove the rule that keeps a frame at least as wide as its title.
+
+    ELK, the layout engine, applies this width as a height when a flowchart runs from
+    top to bottom, so a long title leaves an empty band under the boxes. Mermaid widens
+    the frame to its title without the rule.
+    """
+    rule = (
+        r'"elk\.nodeSize\.constraints":"\[MINIMUM_SIZE\]",'
+        r'"elk\.nodeSize\.minimum":`[^`]*`'
+    )
+    cleaned, count = re.subn(rule, "", library)
+    if count != 1:
+        raise SetupError(
+            f"Mermaid {MERMAID} has changed. Check if frames still have an empty band, "
+            "then update or delete without_title_minimum in chrome.py"
+        )
+    return cleaned
+
+
 def _library() -> Path:
     """Bundle Mermaid once, so later runs work offline."""
     cache = (
         Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
         / "draw-diagram"
     )
-    bundle = cache / f"mermaid-{MERMAID}.js"
+    # The suffix changes with the cleaning below, so an older copy is not reused.
+    bundle = cache / f"mermaid-{MERMAID}-frames.js"
     if bundle.is_file():
         return bundle
     if not shutil.which("npm"):
@@ -146,7 +167,8 @@ def _library() -> Path:
             done = subprocess.run(command, capture_output=True, text=True, check=False)
             if done.returncode:
                 raise SetupError(f"{command[0]} failed: {done.stderr.strip()[-500:]}")
-        shutil.copy(built, bundle)
+        cleaned = without_title_minimum(built.read_text(encoding="utf-8"))
+        bundle.write_text(cleaned, encoding="utf-8")
     return bundle
 
 

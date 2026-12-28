@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+Remove the empty band under the boxes of a frame with a long title. The first
+run after the update downloads Mermaid again.
+
 ## 1.0.3
 
 Report a source without boxes. Before, steps gave a blank picture and success,
