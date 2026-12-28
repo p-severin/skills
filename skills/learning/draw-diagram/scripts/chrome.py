@@ -53,7 +53,14 @@ THEME = {
         "wrappingWidth": 260,
         "htmlLabels": False,
     },
-    "sequence": {"mirrorActors": False, "messageFontSize": 16, "actorFontSize": 16},
+    "sequence": {
+        "mirrorActors": False,
+        "messageFontSize": 16,
+        "actorFontSize": 16,
+        "width": 140,
+        "height": 84,
+        "actorMargin": 30,
+    },
 }
 CLASSES = """
 classDef ok fill:#17694c,stroke:#17694c,color:#ffffff
@@ -143,15 +150,39 @@ def _library() -> Path:
     return bundle
 
 
+def fit_rows(text: str, *, flowchart: bool) -> str:
+    """Break labels into rows, so that nobody has to shorten them to fit the page.
+
+    Mermaid keeps a long label in one row, which pushes the boxes apart, and it leaves
+    single words in the last row of a box.
+    """
+
+    def rows(label: str, width: int) -> str:
+        return wrap(label.strip(), 16, width).replace("\n", "<br/>")
+
+    if flowchart:
+        text = re.sub(r'(?<=\[")[^"]+(?="\])', lambda box: rows(box[0], 240), text)
+        return re.sub(r"(?<=>\|)[^|]+(?=\|)", lambda label: rows(label[0], 130), text)
+
+    order = re.findall(r"(?m)^\s*participant\s+(\w+)", text)
+
+    def message(m: re.Match[str]) -> str:
+        columns = abs(order.index(m[2]) - order.index(m[3]))
+        # A message to itself sets the width of the frame around it, so keep it long.
+        return m[1] + rows(m[4], 170 * (columns or 2) - 20)
+
+    text = re.sub(
+        r"(?m)^(\s*participant\s+\w+\s+as\s+)(.+)$",
+        lambda person: person[1] + rows(person[2], 130),
+        text,
+    )
+    return re.sub(r"(?m)^(\s*(\w+)\s*--?>>\s*(\w+)\s*:)(.+)$", message, text)
+
+
 def mermaid(text: str, name: str, thick: list[int] | None = None) -> str:
     """Return SVG drawn by Mermaid. In a flowchart, thick lists the main arrows."""
+    text = fit_rows(text, flowchart=thick is not None)
     if thick is not None:
-        # Mermaid leaves single words in the last row, so break the rows here.
-        text = re.sub(
-            r'(?<=\[")[^"]+(?="\])',
-            lambda box: wrap(box[0], 16, 240).replace("\n", "<br/>"),
-            text,
-        )
         text += CLASSES + "".join(
             f"linkStyle {i} stroke:#17694c,stroke-width:4px\n" for i in thick
         )

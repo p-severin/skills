@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/learning/draw-diagram/scripts"))
 
+import chrome  # noqa: E402
 import concept_map  # noqa: E402
 import road  # noqa: E402
 import source  # noqa: E402
@@ -123,6 +124,31 @@ class ConceptMap(unittest.TestCase):
         diagram = read("map", 'A["Center"]', 'B["Lost"] -->|affects| A')
         with self.assertRaisesRegex(concept_map.LayoutError, "Point arrows away"):
             concept_map.draw(diagram, "x", 1200)
+
+
+class LabelRows(unittest.TestCase):
+    def test_long_arrow_label_keeps_its_words_in_short_rows(self) -> None:
+        label = "tests or CI failed, or the review found a blocking problem"
+        drawn = chrome.fit_rows(f'A["a"] -->|{label}| B["b"]', flowchart=True)
+        rows = drawn.split("|")[1].split("<br/>")
+        self.assertEqual(" ".join(rows), label)
+        self.assertLessEqual(max(map(len, rows)), 15)
+
+    def test_message_may_be_as_long_as_its_arrow(self) -> None:
+        people = (
+            "participant A as Page\nparticipant B as Proxy\nparticipant C as Cloud\n"
+        )
+        text = "Asks for the keys to check the login"
+        near = chrome.fit_rows(f"{people}A->>B: {text}", flowchart=False)
+        far = chrome.fit_rows(f"{people}A->>C: {text}", flowchart=False)
+        self.assertGreater(near.count("<br/>"), far.count("<br/>"))
+
+    def test_long_participant_name_keeps_its_words_in_short_rows(self) -> None:
+        name = "Weather program (weather-logging)"
+        drawn = chrome.fit_rows(f"participant W as {name}", flowchart=False)
+        rows = drawn.split(" as ")[1].split("<br/>")
+        self.assertGreater(len(rows), 1)
+        self.assertEqual("".join(rows).replace(" ", ""), name.replace(" ", ""))
 
 
 class Road(unittest.TestCase):
