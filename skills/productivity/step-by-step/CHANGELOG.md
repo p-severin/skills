@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+Ask in chat by default, in at most 60 words, with a gain and a loss per option.
+
+- Open a page only when the user must see the options to compare them, or asks for it.
+- Show changes in sequence or connections with a text diagram of up to 8 lines.
+  The diagram counts toward the 60 words.
+
 ## 2.0.0
 
 Lead the user through decisions like a guide, in pictures.

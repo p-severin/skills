@@ -2,7 +2,7 @@
 name: step-by-step
 description: "Use when a task has two or more open decisions, trade-offs, or recommendations to walk through with the user, or when the user asks to go step by step."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Step-by-Step Decisions
@@ -61,27 +61,69 @@ What should we skip, add or start with?
 
 **Done when:** the user has answered. A small choice they pick becomes a decision.
 
-### 3. Show one decision per turn on one page
+### 3. Show one decision per turn
 
-Copy [assets/decision.html](assets/decision.html) to a temporary folder and replace
-its content, top to bottom. The order matters: a user who sees options before the
-problem has to guess what they solve.
+Stay in chat by default. Choose again for each decision:
 
-1. **Problem.** The heading says what goes wrong, not what you ask. The text tells the
-   one real case behind it: who wants what, what we have and what is missing. The
-   drawing shows the same case, with the gap marked.
+1. If the user says "show me" ("pokaż"), or the difference depends on what they
+   see, open a page. For example, compare two pin placements on the same map.
+   If a page is unavailable, explain the difference in chat.
+2. If the options change the order of steps or what connects to what, draw a
+   plain-text diagram in chat. Show only the difference, in at most 8 lines.
+3. Otherwise use text. A question about a map can still be simple: "How often
+   should we refresh the map?"
+
+Both forms go in the same order, because a user who sees options before the problem
+has to guess what they solve:
+
+1. **Problem.** Say what goes wrong, in one real case: who wants what, and what is
+   missing.
 2. **Question.** Ask about the result for a person: "What should someone looking for a
    Mass see on the map?"
-3. **Options.** Draw what that person sees after the choice, such as the screen, the
-   message or the bill. Keep the scene the same in every option, so the difference
-   stands out. If two drawings look alike, the user cannot tell the options apart.
-4. **You gain, you lose.** Say what happens to the person, as a full sentence. "You
-   look up the address yourself" under a green tick left a user unsure whether that
-   was good or bad. Every option needs both, also the recommended one.
+3. **Options.** Offer 2 or 3, the recommended one first.
+4. **Gain and loss.** Say what happens to the person. "You look up the address
+   yourself" as a gain left a user unsure whether that was good or bad. Every option
+   needs both, also the recommended one.
 
-Everything on the page is real: from the data, a log or the product. Leave out a number
-or place you would have to invent, because a caption that says "this is only an example"
-is one more thing to read. Write "about" next to an estimate.
+Everything you show is real: from the data, a log or the product. Leave out a number or
+place you would have to invent, because "this is only an example" is one more thing to
+read. Write "about" next to an estimate. Name a field, file or tool only if the user
+used the name first.
+
+#### In chat
+
+Keep the whole decision within 60 words, including any diagram. Count before
+sending. Leave about 20 words for the problem and question. Cut background
+before cutting a gain or loss.
+
+If an interactive question tool is available, ask one question per call. Put
+the problem, question and any diagram in the question field. Put the gain and
+loss in each option's description, labeled "Gain" and "Loss" in the user's
+language. Do not repeat the prompt in chat.
+
+Otherwise send one `text` code block, with lines under 70 characters. Put any
+diagram above the options. Outside the block, chat can turn both `+` and `-`
+into the same bullet:
+
+```text
+Decision 2/4: Friday and Sunday Masses at 10:00 appear
+as one entry. How should we list them?
+
+1. Separate entries (recommended)
+   + each day is easy to spot
+   - the list gets longer
+2. Both days next to one time
+   + the list stays short
+   - readers can miss a day
+```
+
+#### On a page
+
+Copy [assets/decision.html](assets/decision.html) to a temporary folder and replace its
+content. The drawing of the problem shows the real case with the gap marked. Each option
+shows what the person sees after the choice. Keep the scene the same in every option, so
+the difference stands out. If two drawings look alike, the user cannot tell the options
+apart. Write gains and losses as full sentences.
 
 ```bash
 python3 scripts/show_decision.py <copy>.html
@@ -90,32 +132,26 @@ python3 scripts/show_decision.py <copy>.html
 The path is relative to this skill. Fix what the script reports, then open the preview
 image and look for text that leaves its box or covers something. Read only the page:
 can you say what the problem is and how the options differ? Then run it again with
-`--open` and ask with the interactive question tool, or in chat if there is none. Pass
-1 question per call and at most 30 words in total:
+`--open`. Ask one question with the interactive tool, or in chat if unavailable.
+Use at most 30 words. Do not repeat the page:
 
 ```text
 Decision 2/5: <question>
 
-1. <option> (Recommended)
+1. <option> (recommended)
 2. ...
 
 I recommend 1, because <reason, at most 10 words>.
 ```
 
-Do not repeat the page in words. If the user could not choose from it, the page is
-wrong, so redraw it.
-
-If you cannot show a page, send the problem in 2 sentences, and under each option 1
-line for its gain and 1 for its loss.
-
-Name a field, file or tool only if the user used the name first.
-
 **Done when:** the user has chosen, answered in their own words or skipped it.
 
 ### 4. Follow the user
 
-- **They ask what something means:** the page failed. Show a simpler case and ask
-  again under the same number.
+- **They ask what something means:** the explanation failed. Show a simpler case and
+  ask again under the same number.
+- **They say "pokaż":** keep the same number, case and options. Show them on a
+  page without recording a choice. If you cannot open it, stay in chat.
 - **They want to skip, go back or look closer:** do it. After going back, ask again
   about every later decision that relied on the changed answer.
 - **They accept all the remaining recommendations:** apply them and go to step 5.
