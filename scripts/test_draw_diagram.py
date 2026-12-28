@@ -148,7 +148,16 @@ class LabelRows(unittest.TestCase):
         drawn = chrome.fit_rows(f"participant W as {name}", flowchart=False)
         rows = drawn.split(" as ")[1].split("<br/>")
         self.assertGreater(len(rows), 1)
-        self.assertEqual("".join(rows).replace(" ", ""), name.replace(" ", ""))
+        self.assertEqual("".join(rows).replace(" ", ""), "Weatherprogram#40;weather-logging#41;")
+
+
+    def test_signs_that_mermaid_reads_as_syntax_become_codes(self) -> None:
+        text = "participant A as Page\nopt ticket #158\nA->>A: Save; commit\nend"
+        drawn = chrome.fit_rows(text, flowchart=False)
+        self.assertIn("opt ticket #35;158", drawn)
+        self.assertIn("Save#59; commit", drawn)
+        arrow = chrome.fit_rows('A["a"] -->|main(args)| B["b"]', flowchart=True)
+        self.assertIn("|main#40;args#41;|", arrow)
 
 
 class Road(unittest.TestCase):
