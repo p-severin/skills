@@ -7,8 +7,9 @@ from Pi, Claude Code and Codex, find the shared cause, make one change, and let
 the user compare old and new on another task.
 
 - `scripts/find_uses.py` lists the uses with the user's next messages.
-- `assets/comparison.html` shows complete outputs side by side. The user picks,
-  and the agent no longer fills in a verdict table.
+- `assets/comparison.html` shows unedited outputs side by side, short enough to
+  judge in under 1 minute. The user picks, and the agent no longer fills in a
+  verdict table.
 - A remark that would help in only one case goes to the notes, not to the skill.
 - Modes A and B are gone.
 

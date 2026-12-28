@@ -136,10 +136,13 @@ one. The task that revealed the problem only proves that this one case is fixed.
    fresh agent. One run cannot separate the change from chance. Compare "without
    the skill" and "with the skill" instead when the question is whether to delete
    it.
-2. Fill in a copy of `assets/comparison.html` and open it in the user's browser.
-   Put in complete, unedited outputs, in the form the user would receive them.
-   Always show run 1 open, because choosing the pair would mean choosing the
-   winner.
+2. Fill in a copy of `assets/comparison.html` and open it in the user's browser. They
+   must be able to judge it in under 1 minute, because they skip a wall of text and
+   then nobody has judged anything. Put in unedited outputs, in the form the user
+   would receive them. If an output is long, show only the first part the user would
+   react to, such as 1 question or 1 screen, and take the same part from both
+   versions. Always show run 1 open and the other runs closed, because choosing the
+   pair would mean choosing the winner.
 3. In chat, give the path and ask which one they prefer and what bothers them in
    the other. Then wait. The user is the only judge: leave out scores, a winner
    and defects you noticed, because these steer the choice.
