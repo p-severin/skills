@@ -2,7 +2,7 @@
 name: draw-diagram
 description: "Use when the user asks for a diagram, flowchart, architecture drawing, mind map or a picture of how something works, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Draw Diagram
@@ -198,6 +198,8 @@ reader then knows what to look for.
 - The first run downloads Mermaid through `npm` and needs a network. Later
   runs work offline. Steps and messages need Chrome or Chromium, and every
   preview does too. Set `CHROME_PATH` when the script cannot find it.
+  On Linux, run the script as a normal user, because Chrome refuses to start as
+  root.
 - A comment such as "I did not understand this arrow" asks you to fix that
   arrow. Keep the layout and the other paths.
 - GitHub and Obsidian also draw a `mermaid` block, but with their own style,

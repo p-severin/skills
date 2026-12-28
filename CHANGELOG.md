@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.15.1
+
+`draw-diagram` no longer turns off the protection of Chrome when root runs it.
+
 ## 8.15.0
 
 `draw-diagram` draws pictures of how something works, not only boxes and arrows.
