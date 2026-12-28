@@ -2,7 +2,7 @@
 name: draw-diagram
 description: "Use when the user asks for a diagram, flowchart, architecture drawing, mind map or a picture of how something works, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants."
 metadata:
-  version: "1.1.1"
+  version: "1.3.0"
 ---
 
 # Draw Diagram
@@ -31,15 +31,20 @@ For general knowledge, plan a `note` that says the example is illustrative.
 
 ```text
 What does the question ask?
-├── What is it made of, how does it work inside,
+├── How does it work, what is it made of,
 │   or why is one better than the other?          → picture
 ├── What happens next, or what do I do when...?     → steps
-├── Who asks whom during one operation?             → messages
+├── Who sends what to whom, asked in these words?   → messages
 ├── Which part passes what to which part?           → steps, parts as boxes,
 │                                                     the passed thing on arrows
 ├── How do ideas influence each other?              → map
 └── What belongs to which category?                 → no diagram, write a list
 ```
+
+"How does e-mail work?" asks for a picture, although servers send messages in it.
+The reader wants to see the idea, and a list of messages looks like text. Draw
+messages when the user asks for the exchange itself: "who talks to whom", "which
+requests are sent" or "sequence diagram".
 
 For a picture, read [references/pictures.md](references/pictures.md) and use it
 in place of step 3. When a topic has both a mechanism and conditions, draw the

@@ -1,10 +1,16 @@
 # Changelog
 
+## 8.17.0
+
+`draw-diagram` answers "how does it work" with a picture instead of messages.
+
+## 8.16.1
+
+`draw-diagram` reports every object that covers a text in a picture.
+
 ## 8.16.0
 
-`skill-refine` runs each variant 3 times, shows the complete outputs and lets
-the user pick before it lists what it noticed. The catalog has 39 skills and
-1 plugin.
+`draw-diagram` lines up the labels in pictures and names objects that look alike.
 
 ## 8.15.1
 

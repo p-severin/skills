@@ -152,13 +152,13 @@ class Pictures(unittest.TestCase):
 
     def test_draws_every_example_from_the_guide(self) -> None:
         examples = re.findall(r"```python\n(.+?)```", self.GUIDE, re.S)
-        self.assertEqual(len(examples), 2)
+        self.assertEqual(len(examples), 3)
         for example in examples:
             svg = self.draw(example)
             self.assertLessEqual(draw_diagram.size(svg)[0], draw_diagram.MAX_WIDTH)
 
     def test_guide_names_every_object(self) -> None:
-        inner = {"check", "svg"}
+        inner = {"align", "check", "svg"}
         objects = {name for name in vars(scene.Scene) | vars(canvas.Canvas) if not name.startswith("_")} - inner
         self.assertEqual(objects - set(re.findall(r"s\.(\w+)\(", self.GUIDE)), set())
 
@@ -174,9 +174,36 @@ class Pictures(unittest.TestCase):
         self.assert_problem('s.text(0, 0, "one")\ns.rect(0, 0, 80, 40, "gray")', "covers")
         self.assert_problem('s.block(0, 0, 40, 40, "blue", "library")', "does not fit")
 
+    def test_reports_a_sheet_that_covers_a_text(self) -> None:
+        self.assert_problem('s.text(0, 0, "address")\ns.sheet(56, 0, "yellow")', "covers 'address'")
+        self.assert_problem('s.text(0, 0, "address")\ns.rect(0, 7, 200, 5, "gray")', "covers 'address'")
+        self.draw('s.text(0, 0, "address")\ns.sheet(80, 0, "yellow")')
+
     def test_reports_too_many_words(self) -> None:
         self.assert_problem('for i in range(31):\n    s.text(0, i * 30, "two words")', "62 words")
         self.assert_problem('s.text(0, 0, "a label that is far too long")', "longer than 6")
+
+    def test_an_address_is_one_word(self) -> None:
+        self.draw('for i in range(16):\n    s.text(0, i * 30, "ask 203.0.113.7 shop.example")')
+        self.assert_problem('for i in range(31):\n    s.text(0, i * 30, "shop.example 203.0.113.7")', "62 words")
+
+    def heights(self, body: str) -> dict[str, str]:
+        rows = re.findall(r'<tspan x="[^"]+" y="([^"]+)">([^<]+)</tspan>', self.draw(body))
+        return {text: y for y, text in rows}
+
+    def test_names_in_one_row_stand_on_one_line(self) -> None:
+        heights = self.heights('s.server(0, 0, label="shop")\ns.screen(200, 0, label="you")\ns.sheet(400, 0, label="order")')
+        self.assertEqual(len(set(heights.values())), 1, heights)
+
+    def test_names_in_different_rows_stay_apart(self) -> None:
+        heights = self.heights('s.server(0, 0, label="shop")\ns.server(200, 40, label="bank")')
+        self.assertEqual(len(set(heights.values())), 2, heights)
+
+    def test_reports_an_object_that_covers_a_moved_name(self) -> None:
+        self.assert_problem('s.sheet(0, 0, label="order")\ns.rect(0, 74, 60, 14, "gray")\ns.screen(200, 0, label="you")', "covers 'order'")
+
+    def test_scene_title_starts_at_x(self) -> None:
+        self.assertRegex(self.draw('s.title(40, 0, "You order")'), r'text-anchor="start"><tspan x="40.0"')
 
     def test_text_may_lie_on_an_object_above_a_line(self) -> None:
         self.draw('s.line([(-90, 0), (90, 0)])\ns.rect(0, 0, 80, 40, "gray")\ns.text(0, 0, "one")')

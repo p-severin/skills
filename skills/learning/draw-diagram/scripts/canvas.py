@@ -83,6 +83,19 @@ def within(at: Point, outline: list[Point]) -> bool:
     return hit
 
 
+def touches(rect: Rect, outline: list[Point]) -> bool:
+    """Tell if a closed outline lies on any part of a rectangle."""
+    if apart(rect, bounds([(x, y, x, y) for x, y in outline]), 0):
+        return False
+    left, top, right, low = rect
+    # A narrow object may lie between the corners, so test points all over.
+    columns = [x for x, _ in along([(left, 0), (right, 0)], 4)]
+    rows = [y for _, y in along([(0, top), (0, low)], 4)]
+    return any(within((x, y), outline) for x in columns for y in rows) or any(
+        inside(at, rect) for at in outline
+    )
+
+
 def smooth(points: list[Point]) -> list[Point]:
     """Bend a line softly through all points (Catmull-Rom)."""
     if len(points) < 3:
@@ -147,6 +160,7 @@ class Canvas:
         self.covered.append(bounds([(x, y, x, y) for x, y in points]))
         if opacity == 1:
             self.solids.append((points, color(fill, side)))
+            self._report_covered(points)
         way = "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
         edge = color(stroke) if stroke else color(fill, side)
         self.items.append(
@@ -185,8 +199,11 @@ class Canvas:
         self.lines = [
             [at for at in line if not inside(at, rect)] for line in self.lines
         ]
+        self._report_covered(corners)
+
+    def _report_covered(self, outline: list[Point]) -> None:
         for words, text in self.texts:
-            if not apart(words, rect, 0):
+            if touches(words, outline):
                 self.problems.append(
                     f"an object covers {text!r}. Draw the text after it"
                 )
@@ -291,8 +308,8 @@ class Canvas:
         self.items.append(self._text(x, y, text, size, color(ink), bold, code, align))
 
     def title(self, x: float, y: float, text: str) -> None:
-        """Name one scene of the picture."""
-        self.text(x, y, text, 21, bold=True)
+        """Name one scene of the picture. x is the left edge of the scene."""
+        self.text(x, y, text, 21, bold=True, align="start")
 
     def _text(
         self,
@@ -322,7 +339,8 @@ class Canvas:
     def check(self) -> list[str]:
         """Report what makes a picture hard to read: words and collisions."""
         problems = list(self.problems)
-        words = [re.findall(r"\w+", text) for _, text in self.texts]
+        # An address such as 203.0.113.7 is one word for the reader.
+        words = [re.findall(r"\S*\w\S*", text) for _, text in self.texts]
         if (total := sum(map(len, words))) > MAX_WORDS:
             problems.append(
                 f"{total} words, the limit is {MAX_WORDS}. Show more with objects or leave a detail for the chat"
