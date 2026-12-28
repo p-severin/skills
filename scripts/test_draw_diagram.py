@@ -174,6 +174,11 @@ class Pictures(unittest.TestCase):
         self.assert_problem('s.text(0, 0, "one")\ns.rect(0, 0, 80, 40, "gray")', "covers")
         self.assert_problem('s.block(0, 0, 40, 40, "blue", "library")', "does not fit")
 
+    def test_reports_a_sheet_that_covers_a_text(self) -> None:
+        self.assert_problem('s.text(0, 0, "address")\ns.sheet(56, 0, "yellow")', "covers 'address'")
+        self.assert_problem('s.text(0, 0, "address")\ns.rect(0, 7, 200, 5, "gray")', "covers 'address'")
+        self.draw('s.text(0, 0, "address")\ns.sheet(80, 0, "yellow")')
+
     def test_reports_too_many_words(self) -> None:
         self.assert_problem('for i in range(31):\n    s.text(0, i * 30, "two words")', "62 words")
         self.assert_problem('s.text(0, 0, "a label that is far too long")', "longer than 6")

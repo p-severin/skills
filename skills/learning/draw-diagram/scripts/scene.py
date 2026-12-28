@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from canvas import DARK, INKS, MIN_SIZE, Canvas, color, within
-from svg import around, inside, text_height, text_width
+from canvas import DARK, INKS, MIN_SIZE, Canvas, color, touches
+from svg import around, text_height, text_width
 
 # Names closer than this belong to one row. Two rows of text need at least 20 px.
 SAME_ROW = 14
@@ -63,12 +63,7 @@ class Scene(Canvas):
             self.items[name.item] = self._text(
                 name.x, y, name.label, 16, color("ink"), True, False, "middle"
             )
-            corners = [(x, y) for x in (left, right) for y in rect[1::2]]
-            if any(
-                any(within(at, outline) for at in corners)
-                or any(inside(at, rect) for at in outline)
-                for outline, _ in self.solids[name.solids :]
-            ):
+            if any(touches(rect, outline) for outline, _ in self.solids[name.solids :]):
                 self.problems.append(
                     f"an object covers {text!r}. Leave more room under the row"
                 )

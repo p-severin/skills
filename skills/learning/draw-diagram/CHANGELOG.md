@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Report a sheet, a roof or another free shape that covers a text in a picture.
+
 ## 1.2.0
 
 - Put the labels of one row in a picture on one line.
