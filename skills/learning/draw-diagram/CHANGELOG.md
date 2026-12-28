@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+Draw only when the user asks for a diagram. A plain text sketch in chat took a
+quarter of the time and half the cost. In one trial per topic, readers understood
+it as well for a process and a concept map. For a conversation between systems
+the drawn diagram answered two more of five questions.
+
 ## 1.0.0
 
 Draw steps, messages and concept maps from one short text source. The script

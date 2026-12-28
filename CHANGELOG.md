@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.15.0
+
+`draw-diagram` starts only when the user asks for a diagram. Before, it also
+started by itself during longer explanations.
+
 ## 8.14.0
 
 Add `draw-diagram`. It draws steps, messages between participants and concept

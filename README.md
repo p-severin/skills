@@ -61,7 +61,7 @@ References explicitly. Each workflow reads shared references by path.
 | --- | --- |
 | [anki-flashcards](skills/learning/anki-flashcards/SKILL.md) | Use when the user wants flashcards from text, a file, or a URL, or wants those cards as an Anki .apkg deck. |
 | [create-flashcards](skills/learning/create-flashcards/SKILL.md) | Use when the user wants flashcards focused on what they need to remember and apply. |
-| [draw-diagram](skills/learning/draw-diagram/SKILL.md) | Use when the user asks for a diagram, flowchart, architecture drawing or mind map, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants. |
+| [draw-diagram](skills/learning/draw-diagram/SKILL.md) | Use when the user asks for a diagram, flowchart, architecture drawing or mind map. |
 | [explain](skills/learning/explain/SKILL.md) | Use when you want to understand a mechanism well enough to predict what happens in a new case. |
 | [kolbs-reflection](skills/learning/kolbs-reflection/SKILL.md) | Use when the user asks for a Kolb cycle reflection or a socratic pass through Experience, Reflection, Abstraction, and Experiment. |
 
