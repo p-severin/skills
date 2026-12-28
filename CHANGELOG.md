@@ -2,7 +2,7 @@
 
 ## 8.17.1
 
-`step-by-step` shows the whole route first and gives every option a gain and a loss.
+`step-by-step` shows the route first and draws each decision as a picture.
 
 ## 8.17.0
 

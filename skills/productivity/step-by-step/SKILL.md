@@ -9,9 +9,9 @@ metadata:
 
 ## Goal
 
-Lead the user through their decisions like a guide on a trail. They see the whole
-route first and say what interests them. At each stop they understand at once what
-the decision concerns and what every option gives and costs, without knowing the code.
+Lead the user through their decisions like a guide on a trail: show the road, let
+them say what interests them, and make each choice clear at a glance. They see what
+every option gives and costs in under 15 seconds, without knowing the code.
 
 ## Workflow
 
@@ -21,83 +21,94 @@ Look up facts yourself and ask only about choices. Collect every open choice in 
 task, then sort each one:
 
 ```text
-Did the user name this thing, or ask to go through it?     → stop on the route
-Does it contradict something the user said or decided?     → stop on the route
+Did the user name this thing, or ask to go through it?     → decision
+Does it contradict something the user said or decided?     → decision
 Do the options differ in what someone sees, gets, pays,
-waits for or can undo?                                     → stop on the route
-Are you unsure?                                            → stop on the route
+waits for or can undo?                                     → decision
+Are you unsure?                                            → decision
 None of these, only the code differs                       → small choice
 ```
 
-Put a stop after the stops it depends on. Order the rest the way things happen in the
-user's process, so that each stop starts where the previous one ended.
+Join decisions that one principle settles. "Does a parish office count as a church?"
+settles the address, the map pin and the route, so it is 1 decision and not 3.
 
-**Done when:** every open choice is a stop or a small choice.
+Put a decision after the ones it depends on. Order the rest the way things happen in
+the user's process, so that each starts where the previous one ended.
+
+**Done when:** every open choice is a decision or a small choice.
 
 ### 2. Show the route and wait
 
-Send this before the first decision, in the user's language:
+Send at most 80 words, in the user's language:
 
 ```text
-<What we are deciding and what works today, in 1-2 sentences.>
+<What we are deciding, in 1 sentence.>
 
-Decisions, in order:
-1. <question in everyday words>
+1. <question, at most 8 words>
 2. ...
 
-Small choices. I will do this unless you want to discuss any of them:
-- <what it is>: <what I will do>
+I will do this myself unless you object:
+- <small choice and what I will do, at most 10 words>
 
-What should we add, skip or start with?
+What should we skip, add or start with?
 ```
 
-List every small choice, because the user cannot take back a decision they never
-saw. If a new one appears later, put it under the next decision in the same form.
+- Show at most 5 decisions. If there are more, show the first 5 and say how many
+  come later.
+- Name every small choice, because the user cannot take back a decision they never
+  saw. If there are more than 5, write the full list to a file and give the number
+  and the path.
 
-**Done when:** the user has answered. A small choice they pick becomes a stop.
+**Done when:** the user has answered. A small choice they pick becomes a decision.
 
-### 3. Present one decision per turn
+### 3. Show one decision per turn as a picture
 
-Ask 1 question per call of the interactive question tool, with everything below
-inside the call. If there is no such tool, send the same text in chat and wait.
+Draw it with the `draw-diagram` skill, as a `picture`. The user compares two
+drawings in seconds, while the same content in sentences takes minutes.
+
+- The title is the question. Each option is one scene, side by side, with the same
+  real case in every scene, so the only thing that differs is the result.
+- Draw what happens to the person or thing in the case: the pin on the wrong
+  house, the Mass that is gone. Do not draw files, fields or tables.
+- The scene title is the option, named by its result: "Pin on the church".
+- Take the case from real data, a log or the product. If it is made up, say so in
+  the `note`.
+
+Open the picture for the user. Then ask with the interactive question tool, or in
+chat if there is none. Pass 1 question per call and at most 50 words in total:
 
 ```text
-Decision 2/5: <question in everyday words>
-Where we are: <which part of the whole this is and what that part does>
-What happens: <one real case: what goes in, what comes out, why that is a problem>
+Decision 2/5: <question, at most 10 words>
 
-1. <result of the option> (Recommended)
-   + <what the user gains>
-   - <what the user loses or risks>
+1. <result> (Recommended)
+   + <gain, at most 6 words>
+   - <loss, at most 6 words>
 2. ...
-
-I recommend 1, because <one reason that matters to the user>.
 ```
 
-- Offer 2-4 options. Every option needs a gain and a loss, also the recommended one.
-  An option that only wins hides something from the user.
-- Name an option by its result, such as "Keep the days apart", because the user picks
-  a result and not a mechanism.
-- Take the case from real data, a log or the product. If none exists, say that the
-  case is made up.
-- Describe a field, file, function or tool by what it does. Use its name only if the
-  user used it first.
+Offer 2 or 3 options. Give each one a gain and a loss, also the recommended one. Do
+not describe the picture, repeat it or add background. If the user could not choose
+from the picture and these lines, the picture is wrong, so redraw it. More text does
+not repair it.
 
-Before sending, read it as someone who has never seen the project. If they could not
-say what changes for them under each option, rewrite it.
+If you cannot draw, send the same lines with one sentence above them: the real case
+and what goes wrong in it.
+
+Name a field, file or tool only if the user used the name first.
 
 **Done when:** the user has chosen, answered in their own words or skipped it.
 
 ### 4. Follow the user
 
-- **They ask what something means:** the description failed. Explain it on a simpler
-  real case, then ask the same decision again under the same number.
-- **They want to skip, go back, or look closer:** do it. After going back, ask again
+- **They ask what something means:** the picture failed. Draw a simpler case and ask
+  again under the same number.
+- **They want to skip, go back or look closer:** do it. After going back, ask again
   about every later decision that relied on the changed answer.
 - **They accept all the remaining recommendations:** apply them and go to step 5.
-- **Their answer removes or adds a stop:** say so in one sentence and update the count.
+- **Their answer removes or adds a decision or a small choice:** say so in one line
+  above the next question.
 
-Repeat steps 3 and 4 until no stop is left.
+Repeat steps 3 and 4 until no decision is left.
 
 ### 5. Sum up
 
@@ -107,42 +118,15 @@ You decided:
 
 I decided:
 - <small choice>: <what I will do>
-
-Skipped: <decision, or leave this line out>
 ```
 
-Then continue with the task.
+One line each. Add "Skipped:" if the user skipped any. Then continue with the task.
 
-**Done when:** every stop and every small choice is in the summary.
-
-## Example
-
-A decision about a program that collects Mass times:
-
-```text
-Decision 1/3: Should the same hour on two days count as two Masses?
-Where we are: the program has downloaded a parish website and picks out the
-parts with Mass times.
-What happens: the website says "Sunday 10:00" and "Friday 10:00". The program
-treated them as one entry and gave both to Friday, so the Sunday Mass is gone.
-
-1. Keep the days apart (Recommended)
-   + the Sunday Mass stays on the map
-   - every website takes slightly longer to process
-2. Leave it as it is
-   + no extra processing
-   - days will still be mixed up
-
-I recommend 1, because a missing Mass can send someone to a closed church.
-```
-
-The same decision asked badly: "The scraper treated both chunks as identical. What
-should it compare: text with context, or text only?" The user replied: "In the context
-of what is this question?"
+**Done when:** every decision and every small choice is in the summary.
 
 ## Gotchas
 
-- Question tools accept a list of questions. Pass 1, so the user decides one thing at
-  a time.
 - With only 1 decision, leave out the route and the counter, but still list the small
   choices under the question.
+- Details feel necessary to you because you have read the code. The user asks when
+  they want one, and an unread wall of text costs them the whole decision.
