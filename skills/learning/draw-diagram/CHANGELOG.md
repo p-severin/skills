@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+Add pictures. A Python source draws layers, belts, locks and other objects, so
+that a thing looks like what it is. The script checks the number of words, the
+contrast, and that nothing covers or crosses a text.
+
 ## 1.0.4
 
 Remove the empty band under the boxes of a frame with a long title. The first
@@ -12,7 +18,7 @@ and a map stopped with a Python traceback.
 
 ## 1.0.2
 
-Draw \`#\`, \`;\`, brackets and \`&\` as written. Before, "Close ticket #158" lost
+Draw `#`, `;`, brackets and `&` as written. Before, "Close ticket #158" lost
 its number in a message, and a semicolon or a bracket could stop the drawing.
 
 ## 1.0.1

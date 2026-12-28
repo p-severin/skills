@@ -10,9 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/learning/draw-diagram/scripts"))
 
+import canvas  # noqa: E402
 import chrome  # noqa: E402
 import concept_map  # noqa: E402
+import draw_diagram  # noqa: E402
 import road  # noqa: E402
+import scene  # noqa: E402
 import source  # noqa: E402
 
 
@@ -128,6 +131,61 @@ class ConceptMap(unittest.TestCase):
         diagram = read("map", 'A["Center"]', 'B["Lost"] -->|affects| A')
         with self.assertRaisesRegex(concept_map.LayoutError, "Point arrows away"):
             concept_map.draw(diagram, "x", 1200)
+
+
+class Pictures(unittest.TestCase):
+    GUIDE = (ROOT / "skills/learning/draw-diagram/references/pictures.md").read_text(encoding="utf-8")
+
+    def draw(self, body: str, title: str = "How does it work?") -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "picture.py")
+            path.write_text(f"# kind: picture\n# title: {title}\n{body}", encoding="utf-8")
+            diagram = source.read(path)
+            self.assertEqual(diagram.errors, [])
+            return draw_diagram.draw(diagram)
+
+    def assert_problem(self, body: str, text: str) -> None:
+        with self.assertRaisesRegex(canvas.PictureError, text):
+            self.draw(body)
+
+    def test_draws_every_example_from_the_guide(self) -> None:
+        examples = re.findall(r"```python\n(.+?)```", self.GUIDE, re.S)
+        self.assertEqual(len(examples), 2)
+        for example in examples:
+            svg = self.draw(example)
+            self.assertLessEqual(draw_diagram.size(svg)[0], draw_diagram.MAX_WIDTH)
+
+    def test_guide_names_every_object(self) -> None:
+        inner = {"check", "svg"}
+        objects = {name for name in vars(scene.Scene) | vars(canvas.Canvas) if not name.startswith("_")} - inner
+        self.assertEqual(objects - set(re.findall(r"s\.(\w+)\(", self.GUIDE)), set())
+
+    def test_every_object_draws(self) -> None:
+        for name in ("cube", "cylinder", "sheet", "screen", "phone", "server", "person", "cloud", "house", "parcel", "lock", "key"):
+            for tone in canvas.TONES:
+                self.assertIn("thing", self.draw(f's.{name}(0, 0, "{tone}", label="thing")'))
+
+    def test_reports_text_that_is_hard_to_read(self) -> None:
+        self.assert_problem('s.house(0, 0)\ns.text(0, -70, "Home")', "hard to read")
+        self.assert_problem('s.text(0, 0, "one")\ns.text(4, 4, "two")', "overlap")
+        self.assert_problem('s.text(0, 0, "one")\ns.line([(-50, 0), (50, 0)])', "crosses")
+        self.assert_problem('s.text(0, 0, "one")\ns.rect(0, 0, 80, 40, "gray")', "covers")
+        self.assert_problem('s.block(0, 0, 40, 40, "blue", "library")', "does not fit")
+
+    def test_reports_too_many_words(self) -> None:
+        self.assert_problem('for i in range(31):\n    s.text(0, i * 30, "two words")', "62 words")
+        self.assert_problem('s.text(0, 0, "a label that is far too long")', "longer than 6")
+
+    def test_text_may_lie_on_an_object_above_a_line(self) -> None:
+        self.draw('s.line([(-90, 0), (90, 0)])\ns.rect(0, 0, 80, 40, "gray")\ns.text(0, 0, "one")')
+
+    def test_reports_the_line_of_a_mistake(self) -> None:
+        self.assert_problem('s.cube(0, 0, "pink")', "line 3: unknown color 'pink'")
+
+    def test_moving_dots_stand_still_without_motion(self) -> None:
+        svg = self.draw("s.arrow([(0, 0), (300, 0)], moving=True)")
+        self.assertIn("prefers-reduced-motion:no-preference", svg)
+        self.assertIn("offset-distance:50%", svg)
 
 
 class Library(unittest.TestCase):
