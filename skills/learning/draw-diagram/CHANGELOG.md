@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Put the labels of one row in a picture on one line.
+- Start a scene title at `x` instead of centering it there. Before you redraw an
+  older picture, move `x` of each `s.title` to the left edge of its scene.
+- Count an address such as 203.0.113.7 as one word.
+- Name each object when several look the same.
+
 ## 1.1.1
 
 Keep the protection of Chrome on for root. On Linux the script now asks you to

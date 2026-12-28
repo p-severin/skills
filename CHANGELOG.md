@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.16.0
+
+`draw-diagram` lines up the labels in pictures and names objects that look alike.
+
 ## 8.15.1
 
 `draw-diagram` no longer turns off the protection of Chrome when root runs it.

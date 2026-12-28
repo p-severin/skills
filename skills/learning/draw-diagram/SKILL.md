@@ -2,7 +2,7 @@
 name: draw-diagram
 description: "Use when the user asks for a diagram, flowchart, architecture drawing, mind map or a picture of how something works, or when an explanation links 4 or more elements through a branch, a loop or 3 or more participants."
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Draw Diagram

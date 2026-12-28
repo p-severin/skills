@@ -2,18 +2,76 @@
 
 from __future__ import annotations
 
-from canvas import DARK, INKS, MIN_SIZE, Canvas, color
-from svg import around, text_height, text_width
+from dataclasses import dataclass
+
+from canvas import DARK, INKS, MIN_SIZE, Canvas, color, within
+from svg import around, inside, text_height, text_width
+
+# Names closer than this belong to one row. Two rows of text need at least 20 px.
+SAME_ROW = 14
+
+
+@dataclass
+class Name:
+    """A label under an object, with its place in the lists of the canvas."""
+
+    x: float
+    y: float
+    label: str
+    item: int
+    text: int
+    solids: int
 
 
 class Scene(Canvas):
     """A canvas with ready objects."""
 
+    def __init__(self, unique: str) -> None:
+        super().__init__(unique)
+        self._names: list[Name] = []
+
     # Objects. The label goes under the object, or on its front when the object has one.
 
     def _under(self, x: float, y: float, label: str) -> None:
         if label:
-            self.text(x, y + 16 + 10 * label.count("\n"), label, 16, bold=True)
+            y += 16
+            self._names.append(
+                Name(x, y, label, len(self.items), len(self.texts), len(self.solids))
+            )
+            self.text(x, y + 10 * label.count("\n"), label, 16, bold=True)
+
+    def align(self) -> None:
+        """Put the names of one row on one line, although the objects differ in height."""
+        row: list[Name] = []
+        for name in sorted(self._names, key=lambda name: name.y):
+            if row and name.y - row[0].y > SAME_ROW:
+                self._lower(row)
+                row = []
+            row.append(name)
+        self._lower(row)
+
+    def _lower(self, row: list[Name]) -> None:
+        for name in row:
+            down = row[-1].y - name.y
+            if not down:
+                continue
+            (left, top, right, low), text = self.texts[name.text]
+            rect = (left, top + down, right, low + down)
+            self.texts[name.text] = (rect, text)
+            self.covered.append(rect)
+            y = row[-1].y + 10 * name.label.count("\n")
+            self.items[name.item] = self._text(
+                name.x, y, name.label, 16, color("ink"), True, False, "middle"
+            )
+            corners = [(x, y) for x in (left, right) for y in rect[1::2]]
+            if any(
+                any(within(at, outline) for at in corners)
+                or any(inside(at, rect) for at in outline)
+                for outline, _ in self.solids[name.solids :]
+            ):
+                self.problems.append(
+                    f"an object covers {text!r}. Leave more room under the row"
+                )
 
     def block(
         self,
