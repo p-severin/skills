@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.18.1
+
+`step-by-step` asks in chat. It opens a page for visual comparisons or on request.
+
 ## 8.18.0
 
 `skill-refine` improves a skill in a loop: goal, real uses and complaints, shared
