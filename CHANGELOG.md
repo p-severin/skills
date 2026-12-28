@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.15.1
+
+`draw-diagram` breaks long labels into rows instead of rejecting the diagram.
+
 ## 8.15.0
 
 `draw-diagram` starts only when the user asks for a diagram. Before, it also

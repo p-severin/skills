@@ -129,7 +129,7 @@ def main() -> int:
         for d, svg in zip(diagrams, pictures, strict=True):
             if size(svg)[0] > MAX_WIDTH:
                 problems.append(
-                    f"{d.path}: {size(svg)[0]} px wide, the limit is {MAX_WIDTH}. Shorten labels or split"
+                    f"{d.path}: {size(svg)[0]} px wide, the limit is {MAX_WIDTH}. Split into diagrams with one question each, a shorter label may lose a condition"
                 )
         if problems:
             print("\n".join(problems))

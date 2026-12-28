@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+Break long arrow labels, messages and participant names into rows. Before, they
+widened the picture past the limit, and agents shortened them until a condition
+was lost.
+
 ## 1.1.0
 
 Draw only when the user asks for a diagram. A plain text sketch in chat took a

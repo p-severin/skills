@@ -2,7 +2,7 @@
 name: draw-diagram
 description: "Use when the user asks for a diagram, flowchart, architecture drawing or mind map."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Draw Diagram
@@ -140,9 +140,10 @@ python3 scripts/draw_diagram.py <name>.mmd [<name>.mmd ...]
 ```
 
 The path is relative to this skill. The script checks the sources and prints
-the paths of a page and a `preview.png`. If it reports more than 12 boxes,
-split by question, for example the normal course and the failures. Pass all
-files at once and they share one page.
+the paths of a page and a `preview.png`. If it reports more than 12 boxes
+or too much width, split by question, for example the normal course and the
+failures. A label cut to save width can drop the condition the reader needs.
+Pass all files at once and they share one page.
 
 **Done when:** the script exits with 0.
 
