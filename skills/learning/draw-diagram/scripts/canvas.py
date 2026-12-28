@@ -291,8 +291,8 @@ class Canvas:
         self.items.append(self._text(x, y, text, size, color(ink), bold, code, align))
 
     def title(self, x: float, y: float, text: str) -> None:
-        """Name one scene of the picture."""
-        self.text(x, y, text, 21, bold=True)
+        """Name one scene of the picture. x is the left edge of the scene."""
+        self.text(x, y, text, 21, bold=True, align="start")
 
     def _text(
         self,
@@ -322,7 +322,8 @@ class Canvas:
     def check(self) -> list[str]:
         """Report what makes a picture hard to read: words and collisions."""
         problems = list(self.problems)
-        words = [re.findall(r"\w+", text) for _, text in self.texts]
+        # An address such as 203.0.113.7 is one word for the reader.
+        words = [re.findall(r"\S*\w\S*", text) for _, text in self.texts]
         if (total := sum(map(len, words))) > MAX_WORDS:
             problems.append(
                 f"{total} words, the limit is {MAX_WORDS}. Show more with objects or leave a detail for the chat"

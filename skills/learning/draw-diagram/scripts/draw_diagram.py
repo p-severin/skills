@@ -58,6 +58,7 @@ def picture(diagram: source.Diagram, unique: str) -> str:
         raise canvas.PictureError(f"{diagram.path}: {line}{error}") from error
     if not s.items:
         raise canvas.PictureError(f"{diagram.path}: the picture is empty")
+    s.align()
     if problems := s.check():
         raise canvas.PictureError(
             "\n".join(f"{diagram.path}: {problem}" for problem in problems)

@@ -32,6 +32,9 @@ Ask what the reader must *see* to answer the title question:
 - Label a thing with its name. Put explanations in the chat, because a picture
   full of sentences reads like text. The script allows 60 words, and a good
   picture needs about 30.
+- When objects look the same, name each one, and put what it says in a second
+  row. Beside "knows the bank" the reader still asks whose server it is. "Payment
+  company" with "ask the bank" under it answers that.
 - Leave out decoration. An object that you can remove without changing the
   answer hides the ones that matter.
 
@@ -67,6 +70,7 @@ Something that waits and moves:
 # kind: picture
 # title: What does a queue do when too many orders arrive?
 # note: The number of orders is an example.
+s.title(2, 0, "Orders wait in line")
 for x, y in ((20, 70), (62, 112), (22, 156), (78, 60), (74, 170)):
     s.parcel(x, y, "yellow", 36)
 s.arrow([(110, 115), (150, 115)])
@@ -74,9 +78,19 @@ s.rect(316, 144, 308, 20, "gray", 2, 10)
 for x in (190, 246, 302, 358, 414):
     s.parcel(x, 112, "yellow", 40)
 s.line([(170, 182), (460, 182)], "yellow", 3, side=2, tip=True, moving=True)
-s.text(316, 212, "orders wait in line", 16, "quiet", bold=True)
 s.arrow([(482, 112), (522, 112)])
 s.server(578, 112, "green", 84, "one at a time")
+```
+
+Servers that look the same, each with its name and its answer:
+
+```python
+# kind: picture
+# title: Who decides about your card payment?
+for y, who, answer in ((40, "payment company", "ask the bank"), (160, "your bank", "approved")):
+    s.server(42, y, "navy")
+    s.text(104, y - 13, who, bold=True, align="start")
+    s.text(104, y + 13, answer, ink="quiet", align="start")
 ```
 
 ### Objects
@@ -100,7 +114,7 @@ Tones: `navy`, `blue`, `yellow`, `green`, `red`, `gray`. Inks for text and lines
 | Task, message or package | `s.parcel(x, y, tone, size=44, label="")` |
 | Lock and key | `s.lock(x, y, tone, size=48, open_=False, label="")`, `s.key(x, y, tone, size=64, label="")` |
 | Good and bad result | `s.tick(x, y, size=24)`, `s.cross(x, y, size=22)` |
-| Scene title | `s.title(x, y, text)` |
+| Scene title, `x` is the left edge of the scene | `s.title(x, y, text)` |
 | Text, `y` is its middle | `s.text(x, y, text, size=16, ink="ink", bold=False, code=False, align="middle")` |
 | Arrow and line through points | `s.arrow(points, ink, width=2.5)`, `s.line(points, ink, width=2.5, tip=False)` |
 | Anything else | `s.shape(points, fill)`, `s.rect(x, y, w, h, fill)`, `s.circle(x, y, r, fill)` |
@@ -108,6 +122,7 @@ Tones: `navy`, `blue`, `yellow`, `green`, `red`, `gray`. Inks for text and lines
 Leave room around these, because they reach past their `w` or `h`: a laptop is
 1.24 `w` wide, a house roof is 1.16 `w` wide and adds 0.36 `w` on top, a person is
 0.68 `h` wide, a server is 80 px high. A label takes 26 px under its object.
+The script moves the labels of one row down to the lowest one, by at most 14 px.
 
 Lines bend softly through their points. Add `square=True` for straight corners,
 `dashed=True` for what is gone or only planned, and `moving=True` for what keeps
