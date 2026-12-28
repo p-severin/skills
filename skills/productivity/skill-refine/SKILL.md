@@ -75,7 +75,7 @@ Apply approved edits cleanly:
 
 ## Comparison Format
 
-Build one local HTML page and open it in the user's browser. When every output is text of at most 15 lines, paste the same blocks into chat instead. Repeat this block for each prompt:
+Always build one local HTML page and open it in the user's browser, also for short text, because chat cannot show and hide the other runs. Repeat this block for each prompt:
 
 ```text
 Prompt: <exact prompt>
@@ -84,14 +84,15 @@ Prompt: <exact prompt>
 <complete, unedited output>        <complete, unedited output>
 <run time, tokens>                 <run time, tokens>
 
-[collapsed] Runs 2 and 3, in the same two columns
+▸ Run 2   <click to show or hide the same two columns>
+▸ Run 3   <click to show or hide the same two columns>
 ```
 
 - Always show run 1 of each variant open. Picking the pair after reading the outputs would let the agent choose the winner.
-- In chat, give the file paths of runs 2 and 3, because chat cannot collapse text.
+- Put each of runs 2 and 3 in its own closed `<details>` element with the complete outputs inside. A file path makes the user leave the page to compare.
 - Show each output in the form the user would receive it: display an image, render a page, keep terminal text in a monospaced font. A summary of an output hides what the user has to judge.
 - Label the columns "Old" and "New" when comparing two versions of a skill.
-- When you build a page, write in chat only its path, the question from step 2 and that the observations follow the pick.
+- In chat, write only the path of the page, the question from step 2 and that the observations follow the pick.
 
 ## Review Format
 
