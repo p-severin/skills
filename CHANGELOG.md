@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.15.0
+
+`skill-refine` shows both outputs side by side and leaves the verdict to the
+user. The catalog has 39 skills and 1 plugin.
+
 ## 8.14.4
 
 `draw-diagram` no longer leaves an empty band inside titled frames.

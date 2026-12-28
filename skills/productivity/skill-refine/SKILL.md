@@ -3,7 +3,7 @@ name: skill-refine
 description: "Use when auditing, testing, or improving an existing agent skill from feedback, traces, or a no-skill baseline."
 disable-model-invocation: true
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # Refine Skill
@@ -36,15 +36,15 @@ python3 ../skill-create/scripts/lint_skill.py <target-skill-dir>
 - **Mode B (Baseline Value Test)**: Run two fresh, isolated subagents (or clean sequential contexts if subagents are unavailable) on the exact same real user prompt:
   1. **Baseline run**: raw prompt with no skill loaded.
   2. **Skill run**: same prompt with the target skill loaded.
-  Inspect both outputs and both execution traces. Present the comparison using `## Comparison Format` below, then ask the user what they dislike and why.
+  3. **User's pick**: show both outputs using `## Comparison Format` below, ask which one the user prefers and what bothers them in the other, then stop and wait. The user judges the outputs: never score them, name a winner, or give them to another agent to judge. An agent's verdict measures the agent's taste, and changes built on it get reverted. Read both execution traces only to explain the user's pick.
 
-- **Done when**: every complaint, trace defect, or baseline delta is documented as concrete evidence.
+- **Done when**: Mode A: every complaint and trace defect is documented as concrete evidence. Mode B: the user has seen both complete outputs for every prompt and named their pick and reason. Until then, edit nothing and open no PR.
 
 ### 3. Diagnose value, goal, and root failure modes
 
 Evaluate the skill against `../skill-create/references/standards.md`:
 
-- **Value Gate**: Check whether the skill measurably beats the no-skill baseline on `## Goal`. If the baseline matches or beats the skill, recommend **deleting or merging** the skill rather than patching it.
+- **Value Gate**: The user's picks from Mode B decide whether the skill adds value. If the user picked the baseline or saw no difference on every prompt, recommend **deleting or merging** the skill rather than patching it. Without a Mode B run, report the value as untested.
 - **Goal and architecture challenge**: Check whether `## Goal` hides multiple aspects, mixes creation with review, lacks self-verification, or relies on LLM prose where a deterministic script in `scripts/` would be more reliable. When a stronger alternative exists, propose it explicitly.
 - **Root-cause mapping**: Map every evidence item and lint finding to a concrete failure mode: vague threshold, missing non-obvious *why*, missing inline gotcha, weak completion criterion, premature completion, poor pointer wording, missing progressive disclosure, duplication, environment cache, no-op sentence, sediment, or missing deterministic script.
 
@@ -67,20 +67,26 @@ Apply approved edits cleanly:
 
 1. Re-run `../skill-create/scripts/lint_skill.py <target-skill-dir>`.
 2. When working inside a repository with `scripts/validate_catalog.py`, read `../skill-create/references/repo-conventions.md`, update catalog/version files if required, and run `python3 scripts/validate_catalog.py`.
-3. When changes addressed a real failure or Mode B test, re-run the failing prompt in a fresh subagent and verify the defect no longer reproduces without regressions.
+3. When changes addressed a real failure or Mode B test, re-run the failing prompt in a fresh subagent. Check yourself only what a command can prove, such as a crash or a lint error. For everything else, show the old and new output using `## Comparison Format` and let the user decide whether the defect is gone.
 4. Repeat steps 3–5 until deterministic checks exit `0` and the user confirms the result meets `## Goal`.
 
-- **Done when**: deterministic validators exit `0` and the target failure no longer reproduces.
+- **Done when**: deterministic validators exit `0` and the user has confirmed that the target failure is gone.
 
 ## Comparison Format
 
-Always use this markdown table in Mode B:
+Build one local HTML page and open it in the user's browser. When every output is text of at most 15 lines, paste the same blocks into chat instead. Repeat this block for each prompt:
 
-| Dimension | Baseline (no skill) | With skill | Verdict |
-| --- | --- | --- | --- |
-| Meets `## Goal` | Concrete result | Concrete result | Better / Same / Worse |
-| Trace efficiency (detours, retries) | Observed steps | Observed steps | Better / Same / Worse |
-| Concrete defects | Observed defects | Observed defects | Better / Same / Worse |
+```text
+Prompt: <exact prompt>
+
+<left column: Without the skill>   <right column: With the skill>
+<complete, unedited output>        <complete, unedited output>
+<run time, tokens>                 <run time, tokens>
+```
+
+- Show each output in the form the user would receive it: display an image, render a page, keep terminal text in a monospaced font. A summary of an output hides what the user has to judge.
+- Label the columns "Old" and "New" when comparing two versions of a skill.
+- In chat, write only where the page is and the question from step 2.
 
 ## Review Format
 
