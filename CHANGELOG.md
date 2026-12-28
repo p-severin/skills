@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.14.4
+
+`draw-diagram` no longer leaves an empty band inside titled frames.
+
 ## 8.14.3
 
 `draw-diagram` reports an empty source instead of drawing a blank picture.
