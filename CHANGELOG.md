@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.14.0
+
+Add `draw-diagram`. It draws steps, messages between participants and concept
+maps from a short text source, as a page or an SVG file. The catalog has 39
+skills and 1 plugin.
+
 ## 8.13.0
 
 `plain-talk` adds per-session `/plain-talk on|off|toggle|status` in
