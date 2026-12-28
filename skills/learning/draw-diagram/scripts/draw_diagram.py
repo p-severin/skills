@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 
 import chrome  # noqa: E402
 import concept_map  # noqa: E402
+import road  # noqa: E402
 import source  # noqa: E402
 
 # Wider pictures shrink on a laptop until 16 px text is hard to read.
@@ -24,7 +25,7 @@ STYLE = """
 body{font:16px/1.5 system-ui,sans-serif;color:#142d40;background:#fff;margin:0 auto;width:min(1240px,94%);padding:28px 0 48px}
 section+section{margin-top:56px;padding-top:32px;border-top:1px solid #dfe6ea}
 h1{font-size:clamp(23px,3vw,30px);line-height:1.2;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
-p{margin:0;color:#435b6c;max-width:65ch}
+p{margin:0;color:#435b6c;max-width:70ch;text-wrap:pretty}
 figure{margin:20px 0 0;overflow-x:auto}
 svg{display:block;margin:auto;flex:none}
 """
@@ -38,9 +39,15 @@ def draw(diagram: source.Diagram) -> str:
     # Several diagrams share one page, so their ids must differ.
     unique = f"d{fingerprint(diagram)}"
     if diagram.kind == "map":
-        svg = concept_map.draw(diagram.boxes, diagram.links, unique, MAX_WIDTH)
+        svg = concept_map.draw(diagram, unique, MAX_WIDTH)
+    elif diagram.kind == "steps":
+        thick = [
+            i for i, (a, _, b) in enumerate(diagram.links) if (a, b) in diagram.main
+        ]
+        svg = road.draw(diagram, unique, MAX_WIDTH) if thick else None
+        svg = svg or chrome.mermaid(diagram.text, unique, thick)
     else:
-        svg = chrome.mermaid(diagram.text, unique, flowchart=diagram.kind == "steps")
+        svg = chrome.mermaid(diagram.text, unique)
     svg = re.sub(r'\srole="[^"]*"', "", svg, count=1)
     opening = f'<svg role="img" aria-label="{escape(diagram.title)}" data-source="{fingerprint(diagram)}"'
     return svg.replace("<svg", opening, 1)

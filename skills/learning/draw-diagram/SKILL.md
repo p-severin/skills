@@ -50,7 +50,8 @@ forces you to drop something from step 1.
 
 Save one `.mmd` file per diagram. The script accepts only the syntax below.
 
-**steps** run from top to bottom:
+**steps** run from top to bottom. For a slide, write `flowchart LR` and keep the
+main road at 6 steps or fewer, so the text stays large:
 
 ```text
 %% kind: steps
@@ -58,9 +59,9 @@ Save one `.mmd` file per diagram. The script accepts only the syntax below.
 %% note: Default settings.
 flowchart TD
  subgraph K["Agent checks the code"]
-  A["Local tests"] -->|passed| B["Code review"]
+  A["Local tests"] ==>|passed| B["Code review"]
  end
- B -->|approved| C["Agent prepares the merge"]
+ B ==>|approved| C["Agent prepares the merge"]
  B -->|reviewer has a question| D["Agent waits for your decision"]
  K -->|any check found an error| E["Has the agent already fixed the code twice?"]
  E -->|no| F["Agent fixes the code"]
@@ -71,6 +72,10 @@ flowchart TD
  class E ask
 ```
 
+- Draw the normal course with `==>`, as one road without branches from the first
+  box to the good end. The reader sees the usual answer first and the
+  exceptions beside it. Use only `-->` when no course is more normal than the
+  others, as in troubleshooting, because a thick arrow there looks like advice.
 - Write a condition as a full question in an `ask` box. An arrow labeled "2"
   left a reader unsure whether the second fix cancels the run.
 - When several steps share an outcome, put them in a `subgraph` and draw one
@@ -103,9 +108,15 @@ Use `->>` for a request and `-->>` for an answer.
 %% kind: map
 %% title: What does memory depend on?
 flowchart TD
- M["Memory"] -->|fades through| F["Forgetting"]
- M -->|grows through| R["Recall"]
- R -->|slows down| F
+ M["Memory"]
+ subgraph L["What you lose"]
+  M -->|fades through| F["Forgetting"]
+ end
+ subgraph K["What you keep"]
+  M ==>|grows through| R["Recall"]
+  R -->|needs| B["Breaks"]
+ end
+ R ==>|slows down| F
 ```
 
 - Each box names one concept in 1 to 3 words. Each arrow carries a verb, so
@@ -114,6 +125,11 @@ flowchart TD
 - Include at least one arrow between two branches. Without one the topic is
   a category tree, so go back to step 2.
 - Point arrows away from the center, at most two arrows deep.
+- Put the concepts in 2 to 4 `subgraph` areas when they form stages or parts of
+  the answer. Keep a branch and what grows from it in one area, and the center
+  outside. Skip areas when you can only name them "Other" or "Details".
+- Draw the arrows that answer the title question with `==>`, at most half of all
+  arrows. Read alone, they must give the short answer.
 
 **Done when:** every item from step 1 appears in a box or on an arrow.
 
@@ -134,7 +150,8 @@ files at once and they share one page.
 
 Open `preview.png`. The script cannot see whether the diagram is true.
 
-1. Answer the title question from the picture alone.
+1. Answer the title question from the picture alone, first from the thick
+   arrows and then from all of them.
 2. Follow each path from start to end and compare it with the source.
 3. Look for a label that could mean two things, an arrow that could belong
    to two boxes and an end that does not say who acts next.

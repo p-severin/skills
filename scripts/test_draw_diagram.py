@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/learning/draw-diagram/scripts"))
 
 import concept_map  # noqa: E402
+import road  # noqa: E402
 import source  # noqa: E402
 
 
@@ -64,29 +65,87 @@ class SourceRules(unittest.TestCase):
         self.assert_error(diagram, "needs a verb")
 
 
+    def test_main_road_must_not_branch(self) -> None:
+        self.assert_error(read("steps", 'A["a"] ==>|yes| B["b"]', 'A ==>|no| C["c"]'), "one road")
+        self.assertEqual(read("steps", 'A["a"] ==>|yes| B["b"]', 'A -->|no| C["c"]').errors, [])
+
+    def test_most_map_arrows_must_stay_thin(self) -> None:
+        self.assert_error(read("map", 'A["Memory"] ==>|needs| B["Sleep"]'), "none stands out")
+
+    def test_reports_an_empty_area(self) -> None:
+        lines = ['A["Memory"] -->|needs| B["Sleep"]', 'subgraph K["Night"]', "B", "end"]
+        self.assert_error(read("map", *lines), "no box is defined inside")
+
+    def test_two_arrows_between_the_same_boxes_must_merge(self) -> None:
+        self.assert_error(read("steps", 'A["a"] -->|x| B["b"]', "A -->|y| B"), "Merge them")
+
+
 class ConceptMap(unittest.TestCase):
+    def draw(self, *lines: str) -> str:
+        diagram = read("map", *lines)
+        self.assertEqual(diagram.errors, [])
+        return concept_map.draw(diagram, "x", 1200)
+
     def test_keeps_eleven_concepts_apart(self) -> None:
-        names = {"R": "Center"} | {f"N{i}": f"Concept {i}" for i in range(11)}
-        links = [("R", "affects", f"N{i}") for i in range(11)]
-        self.assertIn("Concept 10", concept_map.draw(names, links, "x", 1200))
+        lines = [f'R["Center"] -->|affects| N{i}["Concept {i}"]' for i in range(11)]
+        self.assertIn("Concept 10", self.draw(*lines))
 
     def test_draws_an_arrow_between_the_only_two_branches(self) -> None:
-        names = {"M": "Memory", "F": "Forgetting", "R": "Recall"}
-        links = [("M", "fades through", "F"), ("M", "grows through", "R"), ("R", "slows down", "F")]
-        self.assertIn("slows down", concept_map.draw(names, links, "x", 1200))
+        lines = ['M["Memory"] -->|fades through| F["Forgetting"]', 'M -->|grows through| R["Recall"]']
+        self.assertIn("slows down", self.draw(*lines, "R -->|slows down| F"))
 
-    def test_searches_for_an_arrangement_within_the_width(self) -> None:
-        names = {"N": "Learning", "C": "Goal", "W": "Connections", "P": "Recall", "O": "Preview of material"}
-        names |= {"T": "Notes", "L": "Gaps", "R": "Review", "F": "Flashcards"}
-        links = [("N", "prepares for", "C"), ("N", "builds", "W"), ("N", "is fixed through", "P"), ("C", "defines", "P")]
-        links += [("W", "are guessed in", "O"), ("W", "fill", "T"), ("P", "reveals", "L"), ("P", "schedules", "R")]
-        links += [("P", "for details uses", "F"), ("L", "point to weak", "W")]
-        width = re.search(r'width="(\d+)"', concept_map.draw(names, links, "x", 1200))
+    def test_places_areas_and_the_main_road_within_the_width(self) -> None:
+        picture = self.draw(
+            'N["Learning"]',
+            'subgraph Z["Understand"]',
+            'N ==>|builds| W["Connections"]',
+            'W -->|are guessed in| O["Preview of material"]',
+            'W -->|fill| T["Notes"]',
+            "end",
+            'subgraph S["Check"]',
+            'N ==>|is fixed through| P["Recall"]',
+            'P ==>|reveals| L["Gaps"]',
+            'P -->|schedules| R["Review"]',
+            'P -->|for details uses| F["Flashcards"]',
+            "end",
+            'subgraph U["Use"]',
+            'N -->|prepares for| C["Goal"]',
+            "end",
+            "C -->|defines| P",
+            "L ==>|point to weak| W",
+        )
+        width = re.search(r'width="(\d+)"', picture)
         self.assertLessEqual(int(width[1]) if width else 9999, 1200)
+        for title in ("Understand", "Check", "Use"):
+            self.assertIn(title, picture)
 
     def test_explains_an_unreachable_concept(self) -> None:
+        diagram = read("map", 'A["Center"]', 'B["Lost"] -->|affects| A')
         with self.assertRaisesRegex(concept_map.LayoutError, "Point arrows away"):
-            concept_map.draw({"A": "Center", "B": "Lost"}, [("B", "affects", "A")], "x", 1200)
+            concept_map.draw(diagram, "x", 1200)
+
+
+class Road(unittest.TestCase):
+    STEPS = (
+        'A["Order"] ==> B["Is it in stock?"]',
+        'B ==>|yes| C["Shop packs it"]',
+        'C ==> D["Courier delivers it"]',
+        'B -->|no| E["You choose another"]',
+        "E -->|new order| A",
+        "class B ask",
+    )
+
+    def test_draws_exits_beside_a_road_in_both_directions(self) -> None:
+        for down in (True, False):
+            diagram = read("steps", *self.STEPS)
+            self.assertEqual(diagram.errors, [])
+            diagram.down = down
+            picture = road.draw(diagram, "x", 1200) or ""
+            for text in ("Order", "new order", "another"):
+                self.assertIn(text, picture)
+
+    def test_leaves_a_drawing_that_is_too_wide_to_mermaid(self) -> None:
+        self.assertIsNone(road.draw(read("steps", *self.STEPS), "x", 200))
 
 
 if __name__ == "__main__":

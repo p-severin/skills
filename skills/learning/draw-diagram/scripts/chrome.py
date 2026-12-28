@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from svg import wrap
+
 MERMAID = "13.0.0"
 ESBUILD = "0.25.0"
 MACOS = (
@@ -30,19 +32,19 @@ THEME = {
     "layout": "elk",
     "theme": "base",
     "themeVariables": {
-        "primaryColor": "#eff5fa",
-        "primaryTextColor": "#132c40",
-        "primaryBorderColor": "#a9bcc9",
-        "lineColor": "#526779",
+        "primaryColor": "#e3edf5",
+        "primaryTextColor": "#16293a",
+        "primaryBorderColor": "#e3edf5",
+        "lineColor": "#4a6072",
         "edgeLabelBackground": "#ffffff",
-        "clusterBkg": "#f8fafc",
-        "clusterBorder": "#cfdae2",
-        "fontFamily": "Arial, sans-serif",
+        "clusterBkg": "#f3f7fa",
+        "clusterBorder": "#f3f7fa",
+        "fontFamily": "system-ui, Arial, sans-serif",
         "fontSize": "16px",
-        "actorBkg": "#eff5fa",
-        "actorBorder": "#a9bcc9",
-        "signalColor": "#526779",
-        "signalTextColor": "#132c40",
+        "actorBkg": "#e3edf5",
+        "actorBorder": "#e3edf5",
+        "signalColor": "#4a6072",
+        "signalTextColor": "#16293a",
     },
     "flowchart": {
         "nodeSpacing": 22,
@@ -54,9 +56,9 @@ THEME = {
     "sequence": {"mirrorActors": False, "messageFontSize": 16, "actorFontSize": 16},
 }
 CLASSES = """
-classDef ok fill:#def4ec,stroke:#4a907d,color:#125740
-classDef stop fill:#fff1db,stroke:#b17b35,color:#7a4500
-classDef ask fill:#ffffff,stroke:#466986,stroke-width:2px
+classDef ok fill:#17694c,stroke:#17694c,color:#ffffff
+classDef stop fill:#ffe3b3,stroke:#ffe3b3,color:#6b3900
+classDef ask fill:#ffffff,stroke:#16293a,stroke-width:1.5px
 """
 
 
@@ -141,10 +143,20 @@ def _library() -> Path:
     return bundle
 
 
-def mermaid(text: str, name: str, *, flowchart: bool) -> str:
-    """Return SVG drawn by Mermaid."""
+def mermaid(text: str, name: str, thick: list[int] | None = None) -> str:
+    """Return SVG drawn by Mermaid. In a flowchart, thick lists the main arrows."""
+    if thick is not None:
+        # Mermaid leaves single words in the last row, so break the rows here.
+        text = re.sub(
+            r'(?<=\[")[^"]+(?="\])',
+            lambda box: wrap(box[0], 16, 240).replace("\n", "<br/>"),
+            text,
+        )
+        text += CLASSES + "".join(
+            f"linkStyle {i} stroke:#17694c,stroke-width:4px\n" for i in thick
+        )
     # A "</script>" inside a label would otherwise end the script.
-    source = json.dumps(text + CLASSES if flowchart else text).replace("</", "<\\/")
+    source = json.dumps(text).replace("</", "<\\/")
     page = f"""<!doctype html><meta charset="utf-8"><body><script src="{_library().as_uri()}"></script><script>
 const encode = value => btoa(String.fromCharCode(...new TextEncoder().encode(value)))
 const answer = value => {{ document.body.innerHTML = '<pre>' + encode(JSON.stringify(value)) + '</pre>' }}
@@ -155,6 +167,11 @@ mermaid.render('{name}', {source}).then(({{svg}}) => {{
   element.setAttribute('width', Math.ceil(box.width)); element.setAttribute('height', Math.ceil(box.height))
   // Mermaid prints the keyword "alt" in the corner of a branch.
   element.querySelectorAll('.labelBox, .labelText').forEach(node => node.remove())
+  // Match the look of the maps and roads: plain words on arrows and rounded boxes.
+  element.querySelectorAll('rect').forEach(node => {{
+    if (node.getAttribute('rx') === '6') node.setAttribute('stroke', 'none')
+    else node.setAttribute('rx', node.closest('.cluster') ? 16 : 8)
+  }})
   // Slide and document editors cannot read CSS variables, so write the colors out.
   const values = getComputedStyle(element)
   const plain = text => text.replace(/var\\((--[\\w-]+)(?:,[^()]*)?\\)/g, (_, key) => values.getPropertyValue(key).trim().replaceAll('"', "'"))
