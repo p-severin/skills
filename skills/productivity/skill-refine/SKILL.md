@@ -76,11 +76,9 @@ the agent followed the rule and had the information it required. If the
 fault lies outside the skill, report it rather than adding a rule.
 
 Group gaps with the same cause. Find every place it occurs in the skill.
-Name two other tasks where it would do harm. If you can't, record the
-remark and leave the skill alone. A rule for one case gets in the way later.
 
-**Done when:** the notes link the cause to the original result, its place in
-the skill and two other tasks it affects.
+**Done when:** the notes link the cause to the original result and its place
+in the skill.
 
 ## 4. Propose one change
 
