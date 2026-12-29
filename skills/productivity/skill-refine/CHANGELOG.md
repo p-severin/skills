@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Replace the trial picker with a single familiar case: the problem, a
+  picture of the current result, a picture of the fix and a feedback question.
+- Check real results against the goal even without a complaint. When
+  feedback conflicts with the goal, ask whether to keep or change it.
+
 ## 2.0.0
 
 Improve a skill in a loop: agree on its goal, collect real uses and complaints
@@ -7,7 +14,7 @@ from Pi, Claude Code and Codex, find the shared cause, make one change, and let
 the user compare old and new on another task.
 
 - `scripts/find_uses.py` lists the uses with the user's next messages.
-- `assets/comparison.html` shows unedited outputs side by side, short enough to
+- The comparison page shows unedited outputs side by side, short enough to
   judge in under 1 minute. The user picks, and the agent no longer fills in a
   verdict table.
 - A remark that would help in only one case goes to the notes, not to the skill.

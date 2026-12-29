@@ -75,7 +75,7 @@ References explicitly. Each workflow reads shared references by path.
 | [obsidian-notes](skills/productivity/obsidian-notes/SKILL.md) | Use when the user wants notes found, created, edited, summarized, or organized in an Obsidian vault. |
 | [show-value](skills/productivity/show-value/SKILL.md) | Use when the user asks about practical value, gains, drawbacks, whether something is worth using, or which option to choose. |
 | [skill-create](skills/productivity/skill-create/SKILL.md) | Use when creating a new agent skill from notes, links, a real task, or project artifacts. |
-| [skill-refine](skills/productivity/skill-refine/SKILL.md) | Use when an existing skill gives results you are not happy with and you want to improve it. |
+| [skill-refine](skills/productivity/skill-refine/SKILL.md) | Use when you want to check how well an existing skill meets your goal and improve it. |
 | [step-by-step](skills/productivity/step-by-step/SKILL.md) | Use when a task has two or more open decisions, trade-offs, or recommendations to walk through with the user, or when the user asks to go step by step. |
 
 ## Plugins

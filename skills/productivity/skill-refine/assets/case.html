@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="LANGUAGE">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TASK</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #fbfaf7;
+        color: #162d40;
+        font: 400 1.125rem/1.45 system-ui, sans-serif;
+      }
+      main {
+        width: min(100%, 45rem);
+        min-width: 0;
+        padding: clamp(1.5rem, 4vh, 3rem) 1.25rem;
+        overflow-wrap: anywhere;
+      }
+      header, footer { text-align: center; text-wrap: balance; }
+      header p, h2 {
+        font-size: .94rem;
+        font-weight: 650;
+        margin: 0;
+        color: #526170;
+      }
+      h1 {
+        font: 600 clamp(2rem, 1rem + 3vw, 2.8rem)/1.07 Georgia, serif;
+        letter-spacing: -.035em;
+        margin: .35em auto .7em;
+        max-width: 27ch;
+      }
+      figure {
+        background: #fff;
+        margin: 0 0 1rem;
+        border: 1px solid #e1e3e1;
+        border-radius: 1.25rem;
+        box-shadow: 0 2px 3px #142a4005, 0 6px 20px #142a4005;
+        padding: 1.25rem;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 1.5rem;
+        align-items: center;
+      }
+      img, svg { display: block; width: 100%; height: auto; }
+      figcaption { text-wrap: pretty; }
+      figcaption p, blockquote { margin: .35rem 0 0; }
+      mark { background-color: #ffe4a8; color: inherit; }
+      footer { margin-top: 1.6rem; }
+      footer h2 { font-size: 1.3rem; color: inherit; letter-spacing: -.025em; }
+      footer p { margin: .3rem auto 0; color: #526170; font-size: 1rem; }
+      @media (max-width: 36rem) {
+        body { font-size: 1rem; }
+        main { padding: 1.25rem 1rem; }
+        figure { grid-template-columns: 1fr; gap: .75rem; text-align: center; padding: 1rem; }
+        img, svg { max-width: 14rem; margin-inline: auto; }
+        figcaption { text-wrap: balance; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>TASK</p>
+        <h1>PROBLEM</h1>
+      </header>
+      <figure>
+        <img src="current.svg" alt="CURRENT VISUAL DESCRIPTION">
+        <figcaption>
+          <h2>CURRENT LABEL</h2>
+          <blockquote>CURRENT EXCERPT</blockquote>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="revised.svg" alt="REVISED VISUAL DESCRIPTION">
+        <figcaption>
+          <h2>REVISED LABEL</h2>
+          <blockquote>REVISED EXCERPT</blockquote>
+        </figcaption>
+      </figure>
+      <footer>
+        <h2>FEEDBACK QUESTION</h2>
+        <p>HOW TO REPLY IN CHAT</p>
+      </footer>
+    </main>
+  </body>
+</html>

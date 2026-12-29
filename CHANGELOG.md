@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.24.0
+
+`skill-refine` (`3.0.0`) shows one fix on one conversation the user remembers
+instead of asking them to choose between trial outputs.
+
 ## 8.23.0
 
 `severin-principle-data-contracts` (`1.1.0`) audits all 4 boundary class roles

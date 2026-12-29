@@ -1,95 +1,88 @@
 ---
 name: skill-refine
-description: "Use when an existing skill gives results you are not happy with and you want to improve it."
+description: "Use when you want to check how well an existing skill meets your goal and improve it."
 disable-model-invocation: true
 metadata:
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # Refine Skill
 
 ## Goal
 
-Make one existing skill give results the user is happy with. Find what bothers
-them in real uses, fix the shared cause, and repeat until they accept the result
-on a new task.
+Find where a skill misses the user's goal, even if they never complained.
+Fix the cause and let them judge the corrected result in a conversation
+they remember.
 
-## The loop
+## 1. Agree on what success looks like
 
-```text
-1. Goal    agree on what the skill should give the user
-2. Act     collect real uses and ask what bothers the user
-3. Think   find the cause that those complaints share
-4. Adjust  show one change and apply it after approval
-5. Repeat  the user compares old and new on another task
-             accepted      → stop
-             rejected once → back to 3
-             rejected twice → back to 1, the goal is probably wrong
-```
+Check who owns the skill in its source repository. If it belongs to someone
+else, offer a personal copy first. An update could overwrite local edits.
 
-Keep notes in `~/.agents/skill-refine/<skill>.md`: the agreed goal, remarks that
-led to no change, and each change with the user's reaction. Read them first, so a
-new round does not repeat a rejected change. Session history can be deleted, the
-notes stay.
+Read the skill's files and `~/.agents/skill-refine/<skill>.md` if it exists.
+Keep the agreed goal, evidence, changes and reactions in these local notes.
+Check past rejections before proposing the same change.
 
-### 1. Agree on the goal
+Reuse a confirmed goal. Otherwise state what the user wants to do in one
+sentence and ask if that's right. Mention any difference from the skill's
+stated goal. Turn the agreed goal into a question the user can answer from
+one result, such as "Can you see what you gain and lose with each option?"
 
-Check first whose skill it is, for example with `git remote -v` in its folder. An
-update overwrites changes to someone else's skill. Name the owner and offer to
-make the user's own version instead.
+**At any step**, if feedback conflicts with the goal, show the conflict in
+the user's words. Ask whether to keep the goal or change it, then wait.
+"Less text" still allows gains and losses. "Leave out the losses" conflicts
+with that goal. If they keep it, resume with the original question. If they
+change it, update the notes and check the evidence against the new question.
 
-Read every file of the skill and its notes. Say in one sentence, in your own
-words, what the skill should give the user, and ask if that is right. Name the
-difference if the `## Goal` in the skill says something else. Polishing a detail
-before the goal is agreed costs the user several rounds.
+**Done when:** the notes hold a confirmed goal and the question that tests it.
 
-Skip the question if the notes hold a goal the user agreed to in an earlier round.
+## 2. Find the gap in a familiar task
 
-**Done when:** the user has confirmed the goal and it is in the notes.
-
-### 2. Collect real uses
+Start with the current conversation. From this skill's folder, run:
 
 ```bash
 python3 scripts/find_uses.py <skill>
 ```
 
-The path is relative to this skill. The script prints each session that used the
-skill in Pi, Claude Code or Codex, with the user's next messages and, from Pi, the
-answers they typed into question dialogs. Read all of them, because a complaint
-often comes several messages later and without keywords. For each complaint, open
-the log and read what the skill produced and which steps led there. If the log
-holds only prompts, the reason is missing, so leave it open and ask.
+The script finds candidate sessions in Pi, Claude Code and Codex. Read the
+follow-ups and typed answers. Check the log for actual use: a mention or
+a file read alone proves nothing. If the user works in another tool, ask
+where it keeps its history.
 
-Then show the user what you found, with their own words and the task, and ask
-what else bothers them. Ask also when you found nothing. If they work in another
-tool, ask where it keeps its history.
+For each real use, find the request, the result the user saw and the steps
+that led to it. Check the result against the goal question even if nobody
+complained. Separate what the result shows from what the user said. Only
+the user knows whether they understood or liked it. Mark missing results
+as unknown instead of guessing.
 
-**Done when:** the user has answered, and each complaint has a task, a quote and
-either the output or the note "output missing".
+Choose the gap that most obstructs the goal in this conversation. Otherwise
+use a case the user named or recently discussed. If the only evidence comes
+from older work, quote the request and check that they recognize it first.
+If they feel lost, return to their last clear request instead of introducing
+another example.
 
-### 3. Find the shared cause
+Show just that request and the part of the result that fell short. Ask what
+else bothered them. If you found no gap, ask what they would change. Stop
+without editing if neither of you finds one.
 
-A complaint shows a symptom. The cause is the first place where the skill told the
-agent to do the wrong thing, or left a decision open. Read the
-`principle-fix-root-causes` skill if it is installed.
+**Done when:** the user has responded and you can point to the gap in one
+familiar task. Keep that task through the final review.
 
-1. For each complaint, ask "why" until the answer is a line in the skill, a
-   missing line, or the way the skill is built.
-2. Join complaints that share an answer.
-3. Name at least 2 other tasks where the same cause would do harm. If you cannot,
-   write the remark in the notes and leave the skill alone. A rule for one case
-   helps once and gets in the way later.
-4. Search the skill for every other place with the same cause.
+## 3. Trace the cause
 
-Example: a user called a diagram of Docker "not visual enough". Adding a Docker
-example would fix one topic. The cause was that the skill knew only boxes and
-arrows, so every "how does it work" question would fail. The fix was a new kind
-of drawing.
+If installed, read the `principle-fix-root-causes` skill. Trace the gap back
+to the first wrong instruction, omission or design choice. Check whether
+the agent followed the rule and had the information it required. If the
+fault lies outside the skill, report it rather than adding a rule.
 
-**Done when:** you have one cause, its place in the skill, the complaints it
-explains and 2 other tasks it would harm.
+Group gaps with the same cause. Find every place it occurs in the skill.
+Name two other tasks where it would do harm. If you can't, record the
+remark and leave the skill alone. A rule for one case gets in the way later.
 
-### 4. Make one change
+**Done when:** the notes link the cause to the original result, its place in
+the skill and two other tasks it affects.
+
+## 4. Propose one change
 
 Choose the change from the cause:
 
@@ -102,7 +95,7 @@ What is the cause?
 ├── The agent redoes mechanical work         → move it to a script
 ├── The skill starts too often or too rarely → change how it is started
 ├── The goal is wrong                        → go back to step 1
-├── The agent does as well without the skill → delete it, after step 5 shows this
+├── The agent does as well without the skill → test deletion in step 5
 └── None of these                            → design a change and say why it fits
 ```
 
@@ -110,57 +103,79 @@ Look through the installed skills before you write new steps. Read
 `../skill-create/references/standards.md` before you edit, and
 `../skill-create/references/patterns.md` when you add a script.
 
-Show the change on one real task from step 2: what the skill does today, what it
-would do after, and what the user gives up. Recommend it and wait for approval.
-Make one change per round, because with two you cannot tell which one helped.
-Replace or delete the faulty line instead of adding an exception under it.
+On the same task, show what went wrong, why and how the response would
+change. Label the proposed response as a preview. State the cost and wait
+for approval. Keep the request to one question and at most 60 words. Use
+the page in step 6 if the difference needs a picture.
 
-After approval, keep a copy of the old version in a temporary folder, edit, and
-run:
+Save a temporary copy of the old skill. Replace the faulty instruction
+instead of adding exceptions. Fix one cause per round so you can tell what
+helped. Run this from the skill-refine folder:
 
 ```bash
 python3 ../skill-create/scripts/lint_skill.py <skill-folder>
 ```
 
-Read `../skill-create/references/repo-conventions.md` if the repository has
-`scripts/validate_catalog.py`.
+If the repository has `scripts/validate_catalog.py`, follow
+`../skill-create/references/repo-conventions.md` too.
 
-**Done when:** the approved change is in place and the checks exit with 0.
+**Done when:** the approved change is in place and the checks pass.
 
-### 5. Let the user compare
+## 5. Test privately
 
-Take a real task from the history that is not among the complaints, or ask for
-one. The task that revealed the problem only proves that this one case is fixed.
+Replay the familiar request with the revised skill. Keep the original inputs
+and capture the first response or screen that answers the goal question.
+If the result still misses the goal, revisit the cause before asking the
+user to review it.
 
-1. Run the old and the new version 3 times each on that exact task, every run in a
-   fresh agent. One run cannot separate the change from chance. Compare "without
-   the skill" and "with the skill" instead when the question is whether to delete
-   it.
-2. Fill in a copy of `assets/comparison.html` and open it in the user's browser. They
-   must be able to judge it in under 1 minute, because they skip a wall of text and
-   then nobody has judged anything. Put in unedited outputs, in the form the user
-   would receive them. If an output is long, show only the first part the user would
-   react to, such as 1 question or 1 screen, and take the same part from both
-   versions. Always show run 1 open and the other runs closed, because choosing the
-   pair would mean choosing the winner.
-3. In chat, give the path and ask which one they prefer and what bothers them in
-   the other. Then wait. The user is the only judge: leave out scores, a winner
-   and defects you noticed, because these steer the choice.
-4. After the choice, tell them at most 3 things that repeat across the runs and
-   that they could have missed, such as invented facts. Give a quote and a count,
-   for example "2 of 3 new, 0 of 3 old". Use the `draw-diagram` skill if it is
-   installed and the counts are easier to see than to read.
+Pick another real task before looking at trial outputs. On that same input,
+run each version three times in fresh agents, with permission for the cost.
+For a proposed deletion, compare with and without the skill instead.
+Give each run a copy. For the unassisted runs, disable skill lists and
+`AGENTS.md` and check the logs for accidental loads.
 
-Write the reaction in the notes and follow the loop. Publish the change only after
-the user accepts it.
+Check each result against the same goal. Keep runs, counts and supporting
+quotes in the notes. If a failure repeats, revisit the cause. If a test is
+blocked or declined, record what remains unverified and tell the user before
+they decide. A successful replay alone says nothing about other tasks.
 
-**Done when:** the user has accepted the result on the new task, or has told you
-to stop.
+**Done when:** you have the actual replay and have recorded what the separate
+test established or why it couldn't run.
+
+## 6. Show the change on one familiar case
+
+Copy `assets/case.html` to a temporary folder. Use the user's language and
+at most 60 visible words across four parts, in this order:
+
+1. **Problem.** Name the task. State where the skill failed the user and why.
+2. **Now.** Show the moment it went wrong in one small picture. Quote the
+   original fragment that shows the problem.
+3. **After.** Show that same moment with the fix. Keep the input and scale
+   constant so the user sees the difference. Quote the matching part of the
+   replay. Label a proposal as a preview until you have a real result.
+4. **Feedback.** Ask one question about whether the change meets the goal.
+   Tell the user how to accept it or explain what still bothers them in chat.
+
+For each picture, use the relevant crop of the actual result or draw a simple
+illustration of it. For text, highlight the decisive words in context. Use
+`draw-diagram` if installed when a relationship needs a diagram. Save both
+visuals beside the page, with descriptive alt text. A diagram of your testing
+process doesn't show the user what changes for them.
+
+Keep the centered, top-to-bottom layout. Escape quoted text. Check desktop and phone widths. Can you
+tell what failed and what changed from the pictures alone? Fix the page
+until the answer is clear in under a minute. Open it in the user's browser
+and collect the answer in chat. If the page is unavailable, show the same
+four parts in chat.
+
+Record their reaction. If they reject the result, ask what still gets in
+the way and return to step 3. After two rejections, recheck the goal with
+them. Publish only after they accept the result.
+
+**Done when:** the user accepts the correction or asks you to stop.
 
 ## Gotchas
 
-- An agent without the skill may still load it, because `AGENTS.md` or a skill
-  list names it. Turn both off for that run and check its log.
-- A run can edit the skill it tests. Give it a copy.
-- Silence, "ok" or "merge it" ends a task. It does not say that the user liked the
-  result.
+- "OK" or "merge it" may end a task without saying the result helped.
+- A dialog can return a paste placeholder instead of the user's words.
+  Ask them to paste the missing text directly in chat.
