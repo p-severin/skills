@@ -14,6 +14,13 @@ Find where a skill misses the user's goal, even if they never complained.
 Fix the cause and let them judge the corrected result in a conversation
 they remember.
 
+## Key rule
+
+The ideal version doesn't exist, but every round should come closer. Question
+the skill, your own recommendations and the user's decisions without being
+asked. A skill is close to ideal when nothing is left to remove and only the
+essential parts remain.
+
 ## 1. Agree on what success looks like
 
 Check who owns the skill in its source repository. If it belongs to someone
@@ -51,9 +58,15 @@ where it keeps its history.
 
 For each real use, find the request, the result the user saw and the steps
 that led to it. Check the result against the goal question even if nobody
-complained. Separate what the result shows from what the user said. Only
-the user knows whether they understood or liked it. Mark missing results
-as unknown instead of guessing.
+complained. Mark missing results as unknown instead of guessing.
+
+The user's decision is evidence, not proof. "Remove it" or "OK" tells you what
+they chose from what they were told, so check what the recommendation left
+out. Only they know whether they understood or liked it, so ask.
+
+Then question the skill itself, even if the result was good. Which part did
+nothing for this result? What would serve the goal better? A part that
+changes no result is a gap too.
 
 Choose the gap that most obstructs the goal in this conversation. Otherwise
 use a case the user named or recently discussed. If the only evidence comes
@@ -62,8 +75,8 @@ If they feel lost, return to their last clear request instead of introducing
 another example.
 
 Show just that request and the part of the result that fell short. Ask what
-else bothered them. If you found no gap, ask what they would change. Stop
-without editing if neither of you finds one.
+else bothered them. Stop without editing only if every part of the skill earns
+its place and neither of you finds a gap.
 
 **Done when:** the user has responded and you can point to the gap in one
 familiar task. Keep that task through the final review.
@@ -89,6 +102,7 @@ Choose the change from the cause:
 
 ```text
 What is the cause?
+├── A part changes no result                 → delete it
 ├── A rule is wrong, vague or missing        → change the rule or the step
 ├── Two jobs in one skill fail separately    → split it
 ├── Another skill already does this part     → use that skill, delete the copy
@@ -99,7 +113,9 @@ What is the cause?
 └── None of these                            → design a change and say why it fits
 ```
 
-Look through the installed skills before you write new steps. Read
+Delete, shorten or merge before you add, because each extra rule makes the
+others easier to miss. Look through the installed skills before you write new
+steps. Read
 `../skill-create/references/standards.md` before you edit, and
 `../skill-create/references/patterns.md` when you add a script.
 
@@ -218,6 +234,5 @@ and the notes hold the choice.
 
 ## Gotchas
 
-- "OK" or "merge it" may end a task without saying the result helped.
 - A dialog can return a paste placeholder instead of the user's words.
   Ask them to paste the missing text directly in chat.

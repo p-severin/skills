@@ -6,6 +6,8 @@
   steps, then the current result and the fix with what each gains and loses.
 - Open each aspect in its own Lavish tab. Answers and comments come straight
   back to the agent.
+- Question the skill, the agent's own recommendations and the user's decisions
+  without being asked. Remove every part that changes no result.
 - Check real results against the goal even without a complaint. When
   feedback conflicts with the goal, ask whether to keep or change it.
 - When a remark comes back after a fix, ask whether to keep improving or try
