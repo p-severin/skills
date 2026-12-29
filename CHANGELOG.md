@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.21.1
+
+`skill-create` no longer compares a new skill with an agent that does not have it.
+
 ## 8.21.0
 
 Add `severin-principle-data-contracts`. It designs Python module boundary contracts
