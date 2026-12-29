@@ -114,7 +114,9 @@ class PromptReminderTest(unittest.TestCase):
 
 
 
-LONG = "\n\n".join(f"Line {n}" for n in range(21))
+LONG = " ".join(f"word{n}" for n in range(181))
+EXACT_LIMIT = " ".join(f"word{n}" for n in range(180))
+VERTICAL_LIST = "Removed items:\n\n" + "\n".join(f"- Item{n}" for n in range(30))
 
 
 class LengthCheckTest(unittest.TestCase):
@@ -125,17 +127,49 @@ class LengthCheckTest(unittest.TestCase):
     def test_returns_an_overlong_answer(self) -> None:
         self.assertEqual(self.check(LONG), "block")
 
-    def test_accepts_twenty_lines(self) -> None:
-        self.assertEqual(self.check(LONG.replace("Line 20", "")), "")
+    def test_accepts_max_words_and_clean_vertical_lists(self) -> None:
+        self.assertEqual(self.check(EXACT_LIMIT), "")
+        self.assertEqual(self.check(VERTICAL_LIST), "")
 
     def test_asks_only_once(self) -> None:
         self.assertEqual(self.check(LONG, stop_hook_active=True), "")
 
     def test_ignores_code_and_tables(self) -> None:
-        self.assertEqual(self.check("Done.\n```text\n" + LONG + "\n```\n" + "| a | b |\n" * 30), "")
+        self.assertEqual(self.check("Done.\n\n```text\n" + LONG + "\n```\n\n" + "| a | b |\n" * 100), "")
 
-    def test_counts_a_long_line_as_the_reader_sees_it(self) -> None:
-        self.assertEqual(self.check("word " * 400), "block")
+    def test_ignores_bare_list_markers_in_word_count(self) -> None:
+        bullets = "\n".join(f"- word{n}" for n in range(180))
+        self.assertEqual(self.check(bullets), "")
+        self.assertEqual(self.check(bullets + "\n- extra"), "block")
+
+    def test_blocks_hard_wraps_and_missing_blank_lines_around_lists(self) -> None:
+        self.assertEqual(self.check("First line of paragraph\nsecond line of paragraph."), "block")
+        self.assertEqual(self.check("- Bullet first line\ncontinuation line."), "block")
+        self.assertEqual(self.check("Updated files:\n- `a.py`\n- `b.py`"), "block")
+        self.assertEqual(self.check("- `a.py`\n- `b.py`\nClosing line without blank."), "block")
+
+    def test_accepts_clean_paragraphs_nested_lists_and_fenced_blocks(self) -> None:
+        clean = (
+            "Updated 2 files.\n\n"
+            "- Parent item\n"
+            "  - Child item\n\n"
+            "```text\n"
+            "wrapped line 1\n"
+            "wrapped line 2 with `a`, `b`, `c`\n"
+            "```\n\n"
+            "Closing sentence."
+        )
+        self.assertEqual(self.check(clean), "")
+
+    def test_blocks_inline_lists_of_three_or_more_symbols_or_links(self) -> None:
+        self.assertEqual(self.check("Removed `A`, `B` and `C`."), "block")
+        self.assertEqual(self.check("Usunięto `A`, `B`, `C`."), "block")
+        links = "Updated [`a.md`](file:///a), [`b.md`](file:///b) i [`c.md`](file:///c)."
+        self.assertEqual(self.check(links), "block")
+
+    def test_accepts_two_inline_symbols_or_three_non_list_symbols(self) -> None:
+        self.assertEqual(self.check("Updated `a.py` and `b.py`."), "")
+        self.assertEqual(self.check("In `length_check.py`, `count_words()` returns `0`."), "")
 
     def test_respects_the_session_toggle(self) -> None:
         with tempfile.TemporaryDirectory() as state:
@@ -190,7 +224,7 @@ class AntigravityLengthCheckTest(unittest.TestCase):
         ]
         result = self.check_transcript(entries)
         self.assertEqual(result.get("decision"), "continue")
-        self.assertIn("21 lines", result.get("reason", ""))
+        self.assertIn("181 prose words", result.get("reason", ""))
         self.assertEqual(self.check_transcript(entries, continuationActive=True), {})
 
     def test_accepts_short_answers_and_code_blocks(self) -> None:
@@ -308,7 +342,7 @@ for (const mode of ["rpc", "print", "json"]) {{
   assert.equal(res, undefined);
 }}
 
-const longText = Array.from({{ length: 21 }}, (_, i) => `Line ${{i}}`).join("\\n\\n");
+const longText = Array.from({{ length: 181 }}, (_, i) => `word${{i}}`).join(" ");
 const makeCtx = (mode) => ({{
   mode,
   sessionManager: {{
