@@ -76,11 +76,14 @@ the agent followed the rule and had the information it required. If the
 fault lies outside the skill, report it rather than adding a rule.
 
 Group gaps with the same cause. Find every place it occurs in the skill.
+Each separate cause is one aspect to improve. Work on several at once only
+if their fixes don't touch the same instructions. Otherwise finish the one
+that most obstructs the goal first.
 
 **Done when:** the notes link the cause to the original result and its place
 in the skill.
 
-## 4. Propose one change
+## 4. Propose one change per aspect
 
 Choose the change from the cause:
 
@@ -106,8 +109,8 @@ for approval. Keep the request to one question and at most 60 words. Use
 the page in step 6 if the difference needs a picture.
 
 Save a temporary copy of the old skill. Replace the faulty instruction
-instead of adding exceptions. Fix one cause per round so you can tell what
-helped. Run this from the skill-refine folder:
+instead of adding exceptions. Keep each aspect in its own commit so the user
+can accept one and reject another. Run this from the skill-refine folder:
 
 ```bash
 python3 ../skill-create/scripts/lint_skill.py <skill-folder>
@@ -120,46 +123,56 @@ If the repository has `scripts/validate_catalog.py`, follow
 
 ## 5. Replay the familiar request
 
-Run the familiar request once with the revised skill, in a fresh agent. Give
-it a copy of the skill, because a run can edit the skill it tests. Keep the
-original inputs and capture the first response or screen that answers the
-goal question. If the result still misses the goal, revisit the cause before
-asking the user to review it. If the run is blocked, tell the user that the
-result is unverified before they decide.
+For each aspect, run its familiar request once with the revised skill, in a
+fresh agent. Give it a copy of the skill, because a run can edit the skill
+it tests. Keep the original inputs and capture the first response or screen
+that answers the goal question. If the result still misses the goal, revisit
+the cause before asking the user to review it. If the run is blocked, tell
+the user that the result is unverified before they decide.
 
 **Done when:** you have the actual replay or have told the user why not.
 
-## 6. Show the change on one familiar case
+## 6. Show each aspect in its own tab
 
-Copy `assets/case.html` to a temporary folder. Use the user's language and
-at most 60 visible words across four parts, in this order:
+Copy `assets/case.html` to `~/.agents/skill-refine/<skill>/<aspect>/index.html`,
+one page per aspect. A page with two fixes gets one answer, and you can't
+tell which fix it's about. Give each page a short, distinct title, because
+the title names its browser tab.
 
-1. **Problem.** Name the task. State where the skill failed the user and why.
-2. **Now.** Show the moment it went wrong in one small picture. Quote the
-   original fragment that shows the problem.
-3. **After.** Show that same moment with the fix. Keep the input and scale
-   constant so the user sees the difference. Quote the matching part of the
-   replay. Label a proposal as a preview until you have a real result.
-4. **Feedback.** Ask one question about whether the change meets the goal.
-   Tell the user how to accept it or explain what still bothers them in chat.
+Use the user's language and at most 60 visible words, not counting the form:
 
-For each picture, use the relevant crop of the actual result or draw a simple
-illustration of it. For text, highlight the decisive words in context. Use
-`draw-diagram` if installed when a relationship needs a diagram. Save both
-visuals beside the page, with descriptive alt text. A diagram of your testing
-process doesn't show the user what changes for them.
+1. **Problem.** Name the task and the skill under review. State what went
+   wrong for the user.
+2. **The shared steps.** Quote the request and what followed, up to the
+   moment where the two routes split.
+3. **Now**, in red. Quote the original result and mark what the user gains
+   and loses.
+4. **After**, in green. Quote the matching part of the replay, with its gain
+   and loss. Label a proposal as a preview until you have a real result.
+5. **Question.** Ask whether the change meets the goal.
 
-Keep the centered, top-to-bottom layout. Escape quoted text. Check desktop
-and phone widths. Can you tell what failed and what changed from the pictures
-alone? Fix the page until the answer is clear in under a minute. Open it in
-the user's browser and collect the answer in chat. If the page is
-unavailable, show the same four parts in chat.
+If the fault is in how a screen or picture looks, put the matching crop of the
+real result in the step instead of a quote. Escape quoted text. Check desktop
+and phone widths. Can you tell what failed and what changed from the map
+alone? Fix the page until the answer is clear in under a minute.
+
+Open every page with `lavish-axi <file>`, which shows it in the user's browser.
+Collect the answers with `lavish-axi poll <file>`, one poll per page, as
+background jobs that wake you when they end. If your tool has no such jobs,
+poll one page at a time. When the user writes in chat, read any finished polls
+before you reply. Poll again after each answer until they accept, reject or
+close the page.
+
+If Lavish isn't available, open the file itself. The page then hides its form
+and asks for an answer in chat. Never show an answer button or a comment
+field that you can't read, because the user's comments would be lost.
 
 Record their reaction in their own words. Publish only after they accept the
 result.
 
-**Done when:** the user accepts the correction, asks you to stop, or rejects
-it. After a rejection of a proposal or a result, go to step 7.
+**Done when:** for every aspect, the user accepts the correction, asks you to
+stop, or rejects it. After a rejection of a proposal or a result, take that
+aspect to step 7.
 
 ## 7. Decide whether to improve or start over
 
@@ -195,10 +208,10 @@ For something new:
    result treat the whole response as the piece. Stop before it promotes
    a winner, because the choice changes a skill and not a product. If the
    skill is missing, show 3 directions in chat, one sentence each.
-4. Try the picker yourself, then ask which version to build on. Offer the old
-   approach and "none" too.
+4. Try the picker yourself, then open it the way step 6 opens a page. Ask
+   which version to build on. Offer the old approach and "none" too.
 
-Take the chosen direction to step 4 as the one change of the next round.
+Take the chosen direction to step 4 as the next change for that aspect.
 
 **Done when:** the user has chosen to improve, a new direction or to stop,
 and the notes hold the choice.

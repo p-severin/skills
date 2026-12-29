@@ -1,91 +1,248 @@
 <!doctype html>
 <html lang="LANGUAGE">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TASK</title>
-    <style>
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100svh;
-        display: grid;
-        place-items: center;
-        background: #fbfaf7;
-        color: #162d40;
-        font: 400 1.125rem/1.45 system-ui, sans-serif;
-      }
-      main {
-        width: min(100%, 45rem);
-        min-width: 0;
-        padding: clamp(1.5rem, 4vh, 3rem) 1.25rem;
-        overflow-wrap: anywhere;
-      }
-      header, footer { text-align: center; text-wrap: balance; }
-      header p, h2 {
-        font-size: .94rem;
-        font-weight: 650;
-        margin: 0;
-        color: #526170;
-      }
-      h1 {
-        font: 600 clamp(2rem, 1rem + 3vw, 2.8rem)/1.07 Georgia, serif;
-        letter-spacing: -.035em;
-        margin: .35em auto .7em;
-        max-width: 27ch;
-      }
-      figure {
-        background: #fff;
-        margin: 0 0 1rem;
-        border: 1px solid #e1e3e1;
-        border-radius: 1.25rem;
-        box-shadow: 0 2px 3px #142a4005, 0 6px 20px #142a4005;
-        padding: 1.25rem;
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-        gap: 1.5rem;
-        align-items: center;
-      }
-      img, svg { display: block; width: 100%; height: auto; }
-      figcaption { text-wrap: pretty; }
-      figcaption p, blockquote { margin: .35rem 0 0; }
-      mark { background-color: #ffe4a8; color: inherit; }
-      footer { margin-top: 1.6rem; }
-      footer h2 { font-size: 1.3rem; color: inherit; letter-spacing: -.025em; }
-      footer p { margin: .3rem auto 0; color: #526170; font-size: 1rem; }
-      @media (max-width: 36rem) {
-        body { font-size: 1rem; }
-        main { padding: 1.25rem 1rem; }
-        figure { grid-template-columns: 1fr; gap: .75rem; text-align: center; padding: 1rem; }
-        img, svg { max-width: 14rem; margin-inline: auto; }
-        figcaption { text-wrap: balance; }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <p>TASK</p>
-        <h1>PROBLEM</h1>
-      </header>
-      <figure>
-        <img src="current.svg" alt="CURRENT VISUAL DESCRIPTION">
-        <figcaption>
-          <h2>CURRENT LABEL</h2>
-          <blockquote>CURRENT EXCERPT</blockquote>
-        </figcaption>
-      </figure>
-      <figure>
-        <img src="revised.svg" alt="REVISED VISUAL DESCRIPTION">
-        <figcaption>
-          <h2>REVISED LABEL</h2>
-          <blockquote>REVISED EXCERPT</blockquote>
-        </figcaption>
-      </figure>
-      <footer>
-        <h2>FEEDBACK QUESTION</h2>
-        <p>HOW TO REPLY IN CHAT</p>
-      </footer>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASPECT</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f7;
+  --ink: #17191c;
+  --muted: #5a616a;
+  --line: #dcdfe3;
+  --route: #9aa1a9;
+  --now: #b93a26;
+  --after: #0a7150;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+main {
+  width: min(100%, 66rem);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+h1, h2, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
+.task, small { color: var(--muted); }
+h1 {
+  max-width: 24em;
+  margin: .4rem auto 2.25rem;
+  font-size: clamp(1.45rem, 1.1rem + 1.4vw, 1.8rem);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+/* The shared steps run left to right, then the route splits in two. */
+.map { display: flex; align-items: center; justify-content: center; }
+.shared { display: flex; align-items: center; list-style: none; }
+.shared li {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1.75rem auto 1.75rem;
+  align-items: end;
+  width: 10rem;
+  margin-right: 2.5rem;
+}
+.shared li::after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 2.5rem;
+  translate: 0 -50%;
+  color: var(--route);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.shared li:last-child { margin-right: 0; }
+.shared li:last-child::after { content: none; }
+.shared small { grid-row: 3; }
+.shared .step { grid-row: 2; }
+.step {
+  display: grid;
+  place-items: center;
+  min-height: 4.25rem;
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+  text-wrap: balance;
+}
+.user .step { border-color: var(--ink); background: var(--ink); color: #fff; }
+.branches { flex: 0 1 25rem; min-width: 0; }
+.branch { position: relative; padding: 1rem 0 1rem 5rem; }
+.now { --color: var(--now); }
+.after { --color: var(--after); }
+.branch::before {
+  content: "";
+  position: absolute;
+  left: .75rem;
+  width: 3.25rem;
+  height: 50%;
+  border: solid var(--color);
+  border-width: 0 0 0 4px;
+}
+.now::before { top: 50%; border-top-width: 4px; border-top-left-radius: 1rem; }
+.after::before { bottom: 50%; border-bottom-width: 4px; border-bottom-left-radius: 1rem; }
+.branch::after {
+  content: "";
+  position: absolute;
+  left: 3.9rem;
+  top: 50%;
+  translate: 0 -50%;
+  border: .5rem solid transparent;
+  border-left: .8rem solid var(--color);
+  border-right: 0;
+}
+.now::after { margin-top: 2px; }
+.after::after { margin-top: -2px; }
+.branch h2 { font-size: 1.1rem; color: var(--color); }
+.branch .step { margin: .5rem 0; border: 2px solid var(--color); }
+.branch p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; }
+
+form, .chat { margin-top: 2.25rem; }
+legend { width: 100%; font-size: 1.15rem; font-weight: 650; }
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .75rem 0; }
+.options label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: #fff;
+  cursor: pointer;
+}
+.options label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+input { accent-color: var(--ink); }
+textarea {
+  display: block;
+  width: min(100%, 30rem);
+  min-height: 4.5rem;
+  margin: 0 auto .75rem;
+  padding: .7rem .85rem;
+  border: 1px solid var(--route);
+  border-radius: .65rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+button {
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: .65rem;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+output { display: block; min-height: 1.4em; margin-top: .6rem; color: var(--muted); }
+
+@media (max-width: 62rem) {
+  .map, .shared { flex-direction: column; }
+  .shared li { display: block; width: min(18rem, 80vw); margin: 0 0 2rem; }
+  .shared li::after { content: "↓"; top: 100%; left: 0; width: 100%; translate: 0 .3rem; }
+  .shared small { display: block; margin-bottom: .2rem; }
+  .shared li:last-child { margin-bottom: 0; }
+  .branches { flex: none; width: 100%; max-width: 25rem; }
+  .branch { padding: 1rem 0 0 2.75rem; }
+  .branch::before { left: .5rem; top: 0; bottom: auto; width: 1.4rem; height: 50%; border-width: 0 0 4px 4px; border-radius: 0 0 0 1rem; }
+  .now::before { height: 50%; }
+  .after::before { top: -50%; height: 100%; }
+  .branch::after { left: 1.8rem; margin-top: -2px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="task">TASK</p>
+  <h1>PROBLEM</h1>
+
+  <div class="map">
+    <!-- Repeat an li per shared step. Use class="user" for the user's words. -->
+    <ol class="shared">
+      <li class="user"><small>WHO</small><div class="step">QUOTE</div></li>
+      <li><small>WHO</small><div class="step">QUOTE</div></li>
+    </ol>
+    <div class="branches">
+      <section class="branch now">
+        <h2>NOW</h2>
+        <div class="step">QUOTE</div>
+        <p><span>+ GAIN</span><span>− LOSS</span></p>
+      </section>
+      <section class="branch after">
+        <h2>AFTER</h2>
+        <div class="step">QUOTE</div>
+        <p><span>+ GAIN</span><span>− LOSS</span></p>
+      </section>
+    </div>
+  </div>
+
+  <form hidden>
+    <fieldset>
+      <legend>QUESTION</legend>
+      <div class="options">
+        <label><input type="radio" name="answer" value="YES"> YES</label>
+        <label><input type="radio" name="answer" value="NO"> NO</label>
+        <label><input type="radio" name="answer" value="LOST"> LOST</label>
+      </div>
+    </fieldset>
+    <textarea name="comment" aria-label="COMMENT" placeholder="COMMENT"></textarea>
+    <button>SEND</button>
+    <output></output>
+  </form>
+  <p class="chat"><strong>QUESTION</strong><br>ANSWER IN CHAT</p>
+</main>
+<script>
+// Lavish carries the answer to the agent. Without it the form stays hidden,
+// so the user never fills in something nobody receives.
+const form = document.querySelector('form');
+const showForm = () => {
+  if (!window.lavish?.queuePrompt || !form.hidden) return;
+  form.hidden = false;
+  document.querySelector('.chat').hidden = true;
+};
+showForm();
+addEventListener('load', showForm);
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const answer = new FormData(form).get('answer') ?? '';
+  const comment = form.comment.value.trim();
+  const status = form.querySelector('output');
+  if (!answer && !comment) {
+    status.textContent = 'PICK AN ANSWER OR WRITE A COMMENT';
+    return;
+  }
+  try {
+    await window.lavish.queuePrompt([answer, comment].filter(Boolean).join('\n'), {
+      tag: 'review',
+      text: document.title,
+      queueKey: 'review',
+      element: form,
+      data: { aspect: document.title, answer, comment },
+    });
+    await window.lavish.sendQueuedPrompts();
+    status.textContent = 'SENT';
+  } catch {
+    status.textContent = 'NOT SENT, ANSWER IN CHAT';
+  }
+});
+</script>
+</body>
 </html>

@@ -2,11 +2,12 @@
 
 ## 3.0.0
 
-- Replace the trial picker with a single familiar case: the problem, a
-  picture of the current result, a picture of the fix and a feedback question.
+- Replace the trial picker with a map of a single familiar case: the shared
+  steps, then the current result and the fix with what each gains and loses.
+- Open each aspect in its own Lavish tab. Answers and comments come straight
+  back to the agent.
 - Check real results against the goal even without a complaint. When
   feedback conflicts with the goal, ask whether to keep or change it.
-
 - When a remark comes back after a fix, ask whether to keep improving or try
   something new. For something new, a fresh agent that has not seen the old
   drafts builds 3 versions with the `prototype` skill.
