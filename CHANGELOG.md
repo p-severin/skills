@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.22.0
+
+Add user-invoked `elon-algorithm` under productivity. It questions requirements
+and deletes parts before it simplifies, speeds up or automates the rest. The
+catalog has 41 skills and 1 plugin.
+
 ## 8.21.1
 
 `skill-create` no longer compares a new skill with an agent that does not have it.

@@ -31,6 +31,7 @@ GROUPS = {
     ),
     "productivity": (
         "decision-review",
+        "elon-algorithm",
         "obsidian-notes",
         "show-value",
         "skill-create",
