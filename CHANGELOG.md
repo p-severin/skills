@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.23.1
+
+`severin-principle-data-contracts` (`1.1.1`) passes the strict style and type
+checks and warns about code it could not read.
+
 ## 8.23.0
 
 `severin-principle-data-contracts` (`1.1.0`) audits all 4 boundary class roles

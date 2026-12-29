@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+The inventory scripts pass the strict style and type checks. They now warn on
+stderr about a package or field they could not read instead of skipping it
+silently.
+
 ## 1.1.0
 
 Add a 4-role boundary audit (core payload, config/mode enums, input wrappers,
