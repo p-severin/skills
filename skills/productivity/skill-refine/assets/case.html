@@ -141,6 +141,15 @@ legend { width: 100%; font-size: 1.15rem; font-weight: 650; }
   background: #fff;
   cursor: pointer;
 }
+/* A way to fix a flaw carries its gain and loss in a small line. */
+.options:has(small) { flex-direction: column; align-items: center; }
+.options label:has(small) {
+  width: min(100%, 34rem);
+  padding: .6rem 1rem;
+  text-align: left;
+}
+.options label:has(small) input { flex: none; }
+.options small { display: block; }
 .options label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 input { accent-color: var(--ink); }
 textarea {
@@ -215,6 +224,8 @@ output { display: block; min-height: 1.4em; margin-top: .6rem; color: var(--mute
       <fieldset>
         <legend>QUESTION</legend>
         <div class="options">
+          <!-- To offer ways to fix, use one label per way, the recommended first:
+          <label><input type="radio" name="answer" value="WAY"><span>WAY<small>+ GAIN − LOSS</small></span></label> -->
           <label><input type="radio" name="answer" value="YES"> YES</label>
           <label><input type="radio" name="answer" value="NO"> NO</label>
           <label><input type="radio" name="answer" value="LOST"> LOST</label>
