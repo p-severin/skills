@@ -39,6 +39,7 @@ References explicitly. Each workflow reads shared references by path.
 | [severin-principle-authorization](skills/engineering/severin-principle-authorization/SKILL.md) | Use when deciding whether an actor may perform an action on a specific resource in Python. |
 | [severin-principle-boundaries](skills/engineering/severin-principle-boundaries/SKILL.md) | Use when sharing Python business rules across HTTP, CLI or worker entry points. |
 | [severin-principle-control-flow](skills/engineering/severin-principle-control-flow/SKILL.md) | Use when simplifying Python branches and loops without changing which operations run or in what order. |
+| [severin-principle-data-contracts](skills/engineering/severin-principle-data-contracts/SKILL.md) | Use when choosing which Python data contracts belong on a module's boundary so modules stay independent, or reducing redundant and deeply chained models. |
 | [severin-principle-deep-modules](skills/engineering/severin-principle-deep-modules/SKILL.md) | Use when deciding which implementation details a Python module should hide so callers survive a private change. |
 | [severin-principle-dependency-management](skills/engineering/severin-principle-dependency-management/SKILL.md) | Use when Python code constructs a concrete dependency that callers need to replace or share. |
 | [severin-principle-domain-modeling](skills/engineering/severin-principle-domain-modeling/SKILL.md) | Use when Python models allow contradictory business states or store facts that can drift apart. |
