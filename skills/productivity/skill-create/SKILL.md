@@ -3,14 +3,14 @@ name: skill-create
 description: "Use when creating a new agent skill from notes, links, a real task, or project artifacts."
 disable-model-invocation: true
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # Create Skill
 
 ## Goal
 
-Turn concrete domain expertise (brain dumps, notes, links, real task traces, or project artifacts) into a narrow, strict, verified skill that measurably outperforms unassisted agent defaults on one problem.
+Turn concrete domain expertise (brain dumps, notes, links, real task traces, or project artifacts) into a narrow, strict skill that solves one problem and gives a result the user has accepted on a real target.
 
 ## Workflow
 
@@ -74,15 +74,15 @@ Run the mandatory pruning pass and deterministic validation loop:
    ```
 3. When inside this repository, update catalog files per `references/repo-conventions.md` and run `python3 scripts/validate_catalog.py`.
 4. Fix every `ERROR` and resolve or explicitly justify every `WARN`, then re-run until clean.
-5. Ask the user to pick a real target for the skill's main use case, then run the skill on it. Show the result, fix each critique in the skill, and rerun until the user accepts it. A target you pick tends to be the easy case.
+5. Ask the user to pick a real target for the skill's main use case, then run the skill on it. Show the result, fix each critique in the skill, and rerun until the user accepts it. A target you pick tends to be the easy case. Run only the new skill, never a second agent without it: the user judges whether the result is good, and a comparison tells them nothing about that.
 
-- **Done when**: `lint_skill.py` exits `0` with zero unresolved errors, repo checks pass (when applicable), the user has accepted one run on a target they chose, and you hand off the created files plus a concrete prompt for verifying value against a no-skill baseline via `../skill-refine/SKILL.md`.
+- **Done when**: `lint_skill.py` exits `0` with zero unresolved errors, repo checks pass (when applicable), the user has accepted one run on a target they chose, and you hand off the created files.
 
 ## Gotchas
 
 - Drafting from a single prompt produces verbose prose that explains basics the model already knows; the pruning pass should delete aggressively rather than reword for style.
 - Extracting a skill straight from one solved task overfits to that repository's exact files and schemas; always run an explicit generalization pass.
-- A skill without a checkable way to verify `## Goal` cannot prove it beats the unassisted agent; if you cannot define how to verify it, stop at the Value Gate.
+- A skill without a checkable way to verify `## Goal` cannot show the user that it works; if you cannot define how to verify it, stop at the Value Gate.
 - A clean form validator can hide a skill that misses its Goal. A doc-refactoring skill once passed its own linter with zero errors on a README the user rejected, because the skill never asked who reads the doc.
 - Generic references like `see references/` fail to trigger reliably; every pointer must name the exact file and the exact condition for loading it.
 

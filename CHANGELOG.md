@@ -1,10 +1,21 @@
 # Changelog
 
-## 8.21.0
+## 8.22.0
 
 Add user-invoked `5-step-algorithm` under productivity. It questions requirements
 and deletes parts before it simplifies, speeds up or automates the rest. The
-catalog has 40 skills and 1 plugin.
+catalog has 41 skills and 1 plugin.
+
+## 8.21.1
+
+`skill-create` no longer compares a new skill with an agent that does not have it.
+
+## 8.21.0
+
+Add `severin-principle-data-contracts`. It designs Python module boundary contracts
+from first principles on one real JSON example, trims duplicate, leaky, and deeply
+chained boundary models via `scripts/inventory_models.py`, and leaves private module
+internals untouched. The catalog has 40 skills and 1 plugin.
 
 ## 8.20.0
 

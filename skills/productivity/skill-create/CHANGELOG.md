@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+Stop comparing a new skill with an agent that does not have it. The user judges
+one run of the new skill on a target they chose.
+
 ## 1.1.2
 
 Register new skills in `scripts/skill_catalog.py`.

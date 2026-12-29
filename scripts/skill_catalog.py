@@ -3,9 +3,10 @@
 from check_scraping import SCRAPING_SKILLS
 
 PRINCIPLES = (
-    "api-design", "authorization", "boundaries", "control-flow", "deep-modules",
-    "dependency-management", "domain-modeling", "error-handling", "functional-core",
-    "idempotency", "module-encapsulation", "naming", "simplicity", "type-safety",
+    "api-design", "authorization", "boundaries", "control-flow", "data-contracts",
+    "deep-modules", "dependency-management", "domain-modeling", "error-handling",
+    "functional-core", "idempotency", "module-encapsulation", "naming", "simplicity",
+    "type-safety",
 )
 GROUPS = {
     "scraping": SCRAPING_SKILLS,

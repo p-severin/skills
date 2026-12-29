@@ -22,10 +22,10 @@ repos:
       - id: ruff-check
         name: ruff check (strict scripts)
         args: [--no-cache]
-        files: ^skills/(engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/
+        files: ^skills/(engineering/severin-principle-data-contracts|engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/
       - id: ruff-format
         args: [--no-cache]
-        files: ^skills/(engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/
+        files: ^skills/(engineering/severin-principle-data-contracts|engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/
   - repo: local
     hooks:
       - id: ty
@@ -33,9 +33,11 @@ repos:
         entry: ty check --python-version 3.11
         args:
           - --extra-search-path
+          - skills/engineering/severin-principle-data-contracts/scripts
+          - --extra-search-path
           - skills/engineering/system-design-review/scripts
           - --extra-search-path
           - skills/learning/draw-diagram/scripts
         language: python
-        additional_dependencies: [ty==1.5.0, networkx==3.4.2, radon==6.0.1]
-        files: ^skills/(engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/.*\.py$
+        additional_dependencies: [ty==1.5.0, networkx==3.4.2, radon==6.0.1, grimp==3.21, griffe==2.5.0, jedi==0.20.2]
+        files: ^skills/(engineering/severin-principle-data-contracts|engineering/system-design-review|learning/draw-diagram|productivity/(decision-review|skill-refine|step-by-step))/scripts/.*\.py$
