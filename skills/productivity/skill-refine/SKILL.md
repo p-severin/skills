@@ -155,10 +155,53 @@ alone? Fix the page until the answer is clear in under a minute. Open it in
 the user's browser and collect the answer in chat. If the page is
 unavailable, show the same four parts in chat.
 
-Record their reaction. If they reject the result, ask what still gets in
-the way and return to step 3. Publish only after they accept the result.
+Record their reaction in their own words. Publish only after they accept the
+result.
 
-**Done when:** the user accepts the correction or asks you to stop.
+**Done when:** the user accepts the correction, asks you to stop, or rejects
+it. After a rejection of a proposal or a result, go to step 7.
+
+## 7. Decide whether to improve or start over
+
+If they gave no reason, ask what still gets in the way. Then compare the
+remark with every earlier one in the notes, by meaning and not by wording:
+"a wall of text" and "I won't read all this" are one remark.
+
+```text
+What did they say?
+├── Something new                                → improve it, back to step 3
+├── A remark you already tried to fix came back  → the approach fails
+└── They are lost or reject the idea as a whole  → the approach fails
+```
+
+The number of rejections decides nothing, because users often improve
+a result in small steps on purpose.
+
+When the approach fails, change nothing yet. Say that your approach isn't
+working, quote the remark that came back and ask: keep improving this, or
+try something new? Wait. If they want to keep it, return to step 3.
+
+For something new:
+
+1. Write in the notes the idea that all failed attempts shared, for example
+   "the user compares two texts".
+2. Start a fresh agent, because with the old draft in view every remark looks
+   like a request to patch it. Give it the goal, the familiar request with
+   its original input, the user's remarks word for word and the failed idea
+   as forbidden. Leave the drafts out.
+3. Have it read the `prototype` skill and build 3 versions of the result for
+   the familiar request, one at a time in its picker. Each must drop the
+   failed idea in a different way. That skill is written for UI, so for a text
+   result treat the whole response as the piece. Stop before it promotes
+   a winner, because the choice changes a skill and not a product. If the
+   skill is missing, show 3 directions in chat, one sentence each.
+4. Try the picker yourself, then ask which version to build on. Offer the old
+   approach and "none" too.
+
+Take the chosen direction to step 4 as the one change of the next round.
+
+**Done when:** the user has chosen to improve, a new direction or to stop,
+and the notes hold the choice.
 
 ## Gotchas
 
