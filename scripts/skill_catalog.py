@@ -29,6 +29,7 @@ GROUPS = {
         "kolbs-reflection",
     ),
     "productivity": (
+        "5-step-algorithm",
         "decision-review",
         "obsidian-notes",
         "show-value",
