@@ -62,6 +62,8 @@ Read [access order](anti-bot.md) before escalation.
 
 | Tool | Status | Verified version | Verified date | Why |
 |---|---|---|---|---|
+| agent-browser | default | 0.45.1 | 2026-12-29 | Records XHR and HAR, isolated or attached over CDP. See [capture steps](../../web-scraping-scout/references/discovery.md#capture-the-network-log). |
+| Chrome DevTools MCP | fallback | 1.17.0 | 2026-12-29 | Reads the same requests over CDP when agent-browser fails. |
 | Scrapling MCP | fallback | 0.5.4 | 2026-12-17 | Sample responses using a Chrome profile. See [setup](../../web-scraping-scout/references/scrapling-mcp.md). |
 
 For remote CDP, RayoBrowse also requires a closed browser binary.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.19.0
+
+`web-scraping-scout` names the browser tools for finding a page's data requests:
+`agent-browser` first, Chrome DevTools MCP as the fallback.
+
 ## 8.18.1
 
 `step-by-step` asks in chat. It opens a page for visual comparisons or on request.

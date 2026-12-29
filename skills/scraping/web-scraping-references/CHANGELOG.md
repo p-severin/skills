@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+Register `agent-browser` and Chrome DevTools MCP as recon tools.
+
 ## 2.1.0
 
 Define shared scraping terms and route mixed requests by ownership.
