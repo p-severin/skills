@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.26.0
+
+`show-value` (`2.5.0`) tries the ability a choice depends on before saying that an
+option works for the user.
+
 ## 8.25.0
 
 `show-value` (`2.4.0`) states what the reader loses by following
