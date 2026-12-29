@@ -2,7 +2,7 @@
 name: show-value
 description: "Use when the user asks about practical value, gains, drawbacks, whether something is worth using, or which option to choose."
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # Show Value
@@ -76,7 +76,9 @@ calculable effects and state what the numbers cover.
 
 ### 3. Cut the first answer to the minimum
 
-For a decision, keep the condition that would reverse the recommendation.
+For a decision, state what the reader loses by following your
+recommendation, or say that they lose nothing. Keep the condition that
+would reverse it.
 If evidence cannot separate the options, give the smallest test that would.
 For benefits or risks alone, stop at the consequences.
 

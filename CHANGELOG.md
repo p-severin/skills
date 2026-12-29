@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.25.0
+
+`show-value` (`2.4.0`) states what the reader loses by following
+a recommendation.
+
 ## 8.24.0
 
 `severin-principle-data-contracts` (`1.2.0`) catches dead legacy migration
