@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.20.0
+
+`plain-talk` replaces hard 80-character line wraps with fast-reading layout rules
+(vertical lists for 3+ items, code backticks, bold left anchors, short paragraphs,
+and digits) and switches `length_check.py` to word limits (120/180 words) plus
+automatic checks for manual hard wraps, tight lists, and inline 3+ symbol lists.
+
 ## 8.19.0
 
 `web-scraping-scout` names the browser tools for finding a page's data requests:

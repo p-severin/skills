@@ -100,10 +100,13 @@ the rules in long sessions. Antigravity skips the reminder in subagent
 transcripts (no `USER_EXPLICIT` prompt), and Pi skips both rules and reminders
 outside interactive `tui` mode (`rpc`, `json`, `print`).
 
-Models also miscount their own lines. In Antigravity, Claude Code, Codex and
-Pi, `scripts/length_check.py` counts the lines of each finished answer, without
-code blocks and tables. Above 20 lines it asks the agent once for a version of
-at most 15. You see the long answer first and the short one below it. The check skips answers read by a script or parent agent, such as `claude -p`,
+Models also miscount words and drift on layout. In Antigravity, Claude Code,
+Codex and Pi, `scripts/length_check.py` checks each finished answer outside
+code blocks and tables: above 180 prose words (target 120), manual line breaks
+inside paragraphs or list items, missing blank lines around lists, or 3 or more
+code symbols or links packed inline on one line. When a check fails, it asks
+the agent once for a clean rewrite while leaving concise vertical lists alone.
+You see the first answer and the fixed one below it. The check skips answers read by a script or parent agent, such as `claude -p`,
 `codex exec`, Antigravity subagents (transcripts without `USER_EXPLICIT` or
 mismatched `ANTIGRAVITY_CONVERSATION_ID` / `ANTIGRAVITY_ROOT_CONVERSATION_ID`),
 and runs with `CI=true` or `PLAIN_TALK=off`. Antigravity hooks do not expose a

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Send an overlong final answer back to the agent once, on Stop."""
+"""Send an overlong or poorly formatted final answer back to the agent once, on Stop."""
 
 from __future__ import annotations
 
 import json
-import math
 import os
 import re
 import sys
@@ -13,30 +12,99 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from plain_talk_mode import is_antigravity_child_env, is_enabled, is_env_disabled
 
-TARGET_LINES = 15
+TARGET_WORDS = 120
 # Between the target and this number, a second answer costs the reader more than it saves.
-MAX_LINES = 20
-LINE_WIDTH = 80
+MAX_WORDS = 180
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+LIST_MARKER_RE = re.compile(r"^(?:[-*•]|\d+\.)\s+")
+HR_RE = re.compile(r"^(?:[-*_]\s*){3,}$")
+
+_ITEM = r"(?:\[[^\]]+\]\([^)]+\)|``[^`]+``|`[^`\n]+`)"
+_CONJ = r"(?:and|or|i|oraz|lub|albo)"
+INLINE_LIST_RE = re.compile(
+    rf"{_ITEM}\s*,\s*{_ITEM}(?:\s*,\s*|\s+{_CONJ}\s+){_ITEM}",
+    re.IGNORECASE,
+)
 
 
-def count_lines(text: str) -> int:
-    """Count prose lines as the reader sees them: wrapped at 80, without code, tables and blanks."""
-    total = 0
+def _iter_non_code_lines(text: str) -> list[str]:
+    """Return lines outside fenced code blocks, preserving blank lines as ''."""
+    lines: list[str] = []
     fence = ""
     for line in text.splitlines():
         match = FENCE_RE.match(line)
         if fence:
             if match and match.group(1).startswith(fence):
                 fence = ""
+            lines.append("")
             continue
         if match:
             fence = match.group(1)
+            lines.append("")
             continue
+        lines.append(line)
+    return lines
+
+
+def _line_kind(stripped: str) -> str:
+    if not stripped:
+        return "blank"
+    if stripped.startswith("|") or stripped.startswith(">") or stripped.startswith("#") or HR_RE.match(stripped):
+        return "other"
+    if LIST_MARKER_RE.match(stripped):
+        return "list"
+    return "prose"
+
+
+def count_words(text: str) -> int:
+    """Count prose words, excluding fenced code blocks, Markdown tables and bare list markers."""
+    total = 0
+    for line in _iter_non_code_lines(text):
         stripped = line.strip()
         if stripped and not stripped.startswith("|"):
-            total += math.ceil(len(stripped) / LINE_WIDTH)
+            cleaned = LIST_MARKER_RE.sub("", stripped)
+            total += len(cleaned.split())
     return total
+
+
+def has_hard_wraps_or_tight_lists(text: str) -> bool:
+    """Detect manual line breaks inside paragraphs/bullets or missing blank lines around lists."""
+    prev_kind = "blank"
+    for line in _iter_non_code_lines(text):
+        kind = _line_kind(line.strip())
+        if prev_kind == "prose" and kind in ("prose", "list"):
+            return True
+        if prev_kind == "list" and kind == "prose":
+            return True
+        prev_kind = kind
+    return False
+
+
+def has_inline_symbol_list(text: str) -> bool:
+    """Detect 3 or more code symbols or Markdown links packed inline on one prose line."""
+    for line in _iter_non_code_lines(text):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("|"):
+            continue
+        if INLINE_LIST_RE.search(stripped):
+            return True
+    return False
+
+
+def find_issues(text: str) -> list[str]:
+    issues: list[str] = []
+    words = count_words(text)
+    if words > MAX_WORDS:
+        issues.append(f"{words} prose words (limit is {TARGET_WORDS})")
+    if has_hard_wraps_or_tight_lists(text):
+        issues.append(
+            "manual line breaks inside a paragraph or list item, or a missing blank line around a list"
+        )
+    if has_inline_symbol_list(text):
+        issues.append(
+            "3 or more code symbols or links listed inline on one line (put them in a vertical list, 1 per line)"
+        )
+    return issues
 
 
 def is_automated(data: dict) -> bool:
@@ -59,16 +127,18 @@ def is_automated(data: dict) -> bool:
         return False
 
 
-def _reason(lines: int) -> str:
+def _reason(issues: list[str]) -> str:
+    joined = "; ".join(issues)
     return (
-        f"Plain talk length check: your last message has {lines} lines and the limit is "
-        f"{TARGET_LINES}. If the user explicitly asked for this length in chat, reply only "
-        "with one sentence saying that the full answer is above. Otherwise write it again in "
-        f"at most {TARGET_LINES} lines (about 120 words). "
+        f"Plain talk check failed: {joined}. "
+        "If the user explicitly asked for this length or layout in chat, reply only "
+        "with one sentence saying that the full answer is above. Otherwise rewrite the "
+        f"message cleanly in at most {TARGET_WORDS} prose words: never insert manual line "
+        "breaks inside paragraphs or list items, keep blank lines before and after every "
+        "list, and put 3 or more code symbols or links in a vertical list (1 per line). "
         "Keep the answer, the root cause, serious risks and every question the user must "
-        "answer. Drop the least useful points whole. If the user asked for long material, "
-        "save it to a file and give the path. Send only the shorter message and do not "
-        "mention this check."
+        "answer. Drop the least useful points whole. Send only the fixed message and do "
+        "not mention this check."
     )
 
 
@@ -163,10 +233,10 @@ def _review_antigravity(data: dict) -> dict:
     text = _read_antigravity_last_message(transcript_path)
     if not text:
         return {}
-    lines = count_lines(text)
-    if lines <= MAX_LINES:
+    issues = find_issues(text)
+    if not issues:
         return {}
-    return {"decision": "continue", "reason": _reason(lines)}
+    return {"decision": "continue", "reason": _reason(issues)}
 
 
 def review(data: dict) -> dict:
@@ -178,10 +248,10 @@ def review(data: dict) -> dict:
         return {}
     if isinstance(session_id, str) and session_id and not is_enabled(session_id):
         return {}
-    lines = count_lines(text)
-    if lines <= MAX_LINES:
+    issues = find_issues(text)
+    if not issues:
         return {}
-    return {"decision": "block", "reason": _reason(lines)}
+    return {"decision": "block", "reason": _reason(issues)}
 
 
 def main() -> int:

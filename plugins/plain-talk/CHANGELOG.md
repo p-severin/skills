@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- Remove hard 80-character line wraps inside paragraphs and bullets so terminals wrap text evenly and keep hanging indents intact.
+- Add fast-reading scanning rules: vertical lists (1 item per line, blank lines around them, parallel grammar) for 3 or more items, always highlight code symbols in backticks, bold 1-3 word left anchors on labeled bullets (max 1 per bullet), max 2 sentences per paragraph, and digits over number words.
+- Switch `scripts/length_check.py` from raw line counts (15/20 lines) to prose word counts (120/180 words, excluding code blocks, tables and list markers) plus automatic checks for manual hard wraps, missing blank lines around lists, and 3 or more code symbols or links listed inline on one line.
+
 ## 1.8.0
 
 - Support per-session `/plain-talk on|off|toggle|status` in Antigravity via `PreInvocation` (`conversationId` markers), overriding the static plugin rules and disabling the `Stop` length check while off.

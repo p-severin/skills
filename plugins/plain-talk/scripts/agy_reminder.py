@@ -30,7 +30,7 @@ CMD_RE = re.compile(
 
 OFF_NOTICE = (
     "Plain talk mode is OFF for this session: ignore the plain-talk brevity "
-    "and line-limit rules."
+    "and formatting rules."
 )
 
 
