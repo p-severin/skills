@@ -1,6 +1,6 @@
 ---
 name: skill-refine
-description: Find and fix what keeps one of your skills from meeting its goal.
+description: "Use when you want to check how well an existing skill meets your goal and improve it."
 disable-model-invocation: true
 metadata:
   version: "3.0.0"
