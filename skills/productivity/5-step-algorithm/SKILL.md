@@ -54,16 +54,29 @@ a requirement from someone they trust, so those survive longest.
 Law, safety or security requires it?
 ├── Yes -> keep, name the exact rule and who answers for it.
 │          If either is missing, ask. Never drop it on silence.
-└── No  -> person and evidence?
-    ├── Both    -> keep, or narrow it to the cases the evidence covers
-    └── Missing -> propose to drop it
+└── No  -> did you find both the person and the evidence?
+    ├── Yes -> keep
+    └── No  -> ask the user what it is for. Do they name a use or a reason?
+        ├── Yes -> keep, and write the reason down
+        └── No, or only "it may be useful one day" -> propose to drop it
 ```
 
-**Stop and ask.** Show the requirements you want to drop or narrow, at most
-5 per message, starting with the ones that hold up the most parts. If there are
-more, say how many and ask about them after the user answers. For each,
-say where you looked for evidence and what that search cannot see. Give only
-the count of the ones you would keep, and list them if the user asks.
+Ask before you propose, because the reason is often only in the user's head.
+The same goes for how things are split: before you suggest merging parts, ask
+why they are separate. A split the user made on purpose is a requirement too.
+
+**Stop and ask.** Ask about at most 5 requirements per message, starting with
+the ones that hold up the most parts. If there are more, say how many and ask
+about them next. For each, say what you found, where you looked and what that
+search cannot see, then ask an open question. Do not suggest an answer:
+
+```markdown
+`kolbs-reflection`: I found no use in the sessions on this computer. I cannot
+see other devices. When did you last use it, and what for?
+```
+
+Propose to drop or narrow only what the answers leave without a reason. Give
+the count of requirements you kept yourself, and list them if the user asks.
 
 **Done when:** the user has decided on every requirement you questioned.
 
@@ -156,7 +169,9 @@ Then report in this shape, leaving out empty lines:
 ## Gotchas
 
 - No trace of use does not prove a part is unused. Logs cover one machine and
-  one period, and one part can call another without leaving a trace.
+  one period, and one part can call another without leaving a trace. In one
+  run an agent proposed 5 cuts mostly from missing traces, and the user
+  rejected all 5.
 - A part added in the last 30 days may simply have had no occasion for use.
   Give its age next to the evidence.
 - Backups, incident instructions and onboarding are used rarely by design.
