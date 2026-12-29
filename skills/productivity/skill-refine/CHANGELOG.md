@@ -11,9 +11,10 @@
   without being asked. Remove every part that changes no result.
 - Check real results against the goal even without a complaint. When
   feedback conflicts with the goal, ask whether to keep or change it.
-- When a remark comes back after a fix, ask whether to keep improving or try
-  something new. For something new, a fresh agent that has not seen the old
-  drafts builds 3 versions with the `prototype` skill.
+- When a remark comes back after a fix, diagnose why the attempts failed and
+  recommend 3 prototypes that address the cause. Once the user agrees, a fresh
+  agent that has not seen the old drafts builds them with the `prototype`
+  skill.
 - Remove the six trial runs on a separate task, the comparison with an agent
   without the skill, the two-other-tasks gate and the rule that two
   rejections mean a wrong goal.

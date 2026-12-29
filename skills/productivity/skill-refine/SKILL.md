@@ -203,25 +203,33 @@ What did they say?
 The number of rejections decides nothing, because users often improve
 a result in small steps on purpose.
 
-When the approach fails, change nothing yet. Say that your approach isn't
-working, quote the remark that came back and ask: keep improving this, or
-try something new? Wait. If they want to keep it, return to step 3.
+When the approach fails, change nothing yet. "Let's try something new" alone
+gives the user nothing to judge, so diagnose the failure first:
 
-For something new:
+1. **Find the cause.** Lay out the failed attempts next to the remarks. Name
+   the idea they all shared and why it keeps causing the remark, for example
+   "every page made you compare two texts, so shorter texts didn't help".
+   Quote the evidence. If it's only a guess, say so. Write it in the notes.
+2. **Recommend prototypes that address it.** Propose 3 that drop the shared
+   idea in different ways. For each, say in one sentence what the user would
+   see and how that removes the cause. Say which one you'd bet on and why.
+3. **Ask** whether the diagnosis is right and whether to build these or keep
+   improving the current version. Wait. If they want to keep it, return to
+   step 3 of this skill. If they reject the diagnosis, redo it.
 
-1. Write in the notes the idea that all failed attempts shared, for example
-   "the user compares two texts".
-2. Start a fresh agent, because with the old draft in view every remark looks
+After they agree:
+
+1. Start a fresh agent, because with the old draft in view every remark looks
    like a request to patch it. Give it the goal, the familiar request with
-   its original input, the user's remarks word for word and the failed idea
-   as forbidden. Leave the drafts out.
-3. Have it read the `prototype` skill and build 3 versions of the result for
-   the familiar request, one at a time in its picker. Each must drop the
-   failed idea in a different way. That skill is written for UI, so for a text
-   result treat the whole response as the piece. Stop before it promotes
-   a winner, because the choice changes a skill and not a product. If the
-   skill is missing, show 3 directions in chat, one sentence each.
-4. Try the picker yourself, then open it the way step 6 opens a page. Ask
+   its original input, the user's remarks word for word, the diagnosis and
+   the agreed prototypes. Forbid the shared idea. Leave the drafts out.
+2. Have it read the `prototype` skill and build the 3 versions of the result
+   for the familiar request, one at a time in its picker. That skill is
+   written for UI, so for a text result treat the whole response as the
+   piece. Stop before it promotes a winner, because the choice changes
+   a skill and not a product. If the skill is missing, ask the user to choose
+   from the 3 descriptions.
+3. Try the picker yourself, then open it the way step 6 opens a page. Ask
    which version to build on. Offer the old approach and "none" too.
 
 Take the chosen direction to step 4 as the next change for that aspect.
