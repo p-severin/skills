@@ -2,26 +2,19 @@
 
 ## 3.0.0
 
-- Replace the trial picker with a map of a single familiar case: the shared
-  steps, then the current result and the fix with what each gains and loses.
-- Review all aspects on one Lavish page, each in its own tab. Answers and
-  comments come straight back to the agent, which listens while the page is
-  open and closes it after the last answer.
-- Answer every comment, also one that comes with a "Yes": say what changed
-  because of it, or why not.
-- Compare at least three fixes, one that nobody has mentioned, and propose the
-  best. After an acceptance, name the next gap.
-- Question the skill, the agent's own recommendations and the user's decisions
-  without being asked. Remove every part that changes no result.
-- Check real results against the goal even without a complaint. When
-  feedback conflicts with the goal, ask whether to keep or change it.
-- When a remark comes back after a fix, diagnose why the attempts failed and
-  recommend 3 prototypes that address the cause. Once the user agrees, a fresh
-  agent that has not seen the old drafts builds them with the `prototype`
-  skill.
+Rewrite the skill from scratch around one key rule: keep looking for the best
+version, question every decision and remove what isn't essential.
+
+- Check real results against the goal even without a complaint.
+- Show 1 to 3 ways to fix a flaw. The user picks one or none and can comment.
+- Rerun the original request and the cases fixed earlier, then wait for a yes.
+- Answer every comment. "Yes, but..." is not a yes yet.
+- When a remark comes back after a fix, find the cause that all failed attempts
+  shared and propose prototypes that remove it.
+- Review fixes on one Lavish page with a tab per flaw. It replaces the
+  side-by-side comparison, and answers come straight back to the agent.
 - Remove the six trial runs on a separate task, the comparison with an agent
-  without the skill, the two-other-tasks gate and the rule that two
-  rejections mean a wrong goal.
+  without the skill and the rule that two rejections mean a wrong goal.
 
 ## 2.0.0
 
