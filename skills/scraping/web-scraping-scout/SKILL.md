@@ -3,7 +3,7 @@ name: web-scraping-scout
 description: "Use when verifying sources, access and cost for a new target or replacement source, or extracting data once."
 disable-model-invocation: true
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Web Scraping Scout
@@ -36,8 +36,8 @@ the affected fields, sources and access conditions.
    Read `../web-scraping-references/references/anti-bot.md` to report evidence.
 3. Discover sources.
    Map listing and detail URLs. Check sitemap dates, categories and caps.
-   Read `references/discovery.md` when identifying endpoints, pagination or
-   authentication. Trigger page changes, filters and scroll before ruling
+   Read `references/discovery.md` and record the network log with
+   `agent-browser`, or Chrome DevTools MCP if it fails. Trigger page changes, filters and scroll before ruling
    out a network source. The first page may be server-rendered.
 4. Map fields.
    Read `../web-scraping-references/references/data-sources.md` when assigning

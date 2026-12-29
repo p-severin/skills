@@ -3,7 +3,7 @@ name: web-scraping-references
 description: "Use when looking up a shared scraping term, ownership rule, contract or tool."
 disable-model-invocation: true
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Web Scraping References

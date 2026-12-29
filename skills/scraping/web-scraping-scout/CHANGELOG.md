@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+Record page requests with `agent-browser`, isolated or attached over CDP.
+Use Chrome DevTools MCP when it fails.
+
 ## 1.1.0
 
 Own source and transport discovery, distinguish coverage from fill rate
