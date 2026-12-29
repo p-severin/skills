@@ -24,16 +24,16 @@ essential parts remain.
 ## 1. Agree on what success looks like
 
 Check who owns the skill in its source repository. If it belongs to someone
-else, offer a personal copy first. An update could overwrite local edits.
+else, offer a personal copy first.
 
 Read the skill's files and `~/.agents/skill-refine/<skill>.md` if it exists.
 Keep the agreed goal, evidence, changes and reactions in these local notes.
 Check past rejections before proposing the same change.
 
 Reuse a confirmed goal. Otherwise state what the user wants to do in one
-sentence and ask if that's right. Mention any difference from the skill's
-stated goal. Turn the agreed goal into a question the user can answer from
-one result, such as "Can you see what you gain and lose with each option?"
+sentence and ask if that's right. Turn the agreed goal into a question the
+user can answer from one result, such as "Can you see what you gain and lose
+with each option?"
 
 **At any step**, if feedback conflicts with the goal, show the conflict in
 the user's words. Ask whether to keep the goal or change it, then wait.
@@ -52,9 +52,8 @@ python3 scripts/find_uses.py <skill>
 ```
 
 The script finds candidate sessions in Pi, Claude Code and Codex. Read the
-follow-ups and typed answers. Check the log for actual use: a mention or
-a file read alone proves nothing. If the user works in another tool, ask
-where it keeps its history.
+follow-ups and typed answers. Check the log for actual use: a mention or a
+file read alone proves nothing.
 
 For each real use, find the request, the result the user saw and the steps
 that led to it. Check the result against the goal question even if nobody
@@ -104,29 +103,23 @@ Choose the change from the cause:
 What is the cause?
 ├── A part changes no result                 → delete it
 ├── A rule is wrong, vague or missing        → change the rule or the step
-├── Two jobs in one skill fail separately    → split it
 ├── Another skill already does this part     → use that skill, delete the copy
 ├── The agent decides on the user's taste    → ask the user at that point
-├── The agent redoes mechanical work         → move it to a script
-├── The skill starts too often or too rarely → change how it is started
-├── The goal is wrong                        → go back to step 1
 └── None of these                            → design a change and say why it fits
 ```
 
 Delete, shorten or merge before you add, because each extra rule makes the
-others easier to miss. Look through the installed skills before you write new
-steps. Read
-`../skill-create/references/standards.md` before you edit, and
-`../skill-create/references/patterns.md` when you add a script.
+others easier to miss. Read `../skill-create/references/standards.md` before
+you edit.
 
 On the same task, show what went wrong, why and how the response would
 change. Label the proposed response as a preview. State the cost and wait
 for approval. Keep the request to one question and at most 60 words. Use
 the page in step 6 if the difference needs a picture.
 
-Save a temporary copy of the old skill. Replace the faulty instruction
-instead of adding exceptions. Keep each aspect in its own commit so the user
-can accept one and reject another. Run this from the skill-refine folder:
+Replace the faulty instruction instead of adding exceptions. Keep each
+aspect in its own commit so the user can accept one and reject another. Run
+this from the skill-refine folder:
 
 ```bash
 python3 ../skill-create/scripts/lint_skill.py <skill-folder>
