@@ -17,8 +17,12 @@ they remember.
 ## Key rule
 
 The ideal version doesn't exist, but every round should come closer. Keep
-looking for the best option, even one the user never mentioned. Question the
-skill, your own recommendations and the user's decisions without being asked.
+looking for the best option, even one the user never mentioned.
+
+The user's comments are important evidence, so never skip one. They aren't the
+only evidence: without being asked, question the skill, your own
+recommendations and the user's decisions too.
+
 A skill is close to ideal when nothing is left to remove and only the
 essential parts remain.
 
@@ -60,9 +64,8 @@ For each real use, find the request, the result the user saw and the steps
 that led to it. Check the result against the goal question even if nobody
 complained. Mark missing results as unknown instead of guessing.
 
-The user's decision is evidence, not proof. "Remove it" or "OK" tells you what
-they chose from what they were told, so check what the recommendation left
-out. Only they know whether they understood or liked it, so ask.
+"Remove it" or "OK" only tells you what the user chose from what they were
+told, so check what the recommendation left out.
 
 Then question the skill itself, even if the result was good. Which part did
 nothing for this result? What would serve the goal better? A part that
@@ -174,7 +177,7 @@ alone? Fix the page until the answer is clear in under a minute.
 Open the page with `lavish-axi <file>`, which shows it in the user's browser.
 Collect the answers with `lavish-axi poll <file>` as a background job that
 wakes you when it ends, or in the foreground if your tool has no such jobs.
-When the user writes in chat, read a finished poll before you reply.
+Read every finished poll before you reply in chat or close the page.
 
 Each answer ends the poll, so start it again for as long as the page is open.
 Otherwise Lavish warns the user that nobody is listening. Mark an accepted
@@ -182,11 +185,11 @@ aspect with `data-answered` on its section. After the last one, close the page
 with `lavish-axi end <file>`. If they close it themselves, don't reopen it.
 
 If Lavish isn't available, open the file itself. The page then hides its form
-and asks for an answer in chat. Never show an answer button or a comment
-field that you can't read, because the user's comments would be lost.
+and asks for an answer in chat.
 
-Record their reaction in their own words. Publish only after they accept the
-result. An acceptance ends the aspect, not the search: name the next gap that
+Save each comment word for word in the notes. "Yes, but..." isn't an acceptance
+yet: tell the user what you changed because of the comment, or why you
+disagree. Publish only after they accept the result. An acceptance ends the aspect, not the search: name the next gap that
 most obstructs the goal, or say that you looked and found none.
 
 **Done when:** for every aspect, the user accepts the correction, asks you to
