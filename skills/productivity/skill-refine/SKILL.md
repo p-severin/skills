@@ -95,7 +95,6 @@ What is the cause?
 ├── The agent redoes mechanical work         → move it to a script
 ├── The skill starts too often or too rarely → change how it is started
 ├── The goal is wrong                        → go back to step 1
-├── The agent does as well without the skill → test deletion in step 5
 └── None of these                            → design a change and say why it fits
 ```
 
@@ -130,9 +129,7 @@ user to review it.
 
 Pick another real task before looking at trial outputs. On that same input,
 run each version three times in fresh agents, with permission for the cost.
-For a proposed deletion, compare with and without the skill instead.
-Give each run a copy. For the unassisted runs, disable skill lists and
-`AGENTS.md` and check the logs for accidental loads.
+Give each run a copy.
 
 Check each result against the same goal. Keep runs, counts and supporting
 quotes in the notes. If a failure repeats, revisit the cause. If a test is
