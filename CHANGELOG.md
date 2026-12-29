@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.24.0
+
+`severin-principle-data-contracts` (`1.2.0`) catches dead legacy migration
+validators, stored derived fields, ceremony `*Input` wrappers, trivial key/value
+item classes, and logging-only diagnostic dataclasses, and requires naming every
+proposed deletion symbol explicitly.
+
 ## 8.23.1
 
 `severin-principle-data-contracts` (`1.1.1`) passes the strict style and type
