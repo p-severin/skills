@@ -143,12 +143,13 @@ the user that the result is unverified before they decide.
 
 ## 6. Show each aspect in its own tab
 
-Copy `assets/case.html` to `~/.agents/skill-refine/<skill>/<aspect>/index.html`,
-one page per aspect. A page with two fixes gets one answer, and you can't
-tell which fix it's about. Give each page a short, distinct title, because
-the title names its browser tab.
+Copy `assets/case.html` to `~/.agents/skill-refine/<skill>/index.html`. Keep
+every aspect on this one page, each in its own `<section class="aspect">`. The
+page turns the sections into tabs and names them from `data-tab`. Each tab has
+its own question, so you know which fix an answer is about.
 
-Use the user's language and at most 60 visible words, not counting the form:
+Use the user's language and at most 60 visible words per tab, not counting the
+form:
 
 1. **Problem.** Name the task and the skill under review. State what went
    wrong for the user.
@@ -165,16 +166,15 @@ real result in the step instead of a quote. Escape quoted text. Check desktop
 and phone widths. Can you tell what failed and what changed from the map
 alone? Fix the page until the answer is clear in under a minute.
 
-Open every page with `lavish-axi <file>`, which shows it in the user's browser.
-Collect the answers with `lavish-axi poll <file>`, one poll per page, as
-background jobs that wake you when they end. If your tool has no such jobs,
-poll one page at a time. When the user writes in chat, read any finished polls
-before you reply.
+Open the page with `lavish-axi <file>`, which shows it in the user's browser.
+Collect the answers with `lavish-axi poll <file>` as a background job that
+wakes you when it ends, or in the foreground if your tool has no such jobs.
+When the user writes in chat, read a finished poll before you reply.
 
-Keep a poll running for as long as the page is open. Otherwise Lavish warns
-the user that nobody is listening. When they accept, confirm with
-`lavish-axi reply <file> --agent-reply "<message>"` and close the page with
-`lavish-axi end <file>`. If they close it themselves, don't reopen it.
+Each answer ends the poll, so start it again for as long as the page is open.
+Otherwise Lavish warns the user that nobody is listening. Mark an accepted
+aspect with `data-answered` on its section. After the last one, close the page
+with `lavish-axi end <file>`. If they close it themselves, don't reopen it.
 
 If Lavish isn't available, open the file itself. The page then hides its form
 and asks for an answer in chat. Never show an answer button or a comment

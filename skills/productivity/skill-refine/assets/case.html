@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASPECT</title>
+<title>SKILL</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -21,7 +21,8 @@ body {
   margin: 0;
   min-height: 100svh;
   display: grid;
-  place-items: center;
+  align-content: center;
+  justify-items: center;
   background: var(--bg);
   color: var(--ink);
   font: 1rem/1.4 system-ui, sans-serif;
@@ -34,6 +35,21 @@ main {
 }
 h1, h2, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
 .task, small { color: var(--muted); }
+
+[role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem;
+  margin-bottom: 2rem;
+}
+[role="tab"] {
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+}
+[role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; }
+[role="tab"][data-answered]::after { content: " ✓"; }
 h1 {
   max-width: 24em;
   margin: .4rem auto 2.25rem;
@@ -170,79 +186,139 @@ output { display: block; min-height: 1.4em; margin-top: .6rem; color: var(--mute
 </head>
 <body>
 <main>
-  <p class="task">TASK</p>
-  <h1>PROBLEM</h1>
+  <!-- One section per aspect. The script builds the tabs from data-tab. -->
+  <section class="aspect" data-tab="ASPECT">
+    <p class="task">TASK</p>
+    <h1>PROBLEM</h1>
 
-  <div class="map">
-    <!-- Repeat an li per shared step. Use class="user" for the user's words. -->
-    <ol class="shared">
-      <li class="user"><small>WHO</small><div class="step">QUOTE</div></li>
-      <li><small>WHO</small><div class="step">QUOTE</div></li>
-    </ol>
-    <div class="branches">
-      <section class="branch now">
-        <h2>NOW</h2>
-        <div class="step">QUOTE</div>
-        <p><span>+ GAIN</span><span>− LOSS</span></p>
-      </section>
-      <section class="branch after">
-        <h2>AFTER</h2>
-        <div class="step">QUOTE</div>
-        <p><span>+ GAIN</span><span>− LOSS</span></p>
-      </section>
-    </div>
-  </div>
-
-  <form hidden>
-    <fieldset>
-      <legend>QUESTION</legend>
-      <div class="options">
-        <label><input type="radio" name="answer" value="YES"> YES</label>
-        <label><input type="radio" name="answer" value="NO"> NO</label>
-        <label><input type="radio" name="answer" value="LOST"> LOST</label>
+    <div class="map">
+      <!-- Repeat an li per shared step. Use class="user" for the user's words. -->
+      <ol class="shared">
+        <li class="user"><small>WHO</small><div class="step">QUOTE</div></li>
+        <li><small>WHO</small><div class="step">QUOTE</div></li>
+      </ol>
+      <div class="branches">
+        <section class="branch now">
+          <h2>NOW</h2>
+          <div class="step">QUOTE</div>
+          <p><span>+ GAIN</span><span>− LOSS</span></p>
+        </section>
+        <section class="branch after">
+          <h2>AFTER</h2>
+          <div class="step">QUOTE</div>
+          <p><span>+ GAIN</span><span>− LOSS</span></p>
+        </section>
       </div>
-    </fieldset>
-    <textarea name="comment" aria-label="COMMENT" placeholder="COMMENT"></textarea>
-    <button>SEND</button>
-    <output></output>
-  </form>
-  <p class="chat"><strong>QUESTION</strong><br>ANSWER IN CHAT</p>
+    </div>
+
+    <form hidden>
+      <fieldset>
+        <legend>QUESTION</legend>
+        <div class="options">
+          <label><input type="radio" name="answer" value="YES"> YES</label>
+          <label><input type="radio" name="answer" value="NO"> NO</label>
+          <label><input type="radio" name="answer" value="LOST"> LOST</label>
+        </div>
+      </fieldset>
+      <textarea name="comment" aria-label="COMMENT" placeholder="COMMENT"></textarea>
+      <button>SEND</button>
+      <output></output>
+    </form>
+    <p class="chat"><strong>QUESTION</strong><br>ANSWER IN CHAT</p>
+  </section>
 </main>
 <script>
+// Lavish reloads the page when the agent edits it and its sandbox blocks
+// sessionStorage. window.name survives the reload, so unsent text stays.
+let drafts = {};
+try { drafts = JSON.parse(window.name) ?? {}; } catch {}
+const saveDraft = (aspect, text) => {
+  drafts[aspect.dataset.tab] = text;
+  window.name = JSON.stringify(drafts);
+};
+
+const aspects = [...document.querySelectorAll('.aspect')];
+const tabs = document.createElement('div');
+tabs.setAttribute('role', 'tablist');
+
+const select = (index, focus) => {
+  aspects.forEach((aspect, i) => {
+    aspect.hidden = i !== index;
+    tabs.children[i].setAttribute('aria-selected', i === index);
+    tabs.children[i].tabIndex = i === index ? 0 : -1;
+  });
+  if (focus) tabs.children[index].focus();
+  history.replaceState(null, '', '#' + (index + 1));
+};
+
+aspects.forEach((aspect, i) => {
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.id = 'tab-' + i;
+  tab.textContent = aspect.dataset.tab;
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('aria-controls', 'aspect-' + i);
+  tab.toggleAttribute('data-answered', aspect.hasAttribute('data-answered'));
+  tab.addEventListener('click', () => select(i));
+  tabs.append(tab);
+  aspect.id = 'aspect-' + i;
+  aspect.setAttribute('role', 'tabpanel');
+  aspect.setAttribute('aria-labelledby', tab.id);
+  setUpForm(aspect, tab);
+});
+tabs.addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step) return;
+  const current = [...tabs.children].indexOf(document.activeElement);
+  select((current + step + aspects.length) % aspects.length, true);
+});
+if (aspects.length > 1) document.querySelector('main').prepend(tabs);
+const open = aspects.findIndex((aspect) => !aspect.hasAttribute('data-answered'));
+select(Math.min(Number(location.hash.slice(1)) || Math.max(open, 0) + 1, aspects.length) - 1);
+
 // Lavish carries the answer to the agent. Without it the form stays hidden,
 // so the user never fills in something nobody receives.
-const form = document.querySelector('form');
-const showForm = () => {
-  if (!window.lavish?.queuePrompt || !form.hidden) return;
-  form.hidden = false;
-  document.querySelector('.chat').hidden = true;
-};
-showForm();
-addEventListener('load', showForm);
+function setUpForm(aspect, tab) {
+  const form = aspect.querySelector('form');
+  if (!form) return;
+  const showForm = () => {
+    if (!window.lavish?.queuePrompt || !form.hidden) return;
+    form.hidden = false;
+    aspect.querySelector('.chat').hidden = true;
+  };
+  showForm();
+  addEventListener('load', showForm);
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const answer = new FormData(form).get('answer') ?? '';
-  const comment = form.comment.value.trim();
-  const status = form.querySelector('output');
-  if (!answer && !comment) {
-    status.textContent = 'PICK AN ANSWER OR WRITE A COMMENT';
-    return;
-  }
-  try {
-    await window.lavish.queuePrompt([answer, comment].filter(Boolean).join('\n'), {
-      tag: 'review',
-      text: document.title,
-      queueKey: 'review',
-      element: form,
-      data: { aspect: document.title, answer, comment },
-    });
-    await window.lavish.sendQueuedPrompts();
-    status.textContent = 'SENT';
-  } catch {
-    status.textContent = 'NOT SENT, ANSWER IN CHAT';
-  }
-});
+  form.comment.value = drafts[aspect.dataset.tab] ?? '';
+  form.comment.addEventListener('input', () => saveDraft(aspect, form.comment.value));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const answer = new FormData(form).get('answer') ?? '';
+    const comment = form.comment.value.trim();
+    const status = form.querySelector('output');
+    const name = aspect.dataset.tab;
+    if (!answer && !comment) {
+      status.textContent = 'PICK AN ANSWER OR WRITE A COMMENT';
+      return;
+    }
+    try {
+      await window.lavish.queuePrompt([name, answer, comment].filter(Boolean).join('\n'), {
+        tag: 'review',
+        text: name,
+        queueKey: name,
+        element: form,
+        data: { aspect: name, answer, comment },
+      });
+      await window.lavish.sendQueuedPrompts();
+      saveDraft(aspect, '');
+      tab.dataset.answered = '';
+      status.textContent = 'SENT';
+    } catch {
+      status.textContent = 'NOT SENT, ANSWER IN CHAT';
+    }
+  });
+}
 </script>
 </body>
 </html>
