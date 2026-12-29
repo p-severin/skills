@@ -120,24 +120,16 @@ If the repository has `scripts/validate_catalog.py`, follow
 
 **Done when:** the approved change is in place and the checks pass.
 
-## 5. Test privately
+## 5. Replay the familiar request
 
-Replay the familiar request with the revised skill. Keep the original inputs
-and capture the first response or screen that answers the goal question.
-If the result still misses the goal, revisit the cause before asking the
-user to review it.
+Run the familiar request once with the revised skill, in a fresh agent. Give
+it a copy of the skill, because a run can edit the skill it tests. Keep the
+original inputs and capture the first response or screen that answers the
+goal question. If the result still misses the goal, revisit the cause before
+asking the user to review it. If the run is blocked, tell the user that the
+result is unverified before they decide.
 
-Pick another real task before looking at trial outputs. On that same input,
-run each version three times in fresh agents, with permission for the cost.
-Give each run a copy.
-
-Check each result against the same goal. Keep runs, counts and supporting
-quotes in the notes. If a failure repeats, revisit the cause. If a test is
-blocked or declined, record what remains unverified and tell the user before
-they decide. A successful replay alone says nothing about other tasks.
-
-**Done when:** you have the actual replay and have recorded what the separate
-test established or why it couldn't run.
+**Done when:** you have the actual replay or have told the user why not.
 
 ## 6. Show the change on one familiar case
 
