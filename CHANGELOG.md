@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.23.0
+
+`severin-principle-data-contracts` (`1.1.0`) audits all 4 boundary class roles
+(core payload, mode enums, input wrappers, and result/error containers) one
+decision per turn with exact fields and readers, and checks hidden producer
+cache/resume reads before cutting persisted fields.
+
 ## 8.22.0
 
 Add user-invoked `elon-algorithm` under productivity. It questions requirements
