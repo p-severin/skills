@@ -60,7 +60,8 @@ Law, safety or security requires it?
 ```
 
 **Stop and ask.** Show the requirements you want to drop or narrow, at most
-5 per message, starting with the ones that hold up the most parts. For each,
+5 per message, starting with the ones that hold up the most parts. If there are
+more, say how many and ask about them after the user answers. For each,
 say where you looked for evidence and what that search cannot see. Give only
 the count of the ones you would keep, and list them if the user asks.
 
@@ -156,6 +157,8 @@ Then report in this shape, leaving out empty lines:
 
 - No trace of use does not prove a part is unused. Logs cover one machine and
   one period, and one part can call another without leaving a trace.
+- A part added in the last 30 days may simply have had no occasion for use.
+  Give its age next to the evidence.
 - Backups, incident instructions and onboarding are used rarely by design.
   Ask what happens on the day someone needs them and they are gone.
 - A mention in a README or changelog is not use. A path in a script is.
