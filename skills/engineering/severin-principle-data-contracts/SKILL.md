@@ -3,7 +3,7 @@ name: severin-principle-data-contracts
 description: "Use when choosing which Python data contracts belong on a module's boundary so modules stay independent, or reducing redundant and deeply chained models."
 disable-model-invocation: true
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Keep only load-bearing data contracts

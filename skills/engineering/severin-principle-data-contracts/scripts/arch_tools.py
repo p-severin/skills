@@ -14,6 +14,7 @@ from pathlib import Path
 
 import grimp
 import jedi
+from grimp.exceptions import GrimpException
 
 EXTRA_RE = re.compile(r"extra\s*=\s*['\"](forbid|ignore|allow)['\"]")
 SERDE_TOKENS = (
@@ -27,11 +28,17 @@ SERDE_TOKENS = (
 )
 
 
-def load_arch(repo: Path) -> tuple[str | None, list[str], list[str], list[tuple[list[str], list[str]]]]:
+def load_arch(
+    repo: Path,
+) -> tuple[str | None, list[str], list[str], list[tuple[list[str], list[str]]]]:
     if (tach := repo / "tach.toml").is_file():
         data = tomllib.loads(tach.read_text(encoding="utf-8"))
         roots = [str(r) for r in data.get("source_roots", [])]
-        mods = sorted((str(m["path"]) for m in data.get("modules", []) if "path" in m), key=len, reverse=True)
+        mods = sorted(
+            (str(m["path"]) for m in data.get("modules", []) if "path" in m),
+            key=len,
+            reverse=True,
+        )
         ifaces = [
             ([str(s) for s in i["from"]], [str(e) for e in i["expose"]])
             for i in data.get("interfaces", [])
@@ -39,10 +46,21 @@ def load_arch(repo: Path) -> tuple[str | None, list[str], list[str], list[tuple[
         ]
         return "tach", roots, mods, ifaces
     if (pyp := repo / "pyproject.toml").is_file():
-        il = tomllib.loads(pyp.read_text(encoding="utf-8")).get("tool", {}).get("importlinter", {})
+        il = (
+            tomllib.loads(pyp.read_text(encoding="utf-8"))
+            .get("tool", {})
+            .get("importlinter", {})
+        )
         if isinstance(il, dict) and il:
-            raw = il.get("root_packages") or ([il["root_package"]] if "root_package" in il else [])
-            return "import-linter", [], sorted((str(p) for p in raw), key=len, reverse=True), []
+            raw = il.get("root_packages") or (
+                [il["root_package"]] if "root_package" in il else []
+            )
+            return (
+                "import-linter",
+                [],
+                sorted((str(p) for p in raw), key=len, reverse=True),
+                [],
+            )
     if (ini := repo / ".importlinter").is_file():
         cp = configparser.ConfigParser()
         cp.read(ini, encoding="utf-8")
@@ -50,7 +68,11 @@ def load_arch(repo: Path) -> tuple[str | None, list[str], list[str], list[tuple[
             raw = cp.get("importlinter", "root_packages", fallback="") or cp.get(
                 "importlinter", "root_package", fallback=""
             )
-            mods = sorted((x.strip() for x in raw.splitlines() if x.strip()), key=len, reverse=True)
+            mods = sorted(
+                (x.strip() for x in raw.splitlines() if x.strip()),
+                key=len,
+                reverse=True,
+            )
             return "import-linter", [], mods, []
     return None, [], [], []
 
@@ -78,7 +100,9 @@ def boundary_of(mod: str, declared: list[str]) -> str:
     return ".".join(parts[:2]) if len(parts) >= 2 else mod
 
 
-def tach_exposed(mod: str, cls: str, kind: str | None, ifaces: list[tuple[list[str], list[str]]]) -> bool | None:
+def tach_exposed(
+    mod: str, cls: str, kind: str | None, ifaces: list[tuple[list[str], list[str]]]
+) -> bool | None:
     if kind != "tach":
         return None
     full = f"{mod}.{cls}"
@@ -86,7 +110,9 @@ def tach_exposed(mod: str, cls: str, kind: str | None, ifaces: list[tuple[list[s
         for src in sources:
             if mod == src or mod.startswith(src + "."):
                 suffix = full.removeprefix(src + ".")
-                if any(re.fullmatch(p, suffix) or re.fullmatch(p, cls) for p in patterns):
+                if any(
+                    re.fullmatch(p, suffix) or re.fullmatch(p, cls) for p in patterns
+                ):
                     return True
     return False
 
@@ -107,24 +133,29 @@ def scan_file_ast(path: Path) -> tuple[set[str], dict[str, str], set[str]]:
             syms.add(node.attr)
         elif isinstance(node, ast.ClassDef):
             for stmt in node.body:
-                if (isinstance(stmt, ast.Assign) and "model_config" in (t := ast.unparse(stmt))) or (
-                    isinstance(stmt, ast.ClassDef) and stmt.name == "Config" and (t := ast.unparse(stmt))
-                ):
-                    if m := EXTRA_RE.search(t):
-                        extra_map[node.name] = m.group(1)
+                source = ast.unparse(stmt)
+                is_config = (
+                    isinstance(stmt, ast.Assign) and "model_config" in source
+                ) or (isinstance(stmt, ast.ClassDef) and stmt.name == "Config")
+                if is_config and (m := EXTRA_RE.search(source)):
+                    extra_map[node.name] = m.group(1)
     if any(tok in text for tok in SERDE_TOKENS):
         serde_names.update(syms)
     return syms, extra_map, serde_names
 
 
-def build_grimp(roots: list[Path], pkgs: list[str]) -> tuple[grimp.ImportGraph | None, str | None]:
+def build_grimp(
+    roots: list[Path], pkgs: list[str]
+) -> tuple[grimp.ImportGraph | None, str | None]:
     if not pkgs:
         return None, None
     added = [str(r) for r in roots if str(r) not in sys.path]
     sys.path[:0] = added
     try:
-        return grimp.build_graph(*pkgs, include_external_packages=False, cache_dir=None), None
-    except Exception as exc:
+        return grimp.build_graph(
+            *pkgs, include_external_packages=False, cache_dir=None
+        ), None
+    except (GrimpException, ImportError, OSError, ValueError) as exc:
         return None, f"grimp unavailable: {exc}"
     finally:
         for r in added:
@@ -155,7 +186,8 @@ def jedi_unread_fields(
             continue
         try:
             refs = script.get_references(line=lineno, column=col)
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 - jedi leaks arbitrary internal errors
+            print(f"WARNING: {cls_path}: {fname} not checked: {exc!r}", file=sys.stderr)
             continue
         external_hit = False
         for ref in refs:
@@ -174,7 +206,11 @@ def run_arch_check(repo: Path, kind: str | None) -> dict[str, str | int] | None:
     if kind == "tach":
         cmd = ["tach", "check"] if shutil.which("tach") else ["uvx", "tach", "check"]
     elif kind == "import-linter":
-        cmd = ["lint-imports"] if shutil.which("lint-imports") else ["uvx", "--from", "import-linter", "lint-imports"]
+        cmd = (
+            ["lint-imports"]
+            if shutil.which("lint-imports")
+            else ["uvx", "--from", "import-linter", "lint-imports"]
+        )
     else:
         return None
     if shutil.which(cmd[0]) is None:
