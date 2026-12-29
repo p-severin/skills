@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.21.0
+
+Add `severin-principle-data-contracts`. It designs Python module boundary contracts
+from first principles on one real JSON example, trims duplicate, leaky, and deeply
+chained boundary models via `scripts/inventory_models.py`, and leaves private module
+internals untouched. The catalog has 40 skills and 1 plugin.
+
 ## 8.20.0
 
 `plain-talk` replaces hard 80-character line wraps with fast-reading layout rules
