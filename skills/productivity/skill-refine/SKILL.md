@@ -149,15 +149,14 @@ illustration of it. For text, highlight the decisive words in context. Use
 visuals beside the page, with descriptive alt text. A diagram of your testing
 process doesn't show the user what changes for them.
 
-Keep the centered, top-to-bottom layout. Escape quoted text. Check desktop and phone widths. Can you
-tell what failed and what changed from the pictures alone? Fix the page
-until the answer is clear in under a minute. Open it in the user's browser
-and collect the answer in chat. If the page is unavailable, show the same
-four parts in chat.
+Keep the centered, top-to-bottom layout. Escape quoted text. Check desktop
+and phone widths. Can you tell what failed and what changed from the pictures
+alone? Fix the page until the answer is clear in under a minute. Open it in
+the user's browser and collect the answer in chat. If the page is
+unavailable, show the same four parts in chat.
 
 Record their reaction. If they reject the result, ask what still gets in
-the way and return to step 3. After two rejections, recheck the goal with
-them. Publish only after they accept the result.
+the way and return to step 3. Publish only after they accept the result.
 
 **Done when:** the user accepts the correction or asks you to stop.
 

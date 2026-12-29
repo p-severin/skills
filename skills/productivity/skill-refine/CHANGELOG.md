@@ -7,6 +7,10 @@
 - Check real results against the goal even without a complaint. When
   feedback conflicts with the goal, ask whether to keep or change it.
 
+- Remove the six trial runs on a separate task, the comparison with an agent
+  without the skill, the two-other-tasks gate and the rule that two
+  rejections mean a wrong goal.
+
 ## 2.0.0
 
 Improve a skill in a loop: agree on its goal, collect real uses and complaints
