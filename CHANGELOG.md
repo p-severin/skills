@@ -2,7 +2,7 @@
 
 ## 8.22.0
 
-Add user-invoked `5-step-algorithm` under productivity. It questions requirements
+Add user-invoked `elon-algorithm` under productivity. It questions requirements
 and deletes parts before it simplifies, speeds up or automates the rest. The
 catalog has 41 skills and 1 plugin.
 

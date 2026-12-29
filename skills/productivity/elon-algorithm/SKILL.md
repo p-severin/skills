@@ -1,12 +1,12 @@
 ---
-name: 5-step-algorithm
+name: elon-algorithm
 description: "Use when you want to cut an existing system or a new plan down to what it needs before you simplify, speed up or automate it."
 disable-model-invocation: true
 metadata:
   version: "1.0.0"
 ---
 
-# 5-step algorithm
+# Elon algorithm
 
 ## Goal
 
