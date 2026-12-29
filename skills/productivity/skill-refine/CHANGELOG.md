@@ -5,7 +5,8 @@
 - Replace the trial picker with a map of a single familiar case: the shared
   steps, then the current result and the fix with what each gains and loses.
 - Open each aspect in its own Lavish tab. Answers and comments come straight
-  back to the agent.
+  back to the agent, which listens while the tab is open and closes it after
+  the user accepts.
 - Question the skill, the agent's own recommendations and the user's decisions
   without being asked. Remove every part that changes no result.
 - Check real results against the goal even without a complaint. When

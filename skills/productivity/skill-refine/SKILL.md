@@ -169,8 +169,12 @@ Open every page with `lavish-axi <file>`, which shows it in the user's browser.
 Collect the answers with `lavish-axi poll <file>`, one poll per page, as
 background jobs that wake you when they end. If your tool has no such jobs,
 poll one page at a time. When the user writes in chat, read any finished polls
-before you reply. Poll again after each answer until they accept, reject or
-close the page.
+before you reply.
+
+Keep a poll running for as long as the page is open. Otherwise Lavish warns
+the user that nobody is listening. When they accept, confirm with
+`lavish-axi reply <file> --agent-reply "<message>"` and close the page with
+`lavish-axi end <file>`. If they close it themselves, don't reopen it.
 
 If Lavish isn't available, open the file itself. The page then hides its form
 and asks for an answer in chat. Never show an answer button or a comment
