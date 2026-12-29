@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.27.0
+
+`skill-refine` (`3.0.0`) is rewritten. It checks real past results against the
+user's goal, offers 1 to 3 ways to fix each flaw and waits for a yes to the
+real result.
+
 ## 8.26.0
 
 `show-value` (`2.5.0`) tries the ability a choice depends on before saying that an
