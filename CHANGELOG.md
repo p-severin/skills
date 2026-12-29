@@ -1,9 +1,32 @@
 # Changelog
 
+## 8.27.0
+
+`skill-refine` (`3.0.0`) is rewritten. It checks real past results against the
+user's goal, offers 1 to 3 ways to fix each flaw and waits for a yes to the
+real result.
+
+## 8.26.0
+
+`show-value` (`2.5.0`) tries the ability a choice depends on before saying that an
+option works for the user.
+
+## 8.25.0
+
+`show-value` (`2.4.0`) states what the reader loses by following
+a recommendation.
+
 ## 8.24.0
 
-`skill-refine` (`3.0.0`) shows one fix on one conversation the user remembers
-instead of asking them to choose between trial outputs.
+`severin-principle-data-contracts` (`1.2.0`) catches dead legacy migration
+validators, stored derived fields, ceremony `*Input` wrappers, trivial key/value
+item classes, and logging-only diagnostic dataclasses, and requires naming every
+proposed deletion symbol explicitly.
+
+## 8.23.1
+
+`severin-principle-data-contracts` (`1.1.1`) passes the strict style and type
+checks and warns about code it could not read.
 
 ## 8.23.0
 

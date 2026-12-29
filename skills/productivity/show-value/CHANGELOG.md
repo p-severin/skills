@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.0
+
+Try the ability a choice depends on before saying that an option works for the
+user.
+
+## 2.4.0
+
+State what the reader loses by following a recommendation, not only when to
+reconsider it.
+
 ## 2.3.0
 
 Choose the comparison from the trade-off. Let readers vary a meaningful

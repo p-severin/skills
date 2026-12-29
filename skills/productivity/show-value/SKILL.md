@@ -2,7 +2,7 @@
 name: show-value
 description: "Use when the user asks about practical value, gains, drawbacks, whether something is worth using, or which option to choose."
 metadata:
-  version: "2.3.0"
+  version: "2.5.0"
 ---
 
 # Show Value
@@ -31,6 +31,15 @@ Find one case where the option makes a difference. Check whether its trigger
 occurs in the user's own situation. Verify changing facts such as prices
 and limits against current sources. If evidence is unavailable, state
 what is unknown and make the benefit conditional.
+
+Before you say that an option works for the user, try it in their own
+setup. Documentation and `--help` show that a feature exists, not that it
+works there. Try the one ability that would let them drop the other option,
+because that is what they decide on. Run the smallest trial, through the
+option itself, that changes nothing. If it fails, report that and stop.
+Never open or copy stored logins, cookies or browser profiles, because an
+answer about value does not need them. If no such trial exists, say that you
+did not test it.
 
 **Done when:** you can point to evidence of a current need, a possible
 future risk, or a gap that prevents deciding. Keep these distinct.
@@ -76,7 +85,9 @@ calculable effects and state what the numbers cover.
 
 ### 3. Cut the first answer to the minimum
 
-For a decision, keep the condition that would reverse the recommendation.
+For a decision, state what the reader loses by following your
+recommendation, or say that they lose nothing. Keep the condition that
+would reverse it.
 If evidence cannot separate the options, give the smallest test that would.
 For benefits or risks alone, stop at the consequences.
 
