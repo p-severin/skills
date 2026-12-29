@@ -7,6 +7,8 @@
 - Review all aspects on one Lavish page, each in its own tab. Answers and
   comments come straight back to the agent, which listens while the page is
   open and closes it after the last answer.
+- Compare at least three fixes, one that nobody has mentioned, and propose the
+  best. After an acceptance, name the next gap.
 - Question the skill, the agent's own recommendations and the user's decisions
   without being asked. Remove every part that changes no result.
 - Check real results against the goal even without a complaint. When

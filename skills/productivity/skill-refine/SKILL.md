@@ -16,9 +16,10 @@ they remember.
 
 ## Key rule
 
-The ideal version doesn't exist, but every round should come closer. Question
-the skill, your own recommendations and the user's decisions without being
-asked. A skill is close to ideal when nothing is left to remove and only the
+The ideal version doesn't exist, but every round should come closer. Keep
+looking for the best option, even one the user never mentioned. Question the
+skill, your own recommendations and the user's decisions without being asked.
+A skill is close to ideal when nothing is left to remove and only the
 essential parts remain.
 
 ## 1. Agree on what success looks like
@@ -108,6 +109,10 @@ What is the cause?
 └── None of these                            → design a change and say why it fits
 ```
 
+Your first fix, or the one the user suggested, is rarely the best. Compare it
+with at least two others on the same task, one of them an idea nobody has
+mentioned. Propose the best and name the runner-up in one sentence.
+
 Delete, shorten or merge before you add, because each extra rule makes the
 others easier to miss. Read `../skill-create/references/standards.md` before
 you edit.
@@ -181,7 +186,8 @@ and asks for an answer in chat. Never show an answer button or a comment
 field that you can't read, because the user's comments would be lost.
 
 Record their reaction in their own words. Publish only after they accept the
-result.
+result. An acceptance ends the aspect, not the search: name the next gap that
+most obstructs the goal, or say that you looked and found none.
 
 **Done when:** for every aspect, the user accepts the correction, asks you to
 stop, or rejects it. After a rejection of a proposal or a result, take that
