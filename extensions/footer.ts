@@ -1,5 +1,6 @@
 // A one-line footer: folder, branch, model, effort, context and subscription
 // limit. Colour grows with how hard the model thinks and how full things are.
+import { stripVTControlCharacters } from "node:util";
 import {
   type ExtensionAPI,
   type ExtensionContext,
@@ -61,10 +62,25 @@ function parseQuota(json: string, provider: string): Quota | undefined {
 function until(iso?: string): string {
   const minutes = Math.round((Date.parse(iso ?? "") - Date.now()) / 60_000);
   if (!(minutes > 0)) return "";
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes < 48 * 60)
-    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-  return `${Math.round(minutes / 1440)} days`;
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes >= 48 * 60) return `${Math.round(minutes / 1440)}d`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)}h${rest ? `${rest}m` : ""}`;
+}
+
+// Hide only known routine messages. Pi supplies styled text, not severity.
+function routineStatus(key: string, text: string): boolean {
+  const label = stripVTControlCharacters(text).trim();
+  switch (key) {
+    case "plain-talk":
+      return label === "plain-talk: on";
+    case "codex-fast-mode":
+      return label === "⚡ fast" || label === "⚡ fast (inactive)";
+    case "pi-lens-lsp":
+      return /^(?:LSP Inactive|LSP ✓|LSP Active: [\w., +#-]+)$/.test(label);
+    default:
+      return false;
+  }
 }
 
 function short(tokens: number): string {
@@ -77,7 +93,7 @@ function short(tokens: number): string {
 function heat(t: Theme, used: number | null, text: string): string {
   if (used === null || used < 50) return t.fg("muted", text);
   if (used < 70) return t.fg("text", text);
-  if (used < 90) return t.fg("warning", `${text} !`);
+  if (used < 90) return t.fg("warning", text);
   return t.fg("error", `${text} !!`);
 }
 
@@ -202,15 +218,15 @@ export default function footer(pi: ExtensionAPI) {
     const filled =
       tokens === null || limit <= 0 ? null : (tokens / limit) * 100;
     const context =
-      filled === null
-        ? `context ?/${short(limit)}`
-        : `context ${short(tokens!)}/${short(limit)} (${Math.round(filled)}%)`;
+      tokens === null || filled === null
+        ? `ctx ?/${short(limit)}`
+        : `ctx ${short(tokens)}/${short(limit)} (${Math.round(filled)}%)`;
 
     let spent: string;
     if (quota) {
       const reset = quota.used >= 70 ? until(quota.resetsAt) : "";
-      const text = `limit used ${Math.round(quota.used)}%`;
-      spent = heat(t, quota.used, reset ? `${text}, resets in ${reset}` : text);
+      const text = `limit ${Math.round(quota.used)}%`;
+      spent = heat(t, quota.used, reset ? `${text} · reset ${reset}` : text);
     } else {
       let cost = 0;
       for (const e of ctx.sessionManager.getEntries()) {
@@ -260,6 +276,7 @@ export default function footer(pi: ExtensionAPI) {
             line = left + " ".repeat(Math.max(2, gap)) + right;
           }
           const others = [...data.getExtensionStatuses()]
+            .filter(([key, text]) => !routineStatus(key, text))
             .sort(([a], [b]) => a.localeCompare(b))
             .map(([, text]) => text.replace(/\s+/g, " ").trim())
             .join("  ");

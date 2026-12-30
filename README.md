@@ -173,16 +173,21 @@ agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-t
 
 ### Footer
 
-`extensions/footer.ts` replaces Pi's footer with one line:
+`extensions/footer.ts` shows one line during normal use:
 
 ```text
-~/dotfiles  main ±2    opus 5.6 high · context 174k/300k (58%) · limit used 26%
+~/dotfiles  main ±2    opus 5.6 high · ctx 174k/300k (58%) · limit 73% · reset 3h41m
 ```
 
 - The number after the slash is the model's context window. If your
   `compaction.reserveTokens` is above the default, it is the window minus it.
-- `limit used` needs [quota-axi](https://www.npmjs.com/package/quota-axi) and a
-  subscription login. Without them the footer shows the session cost.
+- `limit` shows how much of your subscription quota you used. At 70%, the
+  footer also shows the time to reset when available. Without a subscription
+  login or [quota-axi](https://www.npmjs.com/package/quota-axi), it shows cost.
+- The footer hides routine fast mode and language server updates and
+  `plain-talk: on`. Failures and other extensions' messages get a second line.
+- To hide pi-lens's separate language list when idle, set
+  `"widget": { "hideWhenClean": true }` in `~/.pi-lens/config.json`.
 - To keep Pi's own footer, replace the package entry in
   `~/.pi/agent/settings.json`:
 
