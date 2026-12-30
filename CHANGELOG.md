@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.28.0
+
+The Pi package adds a one-line footer with context tokens and subscription
+limit. It replaces Pi's footer for everyone who installs the package in Pi.
+The catalog has 41 skills and 1 plugin.
+
 ## 8.27.0
 
 `skill-refine` (`3.0.0`) is rewritten. It checks real past results against the

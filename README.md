@@ -166,3 +166,29 @@ agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-t
 | Plugin | Purpose |
 | --- | --- |
 | [plain-talk](plugins/plain-talk/README.md) | Always-on plain-language communication rules for user-facing messages. |
+
+## Pi extensions
+
+`pi install git:github.com/p-severin/skills` also loads these.
+
+### Footer
+
+`extensions/footer.ts` replaces Pi's footer with one line:
+
+```text
+~/dotfiles  main ±2    opus 5.6 high · context 174k/300k (58%) · limit used 26%
+```
+
+- The number after the slash is the model's context window. If your
+  `compaction.reserveTokens` is above the default, it is the window minus it.
+- `limit used` needs [quota-axi](https://www.npmjs.com/package/quota-axi) and a
+  subscription login. Without them the footer shows the session cost.
+- To keep Pi's own footer, replace the package entry in
+  `~/.pi/agent/settings.json`:
+
+  ```json
+  {
+    "source": "git:github.com/p-severin/skills",
+    "extensions": ["!extensions/footer.ts"]
+  }
+  ```
