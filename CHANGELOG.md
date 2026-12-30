@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.28.1
+
+The Pi footer shortens context and quota labels and hides routine status
+messages. Language server failures still appear on a separate line.
+
 ## 8.28.0
 
 The Pi package adds a one-line footer with context tokens and subscription
