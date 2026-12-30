@@ -30,6 +30,7 @@ ROOT_DIRS = {
     ".cursor-plugin",
     ".github",
     "docs",
+    "extensions",
     "sample",
     "plugins",
     "scripts",
