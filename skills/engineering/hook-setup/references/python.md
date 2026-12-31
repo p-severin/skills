@@ -1,6 +1,7 @@
-# Python Pre-Commit
+# Python Hooks
 
-Use for Python projects with `pyproject.toml`. Prefer `uv` because this dotfiles setup treats it as the Python default.
+Use for Python projects with `pyproject.toml`. Prefer `uv` because this
+setup treats it as the Python default. Run hooks with `prek`.
 
 Apply `policy.md` before adding hooks or choosing stages.
 
@@ -10,16 +11,17 @@ Apply `policy.md` before adding hooks or choosing stages.
 - Check for `.pre-commit-config.yaml`; if present, patch it instead of replacing it.
 - Check for `uv.lock`; if missing, confirm whether the repo actually uses `uv`.
 - Check whether `ruff`, `pyright`, `pytest`, or equivalent commands already exist in project docs or scripts.
+- Check whether `prek` is on `PATH`.
 
 ## Install
 
-If `pre-commit` is missing and the repo uses `uv`:
+If `prek` is missing:
 
 ```bash
-uv add --dev pre-commit
+uv tool install prek
 ```
 
-If the repo already has a dev dependency group convention, follow it.
+If the repo already vendors `prek` as a dev dependency, follow that.
 
 ## Configure
 
@@ -41,10 +43,24 @@ curl -fsSL https://api.github.com/repos/RobertCraigie/pyright-python/releases/la
 curl -fsSL https://api.github.com/repos/compilerla/conventional-pre-commit/releases/latest | jq -r .tag_name
 ```
 
-For new `.pre-commit-config.yaml`, include only hooks the repo needs:
+For new `.pre-commit-config.yaml`, include the shared `p-severin/dev-hooks`
+entry from `SKILL.md` and only the extra hooks the repo needs:
 
 ```yaml
 repos:
+  - repo: https://github.com/p-severin/dev-hooks
+    rev: f982dce8a724071d23c24cf4c769a4ea79572d84
+    hooks:
+      - id: file-line-limit
+      - id: comment-ban
+      - id: pii-fixtures
+      - id: forbid-env-files
+      - id: type-ignore-codes
+      - id: agents-headings
+      - id: function-line-limit
+      - id: pytest-skip-reason
+      - id: no-test-sleep
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: <ruff-pre-commit-latest>
     hooks:
@@ -88,25 +104,32 @@ Add `conventional-pre-commit` only when the repo uses Conventional Commits or th
 
 Replace all `<...-latest>` placeholders with resolved release tags before writing config. Do not leave placeholders in repo files.
 
+Confirm hook ids against `https://github.com/p-severin/dev-hooks` at the
+pinned commit. `file-line-limit` defaults to 500 lines for code and 600 for
+tests.
+
 ## Pyright Notes
 
 - Do not dump application dependencies into `additional_dependencies` by default.
 - Prefer a project-managed pyright invocation when one already exists.
-- If the hook cannot import project dependencies, either use the repo's existing typecheck command outside pre-commit or add only the minimal missing dependencies with a comment explaining why.
+- If the hook cannot import project dependencies, either use the repo's existing typecheck command outside the hook runner or add only the minimal missing dependencies with a comment explaining why.
 
 ## Install Hooks
 
 ```bash
-uv run pre-commit install --install-hooks
-uv run pre-commit install --hook-type commit-msg
+prek install
 ```
 
-Install `commit-msg` only if a commit-msg hook is configured.
+If a commit-msg hook is configured:
+
+```bash
+prek install --hook-type commit-msg
+```
 
 ## Verify
 
 ```bash
-uv run pre-commit run --all-files
+prek run --all-files
 ```
 
 If hooks modify files, inspect the diff and rerun until clean.

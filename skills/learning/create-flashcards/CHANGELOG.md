@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+Move the Anki `.apkg` converter, card templates, export rules, `fetch_text.py`,
+`card-rules.md`, `examples.md`, the Polish default, and the 80/20 filter into
+this skill. Drafting still follows the goal-driven card rules here.
+
 ## 1.2.0
 
 Select core concepts from the source instead of invented scenarios, ban

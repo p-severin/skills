@@ -1,6 +1,8 @@
-# JS/TS Pre-Commit
+# JS/TS Hooks
 
 Use for projects with `package.json`. Keep commands aligned with the detected package manager.
+Prefer `prek` and `.pre-commit-config.yaml` when the repo already uses that file.
+Keep Husky only when the repo already uses it.
 
 Apply `policy.md` before adding packages, hook stages, or lint/typecheck commands.
 
@@ -26,22 +28,37 @@ Use one package manager consistently.
 Add only missing dev dependencies. Common base:
 
 ```text
-husky lint-staged prettier eslint eslint-config-prettier @eslint/js
+lint-staged prettier eslint eslint-config-prettier @eslint/js
 ```
 
 Add `typescript-eslint` only for TypeScript. Add React plugins only for React projects.
 
-## Husky
+## Hooks
 
-Initialize only if `.husky/` is missing:
+For a new JS/TS setup, write `.pre-commit-config.yaml` and run `prek install`.
+Do not run `husky init`. Call the project's existing lint and format scripts:
 
-```bash
-<pm-exec> husky init
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: <pm> run lint
+        language: system
+        pass_filenames: false
+      - id: format
+        name: format
+        entry: <pm> run format
+        language: system
+        pass_filenames: false
 ```
 
-For an existing Husky setup, patch `.husky/pre-commit` instead of reinitializing.
+Replace `<pm>` with the detected package manager. Omit a hook when that script does not exist.
 
-Hook body should call repo scripts when they exist:
+Keep Husky only when `.husky/` already exists. Patch `.husky/pre-commit`
+instead of reinitializing. That hook body should call repo scripts when they
+exist:
 
 ```bash
 <pm> run typecheck
@@ -112,7 +129,8 @@ Use type-aware `recommendedTypeChecked` only when the repo already has reliable 
 
 ## Verify
 
-Run the hook command directly:
+Run `prek run --all-files`. If the repo still uses an existing Husky hook,
+also run that hook command directly:
 
 ```bash
 <pm-exec> lint-staged
