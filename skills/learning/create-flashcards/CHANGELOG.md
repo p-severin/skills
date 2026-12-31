@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+Move the Anki `.apkg` converter, card templates, and export rules into this
+skill. Drafting still follows the goal-driven card rules here.
+
 ## 1.2.0
 
 Select core concepts from the source instead of invented scenarios, ban

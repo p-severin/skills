@@ -1,9 +1,9 @@
 ---
 name: create-flashcards
-description: "Use when the user wants flashcards focused on what they need to remember and apply."
+description: "Use when the user wants flashcards focused on what they need to remember and apply, or those cards as an Anki .apkg deck."
 disable-model-invocation: true
 metadata:
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Create Flashcards

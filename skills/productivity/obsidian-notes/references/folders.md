@@ -11,10 +11,13 @@ Use these folders for organization:
 - **Polityka/** - politics
 - **Programowanie/** - programming: ML, Python, Front-End, DevOps, Git, architecture
 - **Projekty/** - side projects
+- **Templates/** - Periodic Notes templates: `Daily.md`, `Weekly.md`, `Monthly.md`, `Quarterly.md`, `Yearly.md`
 - **Wiara/** - faith, reflections, retreats
 - **Zapiski & Notatki/** - writings: reflections/przemyślenia, books, essays
+- **Zapiski & Notatki/Weekly Notes/** - weekly notes named with the Monday date `YYYY-MM-DD`
 
-Daily Notes are off limits: never read, create, modify, move, summarize, or organize files in `Zapiski & Notatki/Daily Notes/`.
+Read or write Daily Notes entries only when the user explicitly asks.
+Editing `Templates/` is allowed when the user asks.
 
 ## Folder Choice
 

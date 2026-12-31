@@ -1,6 +1,8 @@
-# JS/TS Pre-Commit
+# JS/TS Hooks
 
 Use for projects with `package.json`. Keep commands aligned with the detected package manager.
+Prefer `prek` and `.pre-commit-config.yaml` when the repo already uses that file.
+Keep Husky only when the repo already uses it.
 
 Apply `policy.md` before adding packages, hook stages, or lint/typecheck commands.
 
@@ -112,7 +114,8 @@ Use type-aware `recommendedTypeChecked` only when the repo already has reliable 
 
 ## Verify
 
-Run the hook command directly:
+If the repo uses `prek`, run `prek run --all-files`. Otherwise run the hook
+command directly:
 
 ```bash
 <pm-exec> lint-staged

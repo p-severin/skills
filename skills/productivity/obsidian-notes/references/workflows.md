@@ -4,9 +4,7 @@ Use the current agent's available file search, read, write, edit, and move capab
 
 ## Search For Notes
 
-Determine the vault path first:
-- macOS: `~/Documents/just-stefan-things/`
-- Linux: `~/Documents/Obsidian/just-stefan-things/`
+The vault path is `~/Documents/just-stefan-things`.
 
 Search modes:
 - By filename: search for matching note names under the vault path.
@@ -17,7 +15,7 @@ When the user asks a question about notes:
 - If they want a list, show matching file names and paths.
 - If they want to know what they wrote, read relevant notes and summarize.
 
-Do not search or read `Zapiski & Notatki/Daily Notes/`.
+Skip Daily Notes unless the user explicitly asks.
 
 ## Create A New Note
 
@@ -36,13 +34,16 @@ Do not search or read `Zapiski & Notatki/Daily Notes/`.
 4. Wait for explicit approval.
 5. Write the change.
 
+Editing `Templates/` is allowed when the user asks. Keep `[!goals]` and
+`[!ritual]` callouts intact unless the user asks to change them.
+
 ## Summarize A Folder Or Topic
 
 1. List notes in the folder or matching topic.
 2. Read relevant notes, or a representative sample if too many.
 3. Present main themes, key notes, and count.
 
-Do not summarize Daily Notes.
+Summarize Daily Notes only when the user explicitly asks.
 
 ## Organize Or Clean Up
 

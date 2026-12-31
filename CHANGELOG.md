@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.0
+
+Apply the 2026-12-31 skill review. Delete `issue-loop` and `refine-md`.
+Merge `anki-flashcards` into `create-flashcards`, `to-contract-tickets`
+into `write-ticket`, and `show-value` into `show-change`. Rewrite
+`hook-setup` for `prek` and `p-severin/dev-hooks`. Update `obsidian-notes`
+to the current vault. The catalog has 37 skills and 1 plugin.
+
 ## 8.29.0
 
 Add `lavish-check`. It loads a Lavish page in its real frame and stops the

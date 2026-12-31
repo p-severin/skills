@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.0
+
+Merge value, cost, and the deciding-feature trial into this skill. Keep the
+name `show-change`. Require a manual invocation, a four-step flow (case,
+before/after diagram, value, proof), and a short `SKILL.md`.
+
 ## 3.2.0
 
 Treat past visualizations as examples. Show where a value changed
@@ -21,7 +27,7 @@ Add a per-slot text budget so `lavish-axi` views fit `1280x900`, require SVG nod
 
 ## 2.0.0
 
-Rename skill from `show-the-change` to `show-change`. Add `## Goal`, `## Boundaries` (`show-value` boundary), visual-first decision tree (`lavish-axi` Soft Slate HTML via `assets/lavish-theme.css` + `assets/lavish-template.html` with 4 fixed blocks, dark inline SVG, right docked glossary sidebar, stacked Recommendation/Risk bullets, and optional web-style NavBar for multi-part changes; Markdown/ASCII/diff fallback), verification checklist, `## Gotchas`, and concrete examples.
+Rename skill from `show-the-change` to `show-change`. Add `## Goal`, `## Boundaries`, visual-first decision tree (`lavish-axi` Soft Slate HTML via `assets/lavish-theme.css` + `assets/lavish-template.html` with 4 fixed blocks, dark inline SVG, right docked glossary sidebar, stacked Recommendation/Risk bullets, and optional web-style NavBar for multi-part changes; Markdown/ASCII/diff fallback), verification checklist, `## Gotchas`, and concrete examples.
 
 ## 1.0.0
 
