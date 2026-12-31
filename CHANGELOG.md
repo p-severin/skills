@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.29.0
+
+Add `lavish-check`. It loads a Lavish page in its real frame and stops the
+agent from sharing invisible text, blocked fonts or missing images.
+The catalog has 42 skills and 1 plugin.
+
 ## 8.28.1
 
 The Pi footer shortens context and quota labels and hides routine status
