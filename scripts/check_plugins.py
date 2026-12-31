@@ -116,8 +116,9 @@ def _check_marketplaces(
         return
     pi_cfg = pkg.get("pi") if isinstance(pkg, dict) else None
     exts = pi_cfg.get("extensions") if isinstance(pi_cfg, dict) else None
-    expected_exts = [f"./plugins/{name}/pi/index.ts" for name in plugins]
-    expected_exts += sorted(f"./extensions/{p.name}" for p in (root / "extensions").glob("*.ts"))
+    # Pi runs handlers in this order. all-done must act before plain-talk shortens the answer.
+    expected_exts = sorted(f"./extensions/{p.name}" for p in (root / "extensions").glob("*.ts"))
+    expected_exts += [f"./plugins/{name}/pi/index.ts" for name in plugins]
     if exts != expected_exts:
         errors.append(f"package.json: pi.extensions {exts} != {expected_exts}")
 

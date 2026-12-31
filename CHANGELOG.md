@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.30.0
+
+The Pi package adds `all-done`. When the agent changed a repository, it asks
+the agent once to commit, push, open a pull request or fix failing checks, then
+shows what needs your decision. It is on for everyone who installs the package.
+
 ## 8.29.0
 
 Add `lavish-check`. It loads a Lavish page in its real frame and stops the

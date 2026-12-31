@@ -172,6 +172,22 @@ agy plugin install https://github.com/p-severin/skills/tree/main/plugins/plain-t
 
 `pi install git:github.com/p-severin/skills` also loads these.
 
+### All done
+
+`extensions/all-done.ts` finishes the work so you do not have to ask "all
+done?". When the agent changed a repository, it checks for uncommitted files,
+unpushed commits, a missing pull request and failing checks. It asks the agent
+once to fix them, then shows only what needs you:
+
+```text
+Your decision: ~/dotfiles (fix/account): merge PR #285? https://github.com/...
+```
+
+- Files that were already changed before the agent started are left alone.
+- After you press Escape, it leaves the interrupted changes as they are.
+- `/all-done off` turns it off for the session. It runs only in Pi's terminal
+  UI and needs `gh` for pull requests.
+
 ### Footer
 
 `extensions/footer.ts` shows one line during normal use:

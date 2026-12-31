@@ -4,7 +4,10 @@
   "private": true,
   "description": "Agent skills and always-on plugins catalog.",
   "pi": {
-    "extensions": ["./plugins/plain-talk/pi/index.ts",
-      "./extensions/footer.ts"]
+    "extensions": [
+      "./extensions/all-done.ts",
+      "./extensions/footer.ts",
+      "./plugins/plain-talk/pi/index.ts"
+    ]
   }
 }
