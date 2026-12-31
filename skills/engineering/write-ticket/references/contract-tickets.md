@@ -26,6 +26,9 @@ and the extra quizzes.
 1. Gather the source. State the feature goal in one sentence and list every
    decision already made, each with its source.
 2. Read the repo's tracker rules, glossary, ADRs, and verification skills.
+   Read every project verification skill under `.agents/skills/`,
+   `.claude/skills/`, or `.cursor/skills/`: `verify-*` skills with a feature
+   map, and formal verification skills with covered code and a run command.
    Write every ticket in the glossary's terms.
 3. Trace the real code. Sketch two contracts that differ in who owns each
    piece of state and where the module boundaries sit. Pick the one where
@@ -46,16 +49,28 @@ and the extra quizzes.
 5. Quiz 1: show the contract code, the CLI contract, the feature-wide rules
    table, and the rejected shape in two lines. Iterate until the user
    approves the contract explicitly.
-6. Slice into tracer-bullet tickets. Put prefactoring first. Sequence a wide
-   refactor as a parallel change: add the new form, migrate call sites in
-   batches, then remove the old form. Every ticket is blocked by the
-   contract issue. Add an edge between two tickets only when one genuinely
-   gates the other.
+6. Slice into tracer-bullet tickets. Make each ticket verifiable on its own.
+   Size each ticket to fit one fresh context window. Put prefactoring first.
+   Sequence a wide refactor as a parallel change: add the new form, migrate
+   call sites in batches, then remove the old form. Every ticket is blocked
+   by the contract issue. Add an edge between two tickets only when one
+   genuinely gates the other.
 7. Quiz 2: show a numbered list with title, blockers, Goal, and contract
    symbols. Iterate until the user approves the breakdown explicitly.
-8. Publish in this order: contract issue, contract PR on
-   `contract/<feature-slug>`, then tickets in dependency order. Leave the
-   source issue open. Watch the contract PR until CI is green.
+8. On GitHub, publish in this order:
+   1. Create the contract issue from the contract template. Make it a
+      sub-issue of the source issue when one exists.
+   2. Commit the contract code and new checks on `contract/<feature-slug>`.
+      Run the repo checks locally. Open a PR whose body says
+      `Closes #<contract issue>`. When the contract has no code, skip the PR
+      and close the contract issue after step 3, because Quiz 1 approved it.
+   3. Create the tickets in dependency order, blockers first. Set native
+      blocking edges to the contract issue and to each blocking ticket. Make
+      each ticket a sub-issue of the source issue, or of the contract issue
+      when there is no source. Apply the repo's ready label,
+      `ready-for-agent` by default, to tickets only.
+   Leave the source issue open and unchanged. Watch the contract PR's CI and
+   fix the PR until it passes.
 
 Read [the example](contract-example.md) before the first body. For local
 files, follow [contract local files](contract-local-files.md).
@@ -86,6 +101,8 @@ Implements from #<contract PR>:
 - `<Type>`
 - `<function>`
 
+<CLI contract, only when this ticket owns the command.>
+
 The contract is fixed. If it blocks the Goal, stop, describe the conflict in
 a comment on this issue, and wait for the user's decision.
 
@@ -100,6 +117,8 @@ Given <state>
 When <action>
 Then <observable effect>
 ```
+
+Drive <feature> with `<verify skill>`. <The repo's verification gate.>
 
 ## Constraints
 
@@ -117,8 +136,14 @@ Then <observable effect>
 - **Context** holds only this ticket's decisions.
 - **Interface** names contract symbols and never copies their code.
 - **How to verify** gives every test a name and an empty body, then its
-  gherkin block. Every `Then` is an observable effect.
-- **Constraints** gives every rule a mechanism.
+  gherkin block. Every `Then` is an observable effect. Point to the feature
+  map entry of the verification skill when one covers the area.
+- **Constraints** gives every rule a mechanism. A ticket that adds a
+  user-visible feature carries the rule that the verification skill's
+  feature map lists that feature. When the area has no verification skill
+  and the ticket needs one, propose a separate ticket that runs
+  `create-verification-skill` or `create-formal-verification-skill` and
+  blocks this ticket.
 - **Out of scope** points each item to the ticket that owns it or marks it
   `not planned`.
 

@@ -31,7 +31,7 @@ plugin.
 ## Hard Safety Rules
 
 - Never write, edit, move, rename, or delete vault files without showing the full proposed content or plan and receiving explicit user approval.
-- Read or write Daily Notes entries only when the user explicitly asks.
+- Read or write files in `Zapiski & Notatki/Daily Notes/` only when the user explicitly asks.
 - Editing `Templates/` is allowed when the user asks.
 - Never create new folders without asking first. Propose folder name and location, then wait for approval.
 - For existing-note edits, read the note first, propose the change in chat, and wait for approval before writing.

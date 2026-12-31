@@ -28,22 +28,19 @@ Use one package manager consistently.
 Add only missing dev dependencies. Common base:
 
 ```text
-husky lint-staged prettier eslint eslint-config-prettier @eslint/js
+lint-staged prettier eslint eslint-config-prettier @eslint/js
 ```
 
 Add `typescript-eslint` only for TypeScript. Add React plugins only for React projects.
 
-## Husky
+## Hooks
 
-Initialize only if `.husky/` is missing:
+For a new JS/TS setup, write `.pre-commit-config.yaml` and run `prek install`.
+Do not run `husky init`.
 
-```bash
-<pm-exec> husky init
-```
-
-For an existing Husky setup, patch `.husky/pre-commit` instead of reinitializing.
-
-Hook body should call repo scripts when they exist:
+Keep Husky only when `.husky/` already exists. Patch `.husky/pre-commit`
+instead of reinitializing. That hook body should call repo scripts when they
+exist:
 
 ```bash
 <pm> run typecheck
@@ -114,8 +111,8 @@ Use type-aware `recommendedTypeChecked` only when the repo already has reliable 
 
 ## Verify
 
-If the repo uses `prek`, run `prek run --all-files`. Otherwise run the hook
-command directly:
+Run `prek run --all-files`. If the repo still uses an existing Husky hook,
+also run that hook command directly:
 
 ```bash
 <pm-exec> lint-staged

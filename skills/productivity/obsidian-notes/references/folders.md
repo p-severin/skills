@@ -14,10 +14,11 @@ Use these folders for organization:
 - **Templates/** - Periodic Notes templates: `Daily.md`, `Weekly.md`, `Monthly.md`, `Quarterly.md`, `Yearly.md`
 - **Wiara/** - faith, reflections, retreats
 - **Zapiski & Notatki/** - writings: reflections/przemyślenia, books, essays
+- **Zapiski & Notatki/Daily Notes/** - daily notes
 - **Zapiski & Notatki/Weekly Notes/** - weekly notes named with the Monday date `YYYY-MM-DD`
 
-Read or write Daily Notes entries only when the user explicitly asks.
-Editing `Templates/` is allowed when the user asks.
+Read or write files in `Zapiski & Notatki/Daily Notes/` only when the user
+explicitly asks. Editing `Templates/` is allowed when the user asks.
 
 ## Folder Choice
 

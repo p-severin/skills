@@ -15,7 +15,7 @@ When the user asks a question about notes:
 - If they want a list, show matching file names and paths.
 - If they want to know what they wrote, read relevant notes and summarize.
 
-Skip Daily Notes unless the user explicitly asks.
+Skip `Zapiski & Notatki/Daily Notes/` unless the user explicitly asks.
 
 ## Create A New Note
 
@@ -43,7 +43,7 @@ Editing `Templates/` is allowed when the user asks. Keep `[!goals]` and
 2. Read relevant notes, or a representative sample if too many.
 3. Present main themes, key notes, and count.
 
-Summarize Daily Notes only when the user explicitly asks.
+Summarize `Zapiski & Notatki/Daily Notes/` only when the user explicitly asks.
 
 ## Organize Or Clean Up
 

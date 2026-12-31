@@ -19,8 +19,9 @@ alone and give the learner a clear way to score their answer.
 ### 1. Lock the learning goal
 
 State what the learner should be able to do, recognize, or explain without the
-source. Identify the source scope and the learner's starting level. Match the
-learner's language unless they request another.
+source. Identify the source scope and the learner's starting level. Default
+to Polish (`pl`). An explicit language, or `--lang`, wins. Use `--lang source`
+only when the user wants the source language.
 
 If the learner cannot name a goal, propose one beginner milestone with an
 observable pass condition and confirm it. If another choice changes what to
@@ -30,6 +31,21 @@ Use the learner's material first. If it does not cover the goal, name the gap
 and ask whether to find sources. When authorized, use primary sources, cite
 the sections used, and mark researched material as such.
 
+Fetch a file or a URL only with `scripts/fetch_text.py`.
+
+1. A file path starts with `/`, `./`, `~`, or a file extension. Run
+   `python3 scripts/fetch_text.py PATH` and use stdout. The script reads text
+   and HTML. For a PDF it uses `pdftotext` or `pypdf` when one of those is
+   available.
+2. A URL starts with `http://` or `https://`. Run
+   `python3 scripts/fetch_text.py URL` and use stdout. Do not fetch the page
+   another way.
+3. Any other input is raw text. Use it as the source.
+4. JSON with a `cards` list skips drafting. Export that file.
+
+For a PDF longer than 10 pages, ask which pages to keep, then drop the other
+pages from the extracted text. The script has no page argument.
+
 - **Done when**: the source is readable and the learner has confirmed a
   concrete learning goal and scope.
 
@@ -37,6 +53,10 @@ the sections used, and mark researched material as such.
 
 Create one batch for one goal. Park other goals for later batches. Stop when
 the goal is covered; do not fill a quota.
+
+Identify the key concepts with an 80/20 filter before you assign priority or
+depth. Keep the vital few. Drop the long tail. A long chapter does not become
+a card for every sentence.
 
 List the concepts the source defines or explains and the goal needs. For each,
 the card targets its core: what it is, what it is for, or how it differs from
@@ -78,7 +98,10 @@ Form rules:
   earns a pass. Move background to the optional explanation. Cut truisms.
 - **One target**: if two parts can pass independently, split them.
 
-Read `references/media.md` only when shape, layout, or motion carries the
+Read [card rules](references/card-rules.md) before you write a card. Read
+[examples](references/examples.md) when one answer might hold two facts, when
+the cards drift, or when the user asks for an example. Read
+`references/media.md` only when shape, layout, or motion carries the
 evidence.
 
 - **Done when**: every card has one type, one scoring criterion, and a
