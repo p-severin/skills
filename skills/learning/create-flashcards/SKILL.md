@@ -19,9 +19,8 @@ alone and give the learner a clear way to score their answer.
 ### 1. Lock the learning goal
 
 State what the learner should be able to do, recognize, or explain without the
-source. Identify the source scope and the learner's starting level. Default
-to Polish (`pl`). An explicit language, or `--lang`, wins. Use `--lang source`
-only when the user wants the source language.
+source. Identify the source scope and the learner's starting level. Write
+cards in the learner's language; if unclear, default to Polish.
 
 If the learner cannot name a goal, propose one beginner milestone with an
 observable pass condition and confirm it. If another choice changes what to

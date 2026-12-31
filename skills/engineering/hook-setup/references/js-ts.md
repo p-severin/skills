@@ -36,7 +36,25 @@ Add `typescript-eslint` only for TypeScript. Add React plugins only for React pr
 ## Hooks
 
 For a new JS/TS setup, write `.pre-commit-config.yaml` and run `prek install`.
-Do not run `husky init`.
+Do not run `husky init`. Call the project's existing lint and format scripts:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: <pm> run lint
+        language: system
+        pass_filenames: false
+      - id: format
+        name: format
+        entry: <pm> run format
+        language: system
+        pass_filenames: false
+```
+
+Replace `<pm>` with the detected package manager. Omit a hook when that script does not exist.
 
 Keep Husky only when `.husky/` already exists. Patch `.husky/pre-commit`
 instead of reinitializing. That hook body should call repo scripts when they
