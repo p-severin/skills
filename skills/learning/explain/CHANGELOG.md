@@ -9,6 +9,8 @@ view. Add a template with SVG helpers that animate only what changed. Ordered
 events run through `steps`: one button, a caption per step and a prediction
 before the result. Body text is justified and hyphenated. Every form opens with
 the bigger problem and its cost, and only then places the learner's case in it.
+A drawing with 3 or more parts is built one part per click, answers appear in
+random order, and outside topics link only sources opened in the session.
 
 ## 1.5.0
 

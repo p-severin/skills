@@ -24,7 +24,7 @@
   h1 { font-size: 42px; line-height: 1.12; margin: 0 0 24px; }
   h2 { font-size: 28px; line-height: 1.25; margin: 64px 0 16px; }
   p { margin: 0 0 20px; text-wrap: pretty; }
-  /* Justified text needs hyphenation, and hyphenation needs the right lang on <html>. */
+  /* Hyphenation needs the right lang on <html>. */
   main > p { text-align: justify; text-wrap: wrap; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
   main > p b { hyphens: none; }
   strong { color: var(--fg); }
@@ -170,10 +170,8 @@ function figure(id, initial, draw, actions = {}) {
   return { root, show: (next) => { for (const k of Object.keys(state)) delete state[k]; Object.assign(state, next); render(); } };
 }
 
-// Events in a fixed order: one button names the next event.
 // frame: { do: (state) => change, say: html or (state, answer) => html, next: label }
-// or ask: [labels] instead of next: the learner predicts, then the next frame gets the chosen label as answer.
-// Every frame is replayed from the start with the real rule.
+// or ask: [labels] instead of next, shuffled. The next frame gets the chosen label as answer.
 function steps(id, initial, draw, frames, words = { back: "Back", again: "Again" }) {
   const fig = figure(id, initial, draw), root = fig.root, answers = [];
   let at = 0;
@@ -188,6 +186,7 @@ function steps(id, initial, draw, frames, words = { back: "Back", again: "Again"
     return [...all, s];
   }, []);
   const lines = frames.map(() => make("p", "", say));
+  const asks = frames.map((f) => f.ask?.reduce((all, x) => all.toSpliced(Math.random() * (all.length + 1), 0, x), []));
   const show = (focus) => {
     const all = states(), f = frames[at], end = at === frames.length - 1;
     frames.forEach((x, i) => {
@@ -195,7 +194,7 @@ function steps(id, initial, draw, frames, words = { back: "Back", again: "Again"
       lines[i].classList.toggle("now", i === at);
     });
     mid.replaceChildren();
-    for (const label of end ? [words.again] : f.ask ?? [f.next]) {
+    for (const label of end ? [words.again] : asks[at] ?? [f.next]) {
       const b = make("button", end ? "reset" : "go", mid);
       b.textContent = label;
       b.onclick = () => { if (!end) answers[at + 1] = label; at = end ? 0 : at + 1; show(true); };

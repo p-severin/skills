@@ -84,15 +84,21 @@ What can change?
 Several event buttons side by side make the learner guess the order, and a
 wrong guess skips the moment that explains everything. In `steps`:
 
-1. **Change one thing per click.** The caption says what changed and what the
+1. **Build the drawing before you run it.** If it has 3 or more parts, show the
+   first part alone and let each click add one: the cars on their places, then
+   the pages, then the notebook. Keep every part where it will stay. A learner
+   who meets all parts at once has to decode the drawing and the event together.
+2. **Change one thing per click.** The caption says what changed and what the
    program does next, right above the button.
-2. **Stop before the surprise and ask.** Use `ask` with the plausible wrong
+3. **Stop before the surprise and ask.** Use `ask` with the plausible wrong
    answer as one of the buttons. Ask only what the picture already lets the
-   learner work out. Both answers lead on, and the next caption says why.
-3. **Show the cause before the effect** inside one click: the sold car leaves
+   learner work out. Both answers lead on, and the next caption says why. The
+   template shuffles the answers, so never refer to their order. Keep them
+   equally long, because the longest one looks correct.
+4. **Show the cause before the effect** inside one click: the sold car leaves
    and the others close the gap, then the program reads, then the loss appears.
    Use the `late` and `last` classes.
-4. **Keep the answer out of the text around the picture.** The paragraph below
+5. **Keep the answer out of the text around the picture.** The paragraph below
    is visible before the first click.
 
 End a story of 3 or more pictures with the same drawing and one changed

@@ -45,6 +45,11 @@ In code, search for every place that handles this case, also in other modes. One
 mode may solve what another ignores, and the learner then hears "the program
 does not notice" about a problem that is already solved.
 
+For a topic outside the learner's own code, link the source next to the claim it
+supports. Link only pages you opened in this session, because remembered links
+are often dead or say something else. End with the one source most worth
+reading and say what it adds. If you could not open any, say so.
+
 **Ready when:** you can explain each transition and name an assumption
 under which the result would change.
 
