@@ -3,7 +3,7 @@ name: explain
 description: "Use when you want to understand a topic, documentation, code or a change."
 disable-model-invocation: true
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Explain
@@ -17,7 +17,8 @@ happens in a new case or decide what to do next.
 
 ### 1. Find the gap
 
-Answer four questions from the conversation before you write:
+Before choosing an example, write down the question in the learner's words.
+Use it to answer these four questions:
 
 1. **Problem:** which bigger problem is this question a case of, and what does
    it cost the learner? "An ad slips between two pages" is a case. "A scraper
@@ -70,11 +71,13 @@ Read [the comparison guide](references/comparison-lessons.md),
 open the page in Lavish. Honor an explicit format request. If Lavish is
 unavailable, say so and give the same sequence in chat.
 
-**Open every form with the problem, then place the case in it.** The title and
-the first sentences name the problem, its cost and which part of it this answer
-covers. A learner who meets the case first does not know what it is about or why
-it matters, and has nothing to attach the details to. Keep the names from the
-example, such as "car D", out of titles and headings.
+**Keep the learner's question in the title.** If they name a topic, name it
+in the title and opening. In chat, start with the answer. Explain the problem,
+why it matters and which part you will show. Only then introduce your example
+and say what it illustrates. Keep details you invented out of headings.
+
+For "How does caching work?", keep that title. "Why did the menu load faster
+the second time?" fits only if the learner asked about the menu.
 
 In chat, these orders worked for this learner. They show taste and do not cover
 every question, so leave them when the gap from step 1 calls for another order:
@@ -86,13 +89,14 @@ every question, so leave them when the gap from step 1 calls for another order:
 | A commit or PR | How it was, how it is now |
 | A sentence from documentation | What is easy to assume, what is true, what happens then |
 
-Describe a thing first and name it after. Give a large topic one part at a time
+Explain new concepts before naming them. Give a large topic one part at a time Give a large topic one part at a time
 and wait for the learner before the next.
 
 ### 4. Check before sending
 
-1. Show the title and headings to someone who has not seen the question. They
-   must be able to say what problem the page solves and why it matters.
+1. Compare the title and opening with the original question. Imagine swapping
+   your example for another. If the title no longer fits or the opening no
+   longer explains why the topic matters, rewrite them.
 2. Find one case that makes a sentence false, and rewrite that sentence.
 3. Change one condition and work out the new outcome from the source. The
    explanation must let the learner predict it.

@@ -34,9 +34,9 @@ one. Most questions need 2 to 4 lines.
 
 ## Write around the pictures
 
-- Title the page with the problem and open with what the learner wants, what
-  stands in the way and what it costs them. Leave the definition until a
-  picture needs it.
+- Use the learner's question as the page title. Explain the problem and its
+  cost before the first picture. If the picture shows only part of the topic,
+  name that part and explain how it fits.
 - Make the first picture a map when the problem has several causes: all of them
   on one drawing, with the one this page explains in color. Say why that one.
 - End on the problem from the title, not on the example.
@@ -130,7 +130,7 @@ every position of a control is correct.
 2. Open the page and use every control, also in an unexpected order: a wrong
    answer, Back in the middle, fast clicks.
 3. Cover the text. Each picture alone must show what changed and what was lost.
-4. Read only the title and headings. They must tell the story as questions to
-   someone who has not seen the example.
+4. Read the title and headings without the pictures. Can you tell what the
+   learner asked and how each section helps answer it?
 5. Look at the page at 420 px and 1280 px, in the light and the dark theme. No
    text may overlap, and the page may not scroll sideways.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+Keep the learner's topic in the title and opening. Check that the title
+still fits if you swap the example.
+
 ## 2.0.0
 
 Find the learner's purpose, gap and form before writing. Answer a gap of one
