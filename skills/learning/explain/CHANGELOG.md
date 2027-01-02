@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+Find the learner's purpose, gap and form before writing. Answer a gap of one
+fact in chat instead of always building a page. Add visual stories: one set of
+values, colored words that match the picture, and obvious solutions that fail in
+view. Add a template with SVG helpers that animate only what changed.
+
 ## 1.5.0
 
 Add a comparison guide and a pinned reference lesson from a reviewed

@@ -1,0 +1,99 @@
+# Visual stories
+
+Build one scrolling page from [the story template](../assets/story-template.html).
+The rules come from Sam Rose's https://ngrok.com/blog/quantization, which the
+learner called excellent. That article is long and still easy to read, because
+every idea is small and has its own picture. So count ideas, not words.
+
+## Plan the story
+
+1. **Choose one set of values** and keep it to the end: the same 3 cars, the
+   same 6 numbers. The learner pays for the setup once, and every later picture
+   shows only what is new.
+2. **Start from the smallest case that is still true.** One input, one
+   operation, one output. Grow it by one thing per picture.
+3. **Let the obvious solution run and fail in view.** The visible defect is the
+   question the next section answers. Repeat until you reach what is done in
+   practice. A solution shown without its failed predecessor looks arbitrary.
+4. **Show what each solution costs,** in the same values. Without the cost the
+   learner cannot tell when to use something else.
+
+Write the plan as a list before any HTML. Each line holds the question, the
+picture and the defect that leads on:
+
+```text
+Why does rounding break the model?  | same 6 weights, switch to 4 bits | output is 0
+What if we stretch the range first? | same 6 weights on two axes       | half the axis is empty
+```
+
+**Done when:** each line follows from the defect above it, and deleting any line
+breaks the chain. The last picture shows the first defect solved, or the text
+says that nothing solves it. Cut a line about a different defect, even a true
+one. Most questions need 2 to 4 lines.
+
+## Write around the pictures
+
+- Open with a result the learner can feel, with its number, and then with what
+  they will be able to do. Leave the definition until a picture needs it.
+- Use the question the learner has at that point as the heading.
+- Before a picture, say in 1 or 2 sentences what it holds and what to do with
+  it: "Remove the blue car, then read page 2." After it, say in 1 to 3 sentences
+  why that happened, using values visible in the picture.
+- Describe a thing first and name it after: "We round to the nearest value.
+  This is called quantization."
+- Say what you do not know or did not measure. End with one bold sentence: the
+  belief that has changed.
+
+## Draw the pictures
+
+- **Color the word like the thing.** Give 2 to 4 roles a color and use
+  `<b class="t-in">` for every mention in the text. The eye then finds the
+  object without a legend. Draw everything else in gray.
+- **Print the value inside the object.** A separate legend or state panel makes
+  the learner look in two places.
+- **Put both states in one picture** when they must be compared: one above the
+  other, on the same scale, with a dashed line joining the same item. Two
+  pictures behind a switch leave the comparison to memory.
+- **Bring the same drawing back** with one change. A new layout means learning
+  to read a picture again.
+- Hatch in red what is wasted, lost or impossible. Use red for nothing else.
+- Before the first click the picture must already show the normal state.
+
+Choose the control by what the learner changes:
+
+```text
+What can change?
+├── Nothing worth discovering     → no control, a still picture
+├── A number                      → slider beside the object, in its color
+├── The method, same input        → segmented switch under the picture
+└── Events that come in order     → one button per event, plus Reset
+```
+
+Move only what the change affects, for 200 to 300 ms. The template does this for
+any object that keeps its key. Leave out entrance and looping animation, because
+motion then stops meaning "this changed".
+
+## Use the template
+
+The article uses React, hand-written SVG for diagrams, Recharts for charts,
+canvas for dense curves and no animation library. One page does not need React,
+so the template keeps the SVG part in plain JavaScript:
+
+| Need | Use |
+| --- | --- |
+| Objects, flows, axes, lists, queues | The template's `figure` helpers |
+| Distribution or curve with real data | Recharts-like axes in the same SVG: thin gray axis, no grid, 5 ticks |
+| More than 1,000 marks | `canvas` in the same card |
+
+`figure(id, state, draw, actions)` redraws from `state` after every control.
+Compute results in `draw` with the real rule instead of typing them in, so that
+every position of a control is correct.
+
+## Check
+
+1. Run the same rule outside the page on the page's values and compare results.
+2. Open the page and use every control, also in an unexpected order.
+3. Cover the text. Each picture alone must show what changed and what was lost.
+4. Read only the headings. They must tell the story as questions.
+5. Look at the page at 420 px and 1280 px, in the light and the dark theme. No
+   text may overlap, and the page may not scroll sideways.

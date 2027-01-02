@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.28.0
+
+`explain` (`2.0.0`) finds the one missing fact before choosing a form, answers
+small questions in chat and adds visual stories modeled on Sam Rose's article
+about quantization.
+
 ## 8.27.0
 
 `skill-refine` (`3.0.0`) is rewritten. It checks real past results against the
