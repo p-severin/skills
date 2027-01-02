@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.1.0
+
+`explain` (`2.0.0`) opens with the bigger problem, finds the one missing fact
+and only then chooses a form. Small questions get an answer in chat. Visual
+stories modeled on Sam Rose's article about quantization build a drawing part
+by part and ask for a prediction before each surprise.
+
 ## 9.0.0
 
 Apply the 2026-12-31 skill review. Delete `issue-loop` and `refine-md`.

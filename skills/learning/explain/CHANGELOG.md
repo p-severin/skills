@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0
+
+Find the learner's purpose, gap and form before writing. Answer a gap of one
+fact in chat instead of always building a page. Add visual stories: one set of
+values, colored words that match the picture, and obvious solutions that fail in
+view. Add a template with SVG helpers that animate only what changed. Ordered
+events run through `steps`: one button, a caption per step and a prediction
+before the result. Body text is justified and hyphenated. Every form opens with
+the bigger problem and its cost, and only then places the learner's case in it.
+A drawing with 3 or more parts is built one part per click, answers appear in
+random order, and outside topics link only sources opened in the session.
+
 ## 1.5.0
 
 Add a comparison guide and a pinned reference lesson from a reviewed
