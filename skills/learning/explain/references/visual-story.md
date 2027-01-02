@@ -41,6 +41,9 @@ one. Most questions need 2 to 4 lines.
   why that happened, using values visible in the picture.
 - Describe a thing first and name it after: "We round to the nearest value.
   This is called quantization."
+- Body text is justified, because the learner asked for it. Set the right `lang`
+  on `<html>`, or the browser cannot hyphenate and opens wide gaps. Rewrite a
+  sentence that still leaves one at 420 px.
 - Say what you do not know or did not measure. End with one bold sentence: the
   belief that has changed.
 
@@ -56,6 +59,9 @@ one. Most questions need 2 to 4 lines.
   pictures behind a switch leave the comparison to memory.
 - **Bring the same drawing back** with one change. A new layout means learning
   to read a picture again.
+- **Draw what the mechanism uses.** If a program asks for places 4 to 6, draw
+  numbered places that stay still while the objects move over them. A picture
+  of the objects alone shows that one got lost, but not why.
 - Hatch in red what is wasted, lost or impossible. Use red for nothing else.
 - Before the first click the picture must already show the normal state.
 
@@ -66,8 +72,25 @@ What can change?
 ├── Nothing worth discovering     → no control, a still picture
 ├── A number                      → slider beside the object, in its color
 ├── The method, same input        → segmented switch under the picture
-└── Events that come in order     → one button per event, plus Reset
+└── Events that come in order     → `steps`: one button that names the next event
 ```
+
+Several event buttons side by side make the learner guess the order, and a
+wrong guess skips the moment that explains everything. In `steps`:
+
+1. **Change one thing per click.** The caption says what changed and what the
+   program does next, right above the button.
+2. **Stop before the surprise and ask.** Use `ask` with the plausible wrong
+   answer as one of the buttons. Ask only what the picture already lets the
+   learner work out. Both answers lead on, and the next caption says why.
+3. **Show the cause before the effect** inside one click: the sold car leaves
+   and the others close the gap, then the program reads, then the loss appears.
+   Use the `late` and `last` classes.
+4. **Keep the answer out of the text around the picture.** The paragraph below
+   is visible before the first click.
+
+End a story of 3 or more pictures with the same drawing and one changed
+condition, as a question. The learner finds out if the rule holds for them.
 
 Move only what the change affects, for 200 to 300 ms. The template does this for
 any object that keeps its key. Leave out entrance and looping animation, because
@@ -85,14 +108,15 @@ so the template keeps the SVG part in plain JavaScript:
 | Distribution or curve with real data | Recharts-like axes in the same SVG: thin gray axis, no grid, 5 ticks |
 | More than 1,000 marks | `canvas` in the same card |
 
-`figure(id, state, draw, actions)` redraws from `state` after every control.
+`figure(id, state, draw, actions)` and `steps(id, state, draw, frames)` redraw from `state` after every control.
 Compute results in `draw` with the real rule instead of typing them in, so that
 every position of a control is correct.
 
 ## Check
 
 1. Run the same rule outside the page on the page's values and compare results.
-2. Open the page and use every control, also in an unexpected order.
+2. Open the page and use every control, also in an unexpected order: a wrong
+   answer, Back in the middle, fast clicks.
 3. Cover the text. Each picture alone must show what changed and what was lost.
 4. Read only the headings. They must tell the story as questions.
 5. Look at the page at 420 px and 1280 px, in the light and the dark theme. No

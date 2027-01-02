@@ -19,11 +19,14 @@
     --serif: "Source Serif 4", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   }
   body { margin: 0; background: var(--bg); color: var(--body); font: 19px/1.62 var(--serif); }
-  main { max-width: 720px; margin: 0 auto; padding: 72px 20px 120px; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 20px 120px; }
   h1, h2 { color: var(--fg); font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
   h1 { font-size: 42px; line-height: 1.12; margin: 0 0 24px; }
   h2 { font-size: 28px; line-height: 1.25; margin: 64px 0 16px; }
   p { margin: 0 0 20px; text-wrap: pretty; }
+  /* Justified text needs hyphenation, and hyphenation needs the right lang on <html>. */
+  main > p { text-align: justify; text-wrap: wrap; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+  main > p b { hyphens: none; }
   strong { color: var(--fg); }
   code { font: .8em var(--mono); background: var(--fill); border: 1px solid var(--line);
     border-radius: 5px; padding: .1em .35em; white-space: nowrap; font-variant-ligatures: none; }
@@ -39,6 +42,17 @@
   .bar button[aria-pressed="true"] { background: var(--fill); border-color: var(--quiet); font-weight: 600; }
   .bar button:disabled { opacity: .4; cursor: not-allowed; }
   .bar .reset { color: var(--quiet); }
+  .bar .go { background: var(--fg); color: var(--bg); border-color: var(--fg); min-height: 44px; }
+  .bar .go:hover { background: var(--body); }
+  .bar button:active { transform: scale(.97); }
+  /* All captions share one cell, so the button stays in place while the text changes. */
+  .say { display: grid; padding: 0 24px 16px; font-size: 18px; line-height: 1.5; color: var(--fg); }
+  .say > * { grid-area: 1 / 1; visibility: hidden; margin: 0; text-wrap: pretty; }
+  .say > .now { visibility: visible; }
+  .steps .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .steps .bar > :first-child { justify-self: start; } .steps .bar > :last-child { justify-self: end; }
+  .steps .mid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 44px; }
+  .steps .count { font: 500 13px Inter, sans-serif; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--in); }
   input.tall { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 200px; }
   :focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
@@ -53,9 +67,15 @@
   svg .out rect, svg .out circle { stroke: var(--out); } svg .bad rect, svg .bad circle { stroke: var(--bad); }
   svg text.in { fill: var(--in); } svg text.op { fill: var(--op); } svg text.out { fill: var(--out); }
   svg text.bad { fill: var(--bad); } svg text.quiet { fill: var(--quiet); }
-  svg .gone { opacity: .25; }
-  @media (prefers-reduced-motion: reduce) { svg * { transition: none !important; } }
-  @media (max-width: 480px) { body { font-size: 17px; } h1 { font-size: 32px; } .fig .view { padding: 12px 8px; } }
+  svg .gone { opacity: .25; } svg .away { opacity: 0; }
+  /* Cause before effect: "late" follows the thing that caused it, "last" shows the consequence. */
+  @keyframes show { from { opacity: 0; } }
+  svg .late { animation: show .2s .3s both; transition-delay: .3s; } svg .last { animation: show .2s .65s both; }
+  svg .flies { animation: none; }
+  @media (prefers-reduced-motion: reduce) { svg * { transition: none !important; animation: none !important; } }
+  @media (max-width: 480px) { body { font-size: 17px; } h1 { font-size: 32px; } .fig .view { padding: 12px 8px; }
+    .say { padding: 0 16px 16px; font-size: 17px; }
+    .steps .bar { grid-template-columns: 1fr 1fr; } .steps .mid { grid-row: 1; grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -87,6 +107,11 @@
   <div class="bar"><button data-do="add">Add 10</button><button data-do="reset" class="reset">Reset</button></div>
 </div>
 
+<h2>Who gets the last ticket?</h2>
+<div class="fig" id="tickets">
+  <div class="view"><svg viewBox="0 0 600 150" role="img" aria-label="Two buyers and one ticket"></svg></div>
+</div>
+
 </main>
 <script>
 // draw() runs after every change. An object that keeps its key glides to its new place.
@@ -97,17 +122,20 @@ function figure(id, initial, draw, actions = {}) {
   let used;
   const put = (key, tag, attrs, text, layer = 2, parent) => {
     let el = live.get(key);
-    if (!el) { el = (parent || layers[layer]).appendChild(document.createElementNS(NS, tag)); live.set(key, el); }
+    const isNew = !el;
+    if (isNew) { el = (parent || layers[layer]).appendChild(document.createElementNS(NS, tag)); live.set(key, el); }
     used.add(key);
-    for (const [k, v] of Object.entries(attrs)) k === "at" ? el.style.transform = `translate(${v[0]}px, ${v[1]}px)` : el.setAttribute(k, v);
+    if (isNew && attrs.from) { el.style.transform = `translate(${attrs.from[0]}px, ${attrs.from[1]}px)`; el.getBoundingClientRect(); }
+    for (const [k, v] of Object.entries(attrs)) if (k !== "from") k === "at" ? el.style.transform = `translate(${v[0]}px, ${v[1]}px)` : el.setAttribute(k, v);
     if (text !== undefined && el.textContent !== String(text)) el.textContent = text;
     return el;
   };
   const d = {
     put,
     // Every object is placed by its center. tone: in, op, out, bad or "". Add " gone" to fade it.
-    box(key, x, y, w, h, label, tone = "", size = 18) {
-      const g = put(key, "g", { class: "thing " + tone, at: [x, y] }, undefined, 1);
+    // from: [x, y] of the original, so a copy leaves it and lands here. Add " late flies" to start after the cause.
+    box(key, x, y, w, h, label, tone = "", size = 18, from) {
+      const g = put(key, "g", { class: "thing " + tone, from, at: [x, y] }, undefined, 1);
       put(key + "/r", "rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: Math.min(h / 2, 12) }, undefined, 1, g);
       put(key + "/t", "text", { "font-size": size }, label, 1, g);
     },
@@ -154,10 +182,52 @@ function figure(id, initial, draw, actions = {}) {
     if (!b) return;
     if (b.dataset.set) { const [k, v] = b.dataset.set.split("="); state[k] = v === "true" ? true : v === "false" ? false : v; }
     else if (b.dataset.do === "reset") Object.assign(state, structuredClone(initial));
+    else if (!b.dataset.do) return;
     else actions[b.dataset.do]?.(state);
     render();
   });
   render();
+  return { root, show: (next) => { for (const k of Object.keys(state)) delete state[k]; Object.assign(state, next); render(); } };
+}
+
+// Events in a fixed order. One button always names the next event, so nobody has to guess what to click.
+// frame: { do: (state) => change, say: html or (state, answer) => html, next: label }
+// or ask: [labels] instead of next: the learner predicts, then the next frame gets the chosen label as answer.
+// Every frame is replayed from the start with the real rule, so Back never shows a typed-in state.
+function steps(id, initial, draw, frames, words = { back: "Back", again: "Again" }) {
+  const fig = figure(id, initial, draw), root = fig.root, answers = [];
+  let at = 0;
+  const make = (tag, cls, parent) => { const el = document.createElement(tag); el.className = cls; parent.append(el); return el; };
+  root.classList.add("steps");
+  const say = make("div", "say", root), bar = make("div", "bar", root);
+  say.setAttribute("aria-live", "polite");
+  const back = make("button", "reset", bar), mid = make("div", "mid", bar), count = make("span", "count", bar);
+  const states = () => frames.reduce((all, f) => {
+    const s = structuredClone(all.at(-1) ?? initial);
+    f.do?.(s);
+    return [...all, s];
+  }, []);
+  const lines = frames.map(() => make("p", "", say));
+  const show = (focus) => {
+    const all = states(), f = frames[at], end = at === frames.length - 1;
+    frames.forEach((x, i) => {
+      lines[i].innerHTML = typeof x.say === "function" ? x.say(all[i], answers[i]) : x.say;
+      lines[i].classList.toggle("now", i === at);
+    });
+    mid.replaceChildren();
+    for (const label of end ? [words.again] : f.ask ?? [f.next]) {
+      const b = make("button", end ? "reset" : "go", mid);
+      b.textContent = label;
+      b.onclick = () => { if (!end) answers[at + 1] = label; at = end ? 0 : at + 1; show(true); };
+    }
+    back.textContent = words.back;
+    back.disabled = at === 0;
+    count.textContent = `${at + 1} / ${frames.length}`;
+    fig.show(all[at]);
+    if (focus) mid.firstChild.focus({ preventScroll: true });
+  };
+  back.onclick = () => { at--; show(); };
+  show();
 }
 
 // SAMPLE STORY
@@ -177,6 +247,19 @@ figure("axes", { values: [0.9, 2.1, 3.8] }, (d, s) => {
     d.node("v" + i, top(v), 60, 6, "", "in"); d.node("q" + i, to, 130, 6, "", "op");
   });
 }, { add: (s) => s.values.push(10), can: { add: (s) => s.values.length < 4 } });
+steps("tickets", { left: 1, got: [] }, (d, s) => {
+  d.box("shop", 300, 75, 120, 60, "left: " + s.left, "op", 20);
+  ["Ann", "Bob"].forEach((who, i) => {
+    const x = i ? 520 : 80;
+    d.text(who, x, 30, who, "quiet", 20);
+    if (s.got.includes(who)) d.box("t" + who, x, 75, 90, 50, "ticket", "out late flies", 18, [300, 75]);
+  });
+  if (s.got.length > 1) d.text("end", 300, 130, "1 ticket sold twice", "bad last", 20);
+}, [
+  { say: "Ann and Bob both see 1 ticket.", next: "Ann buys" },
+  { do: (s) => { s.got.push("Ann"); }, say: "The shop has not saved the sale yet. Bob clicks Buy. What does he get?", ask: ["A ticket", "An error"] },
+  { do: (s) => { if (s.left > 0) s.got.push("Bob"); s.left -= s.got.length; }, say: (s, a) => (a === "A ticket" ? "Yes. " : "No, a ticket. ") + "The shop still showed 1, so Bob got the same ticket." },
+]);
 </script>
 </body>
 </html>

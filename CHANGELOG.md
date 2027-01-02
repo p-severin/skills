@@ -4,7 +4,8 @@
 
 `explain` (`2.0.0`) finds the one missing fact before choosing a form, answers
 small questions in chat and adds visual stories modeled on Sam Rose's article
-about quantization.
+about quantization. Ordered events use one button that names the next event, and
+the learner predicts the result before it appears.
 
 ## 8.27.0
 
