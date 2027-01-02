@@ -1,7 +1,8 @@
 # Publishing to local files
 
-Use this file when the tracker is local files. It replaces step 7 of the
-skill. Every body section and every rule for filling it stays the same.
+Use this file when the tracker is local files. It replaces the publish
+step in [contract tickets](contract-tickets.md). Every body section and
+every rule for filling it stays the same.
 
 ## Layout
 

@@ -13,17 +13,13 @@ GROUPS = {
     "engineering": (
         "clarify-requirements",
         "hook-setup",
-        "issue-loop",
-        "refine-md",
         *(f"severin-principle-{name}" for name in PRINCIPLES),
         "show-change",
         "system-design-review",
-        "to-contract-tickets",
         "write-pr",
         "write-ticket",
     ),
     "learning": (
-        "anki-flashcards",
         "create-flashcards",
         "draw-diagram",
         "explain",
@@ -32,8 +28,8 @@ GROUPS = {
     "productivity": (
         "decision-review",
         "elon-algorithm",
+        "lavish-check",
         "obsidian-notes",
-        "show-value",
         "skill-create",
         "skill-refine",
         "step-by-step",

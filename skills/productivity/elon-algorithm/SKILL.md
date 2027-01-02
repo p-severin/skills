@@ -107,7 +107,7 @@ instead of inventing one.
 ```markdown
 | Delete | Why | What you lose or must move | May return? |
 | --- | --- | --- | --- |
-| `anki-flashcards` | `create-flashcards` does the same job | Its Anki export, used by `create-flashcards`. Move it first. | No |
+| a second card skill | `create-flashcards` already writes cards | Its Anki converter. Move it first. | No |
 ```
 
 Then make only the approved deletions. Move the hidden job first, delete second:

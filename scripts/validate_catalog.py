@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -29,6 +30,7 @@ ROOT_DIRS = {
     ".cursor-plugin",
     ".github",
     "docs",
+    "extensions",
     "sample",
     "plugins",
     "scripts",
@@ -461,6 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts"],
         cwd=ROOT,
         check=True,
+        # A git hook exports GIT_DIR and friends; tests must not inherit them.
+        env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
     )
     check_links(errors)
 

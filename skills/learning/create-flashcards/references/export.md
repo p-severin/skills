@@ -1,16 +1,23 @@
 # Export
 
-`scripts/json_to_apkg.py` writes an Anki `.apkg` with `genanki`. Run it from the skill directory, as `SKILL.md` describes.
+`scripts/json_to_apkg.py` writes an Anki `.apkg` with `genanki`. Run it from
+this skill directory, as [Anki export](anki-export.md) describes.
 
 ## Identifiers
 
-The note GUID is `genanki.guid_for` of the question text. A card with no question uses `card_<id>` instead. The same question keeps the same GUID, so a re-import updates the note.
+The note GUID is `genanki.guid_for` of the question text. A card with no
+question uses `card_<id>` instead. The same question keeps the same GUID, so
+a re-import updates the note.
 
-The model id is the first 8 hex digits of the MD5 of `model_glass_v5_` plus the deck name, read as an integer. The deck id uses the same truncation on `deck_` plus the deck name.
+The model id is the first 8 hex digits of the MD5 of `model_glass_v5_` plus
+the deck name, read as an integer. The deck id uses the same truncation on
+`deck_` plus the deck name.
 
-The deck name is `--deck` when that flag is set. Otherwise it is the JSON `topic`, or `Flashcards` when `topic` is missing.
+The deck name is `--deck` when that flag is set. Otherwise it is the JSON
+`topic`, or `Flashcards` when `topic` is missing.
 
-The output path is `--output` when that flag is set. Otherwise it is the JSON path with the extension replaced by `.apkg`.
+The output path is `--output` when that flag is set. Otherwise it is the JSON
+path with the extension replaced by `.apkg`.
 
 An empty `cards` list exits with status 1 and writes no package.
 

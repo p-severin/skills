@@ -1,8 +1,8 @@
 ---
 name: write-ticket
-description: "Use when the user asks to draft, create or update issue tracker tickets from a request, conversation, plan or specification."
+description: "Use when the user asks to draft, create or update issue tracker tickets from a request, conversation, plan or specification, including tickets whose interface is fixed in a code contract."
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Write a ticket
@@ -46,6 +46,9 @@ Leave implementation choices open unless an agreed constraint requires
 one. If separate consumers must agree on a new or changed interface, or
 the user requires a fixed contract, read
 [references/technical-contract.md](references/technical-contract.md).
+If the user wants tickets whose interface, rules, and test names are
+fixed in a code contract before implementation, read
+[references/contract-tickets.md](references/contract-tickets.md).
 Reuse an existing contract when it already settles the interface.
 
 **Done when:** each outcome belongs to one ticket. Each required technical

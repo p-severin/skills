@@ -1,11 +1,36 @@
 # Changelog
 
+## 9.1.0
+
+`explain` (`2.0.0`) opens with the bigger problem, finds the one missing fact
+and only then chooses a form. Small questions get an answer in chat. Visual
+stories modeled on Sam Rose's article about quantization build a drawing part
+by part and ask for a prediction before each surprise.
+
+## 9.0.0
+
+Apply the 2026-12-31 skill review. Delete `issue-loop` and `refine-md`.
+Merge `anki-flashcards` into `create-flashcards`, `to-contract-tickets`
+into `write-ticket`, and `show-value` into `show-change`. Rewrite
+`hook-setup` for `prek` and `p-severin/dev-hooks`. Update `obsidian-notes`
+to the current vault. The catalog has 37 skills and 1 plugin.
+
+## 8.29.0
+
+Add `lavish-check`. It loads a Lavish page in its real frame and stops the
+agent from sharing invisible text, blocked fonts or missing images.
+The catalog has 42 skills and 1 plugin.
+
+## 8.28.1
+
+The Pi footer shortens context and quota labels and hides routine status
+messages. Language server failures still appear on a separate line.
+
 ## 8.28.0
 
-`explain` (`2.0.0`) finds the one missing fact before choosing a form, answers
-small questions in chat and adds visual stories modeled on Sam Rose's article
-about quantization. Ordered events use one button that names the next event, and
-the learner predicts the result before it appears.
+The Pi package adds a one-line footer with context tokens and subscription
+limit. It replaces Pi's footer for everyone who installs the package in Pi.
+The catalog has 41 skills and 1 plugin.
 
 ## 8.27.0
 

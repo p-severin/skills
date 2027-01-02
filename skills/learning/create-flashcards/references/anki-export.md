@@ -1,9 +1,7 @@
 # Anki export
 
-Use the existing converter in the sibling `anki-flashcards` directory. Read
-[export details](../../anki-flashcards/references/export.md) for field mapping
-and note identity. Use the converter, not the sibling skill's drafting rules.
-If the sibling is unavailable, return the JSON and say why no package exists.
+Use the converter in this skill. Read [export details](export.md) for field
+mapping and note identity.
 
 Use the cards JSON that passed `scripts/check_cards.py`. Its schema:
 
@@ -23,15 +21,19 @@ Use the cards JSON that passed `scripts/check_cards.py`. Its schema:
 The converter uses the question as the note identity and renders fields as
 HTML. Escape literal HTML in text.
 
-From the `create-flashcards` directory, using absolute input and output paths:
+From this skill's directory, using absolute input and output paths:
 
 ```bash
-python3 ../anki-flashcards/scripts/json_to_apkg.py /path/cards.json --output /path/cards.apkg
+python3 scripts/json_to_apkg.py /path/cards.json --output /path/cards.apkg
 ```
 
-The converter requires `genanki`. Report the actual package path, deck name,
-and exported card count only after the conversion succeeds. On failure,
-preserve the JSON and report the blocking error.
+The converter requires `genanki`. If it is missing, install it in the active
+Python environment only after the project context is clear. Report the actual
+package path, deck name, and exported card count only after the conversion
+succeeds. On failure, preserve the JSON and report the blocking error.
+
+Do not hand-edit the `.apkg`. Change the JSON or `scripts/json_to_apkg.py`.
+Do not edit `assets/` unless the user asks for a different card look.
 
 ## Media
 

@@ -1,10 +1,11 @@
-# Pre-Commit Policy
+# Hook Policy
 
 Use this before choosing tools, hook stages, or verification commands.
+Run every hook with `prek`.
 
 ## Speed Budget
 
-- `pre-commit` must stay fast enough for frequent commits.
+- Hooks must stay fast enough for frequent commits.
 - Default to formatting, linting, cheap syntax checks, and staged-file checks.
 - Put slow full test suites, production builds, and broad scans in `pre-push` or CI unless the user asks otherwise.
 
@@ -34,7 +35,7 @@ Use this before choosing tools, hook stages, or verification commands.
 ## Staged vs All Files
 
 - Normal commits should run staged-file checks.
-- Bootstrap verification should run all-files checks once.
+- Bootstrap verification should run `prek run --all-files` once.
 - Do not make every commit run all-files checks in large repos.
 
 ## Monorepos
@@ -47,7 +48,7 @@ Use this before choosing tools, hook stages, or verification commands.
 
 - Exclude generated outputs such as `dist`, `build`, `coverage`, generated clients, and vendored code.
 - Avoid formatting lockfiles unless the repo already does.
-- Keep ignore patterns aligned across Prettier, ESLint, and pre-commit excludes.
+- Keep ignore patterns aligned across Prettier, ESLint, and hook excludes.
 
 ## New Dependency Threshold
 
@@ -63,10 +64,10 @@ Use this before choosing tools, hook stages, or verification commands.
 ## Large Repo Mode
 
 - Avoid hooks that scan the whole repo per commit.
-- Use staged/pre-commit modes where supported.
+- Use staged modes where supported.
 - Reserve full scans for bootstrap verification, pre-push, or CI.
 
 ## Escape Hatch
 
-- Report how to run hooks manually.
+- Report how to run hooks manually with `prek run --all-files`.
 - Do not recommend `--no-verify` except as an emergency escape hatch with a follow-up fix.
