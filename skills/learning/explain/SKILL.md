@@ -17,14 +17,17 @@ happens in a new case or decide what to do next.
 
 ### 1. Find the gap
 
-Answer three questions from the conversation before you write:
+Answer four questions from the conversation before you write:
 
-1. **Purpose:** what does the learner want to do or decide after this?
-2. **Gap:** what do they already have, and which one missing fact makes the rest
+1. **Problem:** which bigger problem is this question a case of, and what does
+   it cost the learner? "An ad slips between two pages" is a case. "A scraper
+   can never be sure it got everything" is the problem.
+2. **Purpose:** what does the learner want to do or decide after this?
+3. **Gap:** what do they already have, and which one missing fact makes the rest
    clear? They may not know a repository that an agent wrote for them.
-3. **Form:** what shows that fact with the least work for the reader?
+4. **Form:** what shows that fact with the least work for the reader?
 
-If two answers to the first or second question lead to different explanations,
+If two answers to one of the first three questions lead to different explanations,
 ask one short question. Otherwise proceed. For a first encounter or a failed
 explanation, use [the teaching guide](references/teaching.md).
 
@@ -62,6 +65,12 @@ Read [the comparison guide](references/comparison-lessons.md),
 open the page in Lavish. Honor an explicit format request. If Lavish is
 unavailable, say so and give the same sequence in chat.
 
+**Open every form with the problem, then place the case in it.** The title and
+the first sentences name the problem, its cost and which part of it this answer
+covers. A learner who meets the case first does not know what it is about or why
+it matters, and has nothing to attach the details to. Keep the names from the
+example, such as "car D", out of titles and headings.
+
 In chat, these orders worked for this learner. They show taste and do not cover
 every question, so leave them when the gap from step 1 calls for another order:
 
@@ -77,15 +86,17 @@ and wait for the learner before the next.
 
 ### 4. Check before sending
 
-1. Find one case that makes a sentence false, and rewrite that sentence.
-2. Change one condition and work out the new outcome from the source. The
+1. Show the title and headings to someone who has not seen the question. They
+   must be able to say what problem the page solves and why it matters.
+2. Find one case that makes a sentence false, and rewrite that sentence.
+3. Change one condition and work out the new outcome from the source. The
    explanation must let the learner predict it.
-3. Delete every sentence that leaves the gap equally closed without it.
+4. Delete every sentence that leaves the gap equally closed without it.
 
 Open a page through the link the learner will receive. In chat, send the link,
 one thing to try and what you did not verify.
 
-**Done when:** the explanation passes the three checks. Understanding stays
+**Done when:** the explanation passes the four checks. Understanding stays
 unverified until the learner confirms it or explains a new outcome. After
 "I don't understand", say it more simply, then draw it or change the example,
 then ask where they got lost. For the cause, use

@@ -7,7 +7,8 @@ fact in chat instead of always building a page. Add visual stories: one set of
 values, colored words that match the picture, and obvious solutions that fail in
 view. Add a template with SVG helpers that animate only what changed. Ordered
 events run through `steps`: one button, a caption per step and a prediction
-before the result. Body text is justified and hyphenated.
+before the result. Body text is justified and hyphenated. Every form opens with
+the bigger problem and its cost, and only then places the learner's case in it.
 
 ## 1.5.0
 

@@ -1,6 +1,7 @@
 # Visual stories
 
 Build one scrolling page from [the story template](../assets/story-template.html).
+Copy a slider, a switch or an axis from [the samples](../assets/story-samples.html).
 The rules come from Sam Rose's https://ngrok.com/blog/quantization, which the
 learner called excellent. That article is long and still easy to read, because
 every idea is small and has its own picture. So count ideas, not words.
@@ -33,9 +34,14 @@ one. Most questions need 2 to 4 lines.
 
 ## Write around the pictures
 
-- Open with a result the learner can feel, with its number, and then with what
-  they will be able to do. Leave the definition until a picture needs it.
-- Use the question the learner has at that point as the heading.
+- Title the page with the problem and open with what the learner wants, what
+  stands in the way and what it costs them. Leave the definition until a
+  picture needs it.
+- Make the first picture a map when the problem has several causes: all of them
+  on one drawing, with the one this page explains in color. Say why that one.
+- End on the problem from the title, not on the example.
+- Use the question the learner has at that point as the heading. Name the
+  problem in it, because "Where does car D go?" means nothing out of context.
 - Before a picture, say in 1 or 2 sentences what it holds and what to do with
   it: "Remove the blue car, then read page 2." After it, say in 1 to 3 sentences
   why that happened, using values visible in the picture.
@@ -118,6 +124,7 @@ every position of a control is correct.
 2. Open the page and use every control, also in an unexpected order: a wrong
    answer, Back in the middle, fast clicks.
 3. Cover the text. Each picture alone must show what changed and what was lost.
-4. Read only the headings. They must tell the story as questions.
+4. Read only the title and headings. They must tell the story as questions to
+   someone who has not seen the example.
 5. Look at the page at 420 px and 1280 px, in the light and the dark theme. No
    text may overlap, and the page may not scroll sideways.
